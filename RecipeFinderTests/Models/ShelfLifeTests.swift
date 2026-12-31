@@ -1678,6 +1678,8 @@ struct ShelfLifeTests {
         ("Homemade Noodles", 3), ("Fresh Lasagne Sheets", 3), ("Fresh Pappardelle", 3), ("Homemade Pasta", 3), ("Fresh Pasta", 1), ("Fresh Spaghetti", 1),
         ("Left Over Pasta", 3), ("Left-over Lentils", 3), ("Home Made Pasta", 3), ("Home-made Gnocchi", 3), ("Handmade Pasta", 3), ("Freshly Made Noodles", 3),
         ("Leftover Instant Noodles", 3), ("Leftover Tagliatelle", 3), ("Leftover Rice Noodles", 3),
+        ("Fresh Egg Pasta", 3), ("Fresh Cheese Ravioli", 3), ("Fresh Farfalle", 3), ("Fresh Raw Noodles", 3), ("Fresh Uncooked Pasta", 3),
+        ("Fresh Prawns For The Noodles", 1), ("Fresh Chicken For The Ramen", 1), ("Fresh Lobster Ravioli", 1),
     ] as [(String, Int)])
     func cookedOrFreshDryAisleFoodKeepsForDays(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days, "\(name)")

@@ -22,7 +22,7 @@ enum NoLongerDry {
     static func freshPastaName(of ingredient: Ingredient, plainName: String) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first, namesPasta(ingredient.name), !parts.contains(where: offersAnotherKind),
-              written.contains("fresh") || parts.dropFirst().first == ["fresh"],
+              written.contains("fresh") || parts.dropFirst().contains(["fresh"]),
               !IngredientWordMatcher.words(in: plainName.lowercased()).contains("fresh") else { return nil }
         return "Fresh \(plainName)"
     }
@@ -37,11 +37,11 @@ enum NoLongerDry {
         namesPasta(line) && IngredientWordMatcher.words(in: line.lowercased().prefix { !",(".contains($0) }.description).contains("fresh")
     }
 
-    /// Whether the food `line` opens with is pasta or noodles alone: not "spinach and pasta", whose "fresh" may be the spinach's.
+    /// Whether the food `line` opens with is pasta or noodles alone: not "spinach and pasta", whose "fresh" may be the spinach's, nor "prawns for the noodles".
     static func namesPasta(_ line: String) -> Bool {
         let food = line.lowercased().prefix { !",(".contains($0) }
         guard !food.contains(where: { "&+/".contains($0) }) else { return false }
-        let words = IngredientWordMatcher.words(in: String(food)).map(EnglishPlural.singular)
+        let words = IngredientWordMatcher.words(in: String(food)).map(EnglishPlural.singular).prefix { !useOpeners.contains($0) }
         return joiners.union(vegetables).isDisjoint(with: words) && words.last { !pastaPieces.contains($0) }.map(pastaNames.contains) == true
     }
 
@@ -61,7 +61,9 @@ enum NoLongerDry {
     }
 
     private static func isFresh(_ words: [String]) -> Bool {
-        !fresh.isDisjoint(with: words) && packs.union(stillDry).union(["instant"]).isDisjoint(with: words)
+        // "Fresh raw noodles" are only not cooked yet, but raw rice is the dry one.
+        let dry = namesRice(words) ? stillDry : stillDry.subtracting(["raw", "uncooked"])
+        return !fresh.isDisjoint(with: words) && packs.union(dry).union(["instant"]).isDisjoint(with: words)
     }
 
     /// "Rice" or "basmati", but not "rice noodles" or "rice vinegar".
@@ -87,12 +89,14 @@ enum NoLongerDry {
     ]
     private static let otherKinds: Set<String> = ["dried", "dry", "frozen", "instant"]
     private static let joiners: Set<String> = ["and", "or", "with"]
-    private static let pastaPieces: Set<String> = ["nest", "ribbon", "sheet", "shell", "tube"]
+    private static let pastaPieces: Set<String> = ["nest", "ribbon", "rigate", "shape", "sheet", "shell", "tube"]
+    /// What comes after is another dish or a condition: "fresh pasta if possible".
+    private static let useOpeners: Set<String> = ["for", "if", "in", "on", "to"]
     /// Cut into noodles, and fresh already.
     private static let vegetables: Set<String> = ["carrot", "courgette", "cucumber", "squash", "zucchini"]
     /// Sold both dry and chilled. The aisles leave some under Other once "leftover" is before them.
     private static let pastaNames: Set<String> = [
-        "bucatini", "cannelloni", "farfalle", "fettuccine", "fusilli", "gnocchi", "lasagna", "lasagne", "linguine", "macaroni", "noodle", "orecchiette", "orzo", "pappardelle", "pasta", "penne",
-        "ramen", "ravioli", "rigatoni", "soba", "spaghetti", "tagliatelle", "tagliolini", "tortellini", "tortelloni", "udon", "vermicelli",
+        "bucatini", "cannelloni", "conchiglie", "farfalle", "fettuccine", "fettuccini", "fettucine", "fusilli", "gnocchi", "lasagna", "lasagne", "linguine", "linguini", "macaroni", "noodle", "orecchiette", "orzo", "pappardelle", "pasta", "penne",
+        "ramen", "ravioli", "rigatoni", "soba", "spaghetti", "tagliatelle", "tagliolini", "tortellini", "tortelloni", "trofie", "udon", "vermicelli",
     ]
 }

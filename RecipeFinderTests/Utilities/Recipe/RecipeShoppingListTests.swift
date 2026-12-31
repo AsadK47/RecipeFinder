@@ -2162,7 +2162,8 @@ import Foundation
         ("250g fresh tortelloni", "Fresh Tortelloni"), ("fresh cannelloni tubes", "Fresh Cannelloni Tubes"),
         ("fresh egg noodles, cooked or blanched", "Fresh Egg Noodles"), ("fresh rice noodles, separated or cut", "Fresh Rice Noodles"),
         ("fresh pasta, such as tagliatelle or linguine", "Fresh Pasta"), ("fresh yellow noodles, rinsed and patted dry", "Fresh Yellow Noodles"),
-        ("fresh egg noodles, not dried", "Fresh Egg Noodles"),
+        ("fresh egg noodles, not dried", "Fresh Egg Noodles"), ("egg noodles, thin, fresh", "Fresh Egg Noodles"), ("fresh raw noodles", "Fresh Raw Noodles"),
+        ("fresh penne rigate", "Fresh Penne Rigate"), ("fresh pasta shapes", "Fresh Pasta Shapes"), ("fresh tagliatelle nests", "Fresh Tagliatelle Nests"), ("fresh noodles for the soup", "Fresh Noodles For The Soup"),
     ] as [(String, String)])
     func freshPastaListsAsFresh(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2178,12 +2179,34 @@ import Foundation
         ("fresh egg noodles (or dry)", "Egg Noodles"), ("dry noodles, not fresh", "Dry Noodles"), ("egg noodles", "Egg Noodles"),
         ("fresh spinach and pasta", "Spinach And Pasta"), ("fresh basil & pasta", "Basil & Pasta"), ("fresh egg noodles, frozen", "Egg Noodles"), ("pasta, fresh basil", "Pasta"), ("fresh spaghetti squash", "Spaghetti Squash"),
         ("200g fresh egg noodles (or 100g dried)", "Egg Noodles"), ("fresh egg noodles, or spaghetti", "Egg Noodles"), ("fresh egg noodles, or 100g dried", "Egg Noodles"),
-        ("fresh pasta, not frozen or dried", "Pasta"), ("fresh courgette noodles", "Courgette Noodles"), ("200g (dry) pasta", "Pasta"), ("200g pasta (dry)", "Pasta"),
+        ("fresh pasta, not frozen or dried", "Pasta"), ("fresh courgette noodles", "Courgette Noodles"),
+        ("fresh noodles, dried", "Noodles"), ("fresh noodles, dry", "Noodles"), ("fresh noodles, instant", "Noodles"), ("fresh basil + pasta", "Basil + Pasta"), ("fresh basil with pasta", "Basil With Pasta"), ("200g (dry) pasta", "Pasta"), ("200g pasta (dry)", "Pasta"),
         ("fresh pasta sauce", "Fresh Pasta Sauce"), ("fresh green beans", "Green Beans"), ("fresh breadcrumbs", "Breadcrumbs"),
     ] as [(String, String)])
     func pastaThatMayBeDryKeepsItsName(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
         #expect(try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))).name == food)
+    }
+
+    @Test("Every shape sold fresh lists as fresh, with the pasta", arguments: [
+        "bucatini", "cannelloni", "conchiglie", "farfalle", "fettuccine", "fettuccini", "fettucine", "fusilli", "gnocchi", "lasagna", "lasagne", "linguine", "linguini", "macaroni",
+        "orecchiette", "orzo", "pappardelle", "penne", "ramen", "ravioli", "rigatoni", "soba", "spaghetti", "tagliatelle", "tagliolini", "tortellini", "tortelloni", "trofie", "udon",
+    ])
+    func everyFreshShapeListsAsFresh(shape: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("fresh " + shape, qty: 200, unit: "g")))
+        #expect(item.name == "Fresh " + shape.capitalized)
+        #expect(CategoryClassifier.categorize(item.name) == "Grains & Pasta")
+    }
+
+    /// Filed with the pasta, they would keep for 3 days and not 1.
+    @Test("Fish or chicken that goes with pasta, or fills it, keeps its aisle", arguments: [
+        ("200g fresh prawns for the noodles", "Seafood"), ("500g fresh chicken for the ramen", "Poultry"), ("fresh salmon to serve on pasta", "Seafood"),
+        ("250g fresh lobster ravioli", "Seafood"), ("250g fresh chicken tortellini", "Poultry"), ("fresh tomatoes for the pasta", "Produce"),
+    ] as [(String, String)])
+    func foodThatGoesWithPastaKeepsItsAisle(line: String, aisle: String) throws {
+        let parsed = IngredientLineParser.parse(line)
+        let item = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit)))
+        #expect(CategoryClassifier.categorize(item.name) == aisle)
     }
 
     @Test("A bracket that only says the pasta is dry isn't imported", arguments: [("200g (dry) pasta", "pasta"), ("200g pasta (dry)", "pasta"), ("200g pasta (dry weight)", "pasta")] as [(String, String)])

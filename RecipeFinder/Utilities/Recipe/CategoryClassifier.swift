@@ -401,8 +401,8 @@ enum CategoryClassifier {
             if namesPigsInBlankets(foodWords) { return "Meat" }
             // Its milk would file it with the dairy.
             if PlainFoodAisle.namesChocolate(in: normalized) { return "Baking Supplies" }
-            // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli".
-            if NoLongerDry.namesFreshPasta(normalized) { return "Grains & Pasta" }
+            // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli". Fish and poultry keep a day, less than the pasta.
+            if NoLongerDry.namesFreshPasta(normalized), !foodWords.contains(where: { ["Seafood", "Poultry"].contains(mostSpecificCategory(in: [$0])) }) { return "Grains & Pasta" }
             if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
