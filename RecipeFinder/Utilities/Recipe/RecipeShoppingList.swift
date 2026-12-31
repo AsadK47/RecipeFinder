@@ -43,7 +43,7 @@ enum RecipeShoppingList {
     /// The lines of an ingredient that names several things to buy, or the fruit a juice comes from; nil when it's one to list as written.
     static func linesApart(from saved: Ingredient, scaleFactor: Double = 1) -> [Line]? {
         let written = readingAsBought(saved)
-        if let pair = SaltAndPepper.names(in: written.name) {
+        if let pair = SaltAndPepper.names(in: IngredientLineParser.withoutHeapWords(written.name)) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
         }
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.

@@ -2186,6 +2186,7 @@ import Foundation
         ("salt, a very heaped tsp of paprika", "Salt 1, Paprika 1"), ("salt, heaped tsp paprika", "Salt 1, Paprika 1"),
         ("salt, 2 Heaping Tbsp. sugar", "Salt 1, Sugar 1"), ("salt, 1 scant cup sugar", "Salt 1, Sugar 1cup"),
         ("salt, 1 heaped tsp cumin, 200g onions", "Salt 1, Cumin 1, Onions 200g"), ("salt, 2 heaped handfuls parsley", "Salt 1, Parsley 1bunch"),
+        ("salt and 1 heaped tsp pepper", "Salt 1, Black Pepper 1"), ("1 level tsp salt and 1 level tsp black pepper", "Salt 1, Black Pepper 1"),
         ("1 heaped tsp dried oregano, 1 heaped tsp thyme", "Oregano 1, Dried Thyme 1"),
     ] as [(String, String)])
     func secondHeapedSpoonfulIsListed(line: String, foods: String) {
