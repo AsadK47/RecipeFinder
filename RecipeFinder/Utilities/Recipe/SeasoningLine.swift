@@ -94,7 +94,7 @@ enum SeasoningLine {
     private static let rootMeasures: [(pattern: String, fresh: String)] = {
         let number = #"(?:[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).]*|an?\b)"#
         let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
-        let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:peeled\s+)?(?:root\s+)?ginger\b(?!\#(SoldDried.jarAside)))"#
+        let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:(?:\#(cutsOfFresh))\s+)?(?:root\s+)?ginger\b(?!\#(SoldDried.jarAside)))"#
         let start = #"(?<![\w.\#(NumberText.fractionGlyphString)])"#
         // "1 inch piece" is an inch, as the import reads it, and "1-inch piece" one piece.
         let length = number + #"(?:[\s-]*(?:[cm]m|in|["”″])|-\s*inch(?:es)?)"#
@@ -106,6 +106,17 @@ enum SeasoningLine {
             (start + #"(\#(number)\s*(?:inch(?:es)?|\#(weightWords)))\s+\#(piece)\#(root)"#, "$1 fresh "),
             (start + #"(\#(number)[\s-]*(?:inch(?:es)?|pieces?|slices?|\#(weightWords)))\#(root)"#, "$1 fresh "),
         ]
+    }()
+    /// Ginger with nothing before it but how it's cut, then a measure only the root has: "ginger 15g", "ginger, 2cm piece" and "ginger (1 inch)".
+    /// The measure must end its clause, or it's the next food's: "ginger, 15g garlic".
+    private static let gingerThenMeasure: (inBrackets: String, inClause: String) = {
+        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*|[\#(NumberText.fractionGlyphString)]|an?\b)"#
+        let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
+        let unit = #"(?:[cm]m|in(?:ch(?:es)?)?|["”″]|slices?|\#(weightWords))"#
+        let measure = #"(\#(number)[\s-]*\#(unit)(?:[\s-]*\#(piece))?|(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(piece)(?:[\s-]*sized?)?(?:\s+\#(piece))?)"#
+        let ginger = #"(^\s*|[,;&+]\s*|\b(?:and|plus)\s+)((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}(?:root\s+ginger|ginger(?:\s+root)?))"#
+        return (ginger + #"\s*\(\s*(?:\#(NumberText.about))?\s*"# + measure + #"\s*\)"#,
+                ginger + #"\s*[,:–—-]?\s*"# + measure + #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#)
     }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
@@ -119,6 +130,8 @@ enum SeasoningLine {
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced", "softened"]
     /// Cuts of a fresh herb or root, not of the jar.
     private static let freshCuts: Set<String> = ["chopped", "grated", "minced", "sliced", "crushed", "peeled"]
+    /// For a pattern: "chopped|crushed|…".
+    static let cutsOfFresh = freshCuts.sorted().joined(separator: "|")
     /// The cuts nobody makes to what's in a jar. "Crushed" may be said of dried rosemary.
     private static let neverDriedCuts = freshCuts.subtracting(["crushed"])
     private static let ginger = "ginger"
@@ -287,7 +300,15 @@ enum SeasoningLine {
     /// `line` with "1 fresh ginger" for "2cm piece of ginger" and "15g fresh ginger" for "15g ginger".
     private static func withMeasuredRootAsFresh(_ line: String) -> String {
         guard line.contains(ginger) else { return line }
-        return rootMeasures.reduce(line) { $0.replacingOccurrences(of: $1.pattern, with: $1.fresh, options: .regularExpression) }
+        let measuredFirst = sayingMeasureBeforeGinger(line)
+            .replacingOccurrences(of: gingerThenMeasure.inClause, with: "$1$3 $2", options: .regularExpression)
+        return rootMeasures.reduce(measuredFirst) { $0.replacingOccurrences(of: $1.pattern, with: $1.fresh, options: .regularExpression) }
+    }
+
+    /// "15g ginger" for "ginger (15g)", so a line of several foods can lose its brackets and still say how much ginger to buy.
+    static func sayingMeasureBeforeGinger(_ line: String) -> String {
+        guard line.contains("("), line.localizedCaseInsensitiveContains(ginger) else { return line }
+        return line.replacingOccurrences(of: gingerThenMeasure.inBrackets, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
     }
 
     /// "2", "½", "a" or "two".

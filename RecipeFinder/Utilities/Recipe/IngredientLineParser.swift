@@ -199,6 +199,9 @@ enum IngredientLineParser {
         let saying = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(line))
         // "10g salt and 5g garlic (powder)" splits later, on the name alone.
         let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
+        // Measured, the ginger is the root, and a food of its own beside the others.
+        let measured = SeasoningLine.sayingMeasureBeforeGinger(saying)
+        guard measured == saying || SeasoningLine.seasonings(in: withoutBrackets(measured)) == nil else { return withoutBrackets(measured) }
         return isSplit ? withoutBrackets(saying) : kept
     }
 
