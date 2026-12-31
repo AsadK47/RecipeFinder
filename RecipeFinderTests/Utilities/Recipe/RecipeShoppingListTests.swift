@@ -1747,6 +1747,44 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// The page calls dried oregano "Oregano" and dried Thai chillies "Thai Chillies", so beside the fresh one the dried one says which it is.
+    @Test("A food whose dried form lists by its plain name is two lines beside the fresh one", arguments: [
+        ("1 tsp dried oregano plus 1 tbsp fresh", "Dried Oregano 1, Oregano 1"), ("1 tsp dried oregano, 1 tbsp fresh", "Dried Oregano 1, Oregano 1"),
+        ("1 tsp dried oregano and 1 tbsp fresh oregano", "Dried Oregano 1, Oregano 1"), ("1 tsp oregano, dried, plus 1 tbsp fresh", "Dried Oregano 1, Oregano 1"),
+        ("1 tbsp fresh oregano plus 1 tsp dried", "Oregano 1, Dried Oregano 1"), ("1 tbsp fresh oregano, 1 tsp dried", "Oregano 1, Dried Oregano 1"),
+        ("2 Thai chillies plus 3 dried", "Thai Chillies 2, Dried Thai Chillies 3"), ("3 dried Thai chillies plus 2 fresh", "Dried Thai Chillies 3, Thai Chillies 2"),
+        ("2 bird's eye chillies, sliced, plus 3 dried", "Bird's Eye Chillies 2, Dried Bird's Eye Chillies 3"),
+        ("1 dried Kashmiri chilli plus 1 fresh", "Dried Kashmiri Chilli 1, Kashmiri Chilli 1"),
+        ("1 bunch fresh coriander plus 1 tsp ground", "Coriander 1bunch, Ground Coriander 1"), ("1 bunch coriander, 1 tsp ground coriander", "Coriander 1bunch, Ground Coriander 1"),
+        ("1 tsp ground coriander plus 1 bunch fresh", "Ground Coriander 1, Coriander 1bunch"), ("1 tsp ground coriander, plus a handful of fresh leaves", "Ground Coriander 1, Coriander 1bunch"),
+        ("1 bunch fresh coriander plus 1 tsp dried", "Coriander 1bunch, Dried Coriander 1"),
+        ("1 tsp ground turmeric plus 1 tbsp fresh", "Ground Turmeric 1, Turmeric 1"), ("1 tbsp grated fresh turmeric plus 1 tsp ground", "Turmeric 1, Ground Turmeric 1"),
+        ("1 tsp ground coriander plus 50g walnuts", "Ground Coriander 1, Walnuts 50g"), ("1 tsp ground coriander, 100ml milk", "Ground Coriander 1, Milk 100ml"),
+        ("3 dried Thai chillies plus 2 cloves garlic", "Thai Chillies 3, Garlic 2clove"), ("1 tsp dried oregano plus 1 tsp salt", "Oregano 1, Salt 1"),
+    ] as [(String, String)])
+    func plainNamedDriedFoodListsApart(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    /// The new name is worth having for its shelf: the jar isn't with the fresh herbs.
+    @Test("The dried one of the two is with the dried spices", arguments: ["1 tsp dried oregano plus 1 tbsp fresh", "3 dried Thai chillies plus 2 fresh"])
+    func plainNamedDriedFoodHasItsOwnAisle(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        let names = RecipeShoppingList.items(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit)).map(\.name)
+        #expect(names.map { CategoryClassifier.categorize($0) == "Dried Spices & Seasonings" } == [true, false])
+    }
+
+    @Test("A swap, a note or another form of these stays one line", arguments: [
+        "1 tbsp fresh oregano or 1 tsp dried", "1 tbsp fresh oregano (or 1 tsp dried)", "1 tsp dried oregano, or 1 tbsp fresh", "1 tsp dried oregano plus 1 tbsp fresh to replace",
+        "1 tsp dried oregano plus extra to serve", "2 Thai chillies, or 3 dried", "1 bunch coriander, washed and dried", "1 tsp ground coriander, toasted",
+        "1 tsp ground coriander seeds plus 1 bunch fresh", "1 tsp dried chilli flakes plus 1 fresh chilli", "1 tsp ground coriander plus 2 tbsp dukkah", "1 tsp dried oregano",
+    ])
+    func plainNamedDriedFoodStaysOneLine(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).count == 1)
+    }
+
     @Test("A dried swap for a fresh food, or a note on drying it, stays one line", arguments: [
         "1 tbsp fresh thyme or 1 tsp dried", "1 tbsp fresh thyme, or 1 tsp dried", "1 tbsp fresh thyme (1 tsp dried)", "1 tbsp fresh thyme (or 1 tsp dried)",
         "1 tbsp fresh mint, 1 tsp dried to replace", "1 tbsp fresh mint, 1 tsp dried instead", "1 tbsp fresh mint, 1 tsp if dried",
