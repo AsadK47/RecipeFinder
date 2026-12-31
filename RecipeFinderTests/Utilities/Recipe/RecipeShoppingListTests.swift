@@ -2019,6 +2019,7 @@ import Foundation
         "1-inch piece fresh ginger, peeled and minced", "1 inch piece ginger", "1/2-inch piece ginger, julienned", "thumb of ginger, minced",
         "thumb-sized piece ginger, smashed", "thumb-sized piece of ginger, peeled and finely grated", "thumb-size piece fresh ginger",
         "large knob of ginger", "piece ginger, 1 inch, finely chopped", "small piece of fresh ginger (about 20g)", "20mm piece ginger",
+        "½-inch piece ginger", "1\" piece ginger", "2–3cm piece ginger", "2cm piece peeled ginger",
     ])
     func gingerByThePieceListsAsGinger(line: String) {
         #expect(listed(line) == ["Ginger 1"])
@@ -2029,6 +2030,7 @@ import Foundation
         ("5cm piece of ginger", "Ginger"), ("20mm piece ginger", "Ginger"), ("2.5 cm piece fresh ginger, grated", "Ginger"), ("5cm/2in piece ginger", "Ginger"),
         ("thumb-sized piece of ginger", "Ginger"), ("20cm tortillas", "Tortillas"), ("5cm piece of pumpkin", "Piece Of Pumpkin"),
         ("2cm slices pumpkin", "Piece Of Pumpkin"), ("2 % milk", "2% Milk"), ("70% dark chocolate", "70% Dark Chocolate"),
+        ("1 1/2% milk", "1 1/2% Milk"), ("70 % dark chocolate", "70% Dark Chocolate"), ("8 cm cinnamon stick", "Cinnamon Stick"),
     ] as [(String, String)])
     func importedSizeIsntAnAmount(line: String, food: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2044,7 +2046,7 @@ import Foundation
     }
 
     @Test("Ginger that's another product, or shares its line, keeps its words", arguments: [
-        ("ground ginger", ["Ground Ginger 1"]), ("ginger paste", ["Ginger Paste 1"]), ("ginger beer", ["Ginger Beer 1"]),
+        ("ground ginger", ["Ground Ginger 1"]), ("ginger paste", ["Ginger Paste 1"]), ("ginger beer", ["Ginger Beer 1"]), ("2cm piece root ginger", ["Root Ginger 1"]), ("2cm piece ginger root", ["Ginger Root 1"]),
         ("thumb-sized piece ginger and garlic", ["Thumb-Sized Ginger And Garlic 1"]), ("piece of pumpkin", ["Piece Of Pumpkin 1"]),
     ] as [(String, [String])])
     func otherGingerKeepsItsWords(line: String, foods: [String]) {
@@ -2085,7 +2087,7 @@ import Foundation
         ("tin cherry pie filling", "Tinned Cherry Pie Filling", "Canned & Jarred"),
         ("tin green young jackfruit", "Canned Green Young Jackfruit", "Canned & Jarred"), ("large tin pineapple", "Canned Pineapple", "Canned & Jarred"),
         ("can coconut milk", "Tinned Coconut Milk", "Canned & Jarred"), ("can chicken broth", "Canned Chicken Broth", "Canned & Jarred"),
-        ("tin golden syrup", "Tinned Golden Syrup", "Canned & Jarred"),
+        ("tin golden syrup", "Tinned Golden Syrup", "Canned & Jarred"), ("tin evaporated milk", "Tinned Evaporated Milk", "Canned & Jarred"),
     ] as [(String, String, String)])
     func openingTinListsAsCanned(line: String, food: String, aisle: String) {
         let items = RecipeShoppingList.items(from: ing(line, qty: 400, unit: "g"))
@@ -2096,7 +2098,8 @@ import Foundation
 
     @Test("Words that only open like a tin stay", arguments: [
         ("tin foil", "Tin Foil"), ("tin liners", "Tin Liners"), ("can refrigerated biscuits", "Can Refrigerated Biscuits"), ("can crescent rolls", "Can Crescent Rolls"), ("can opener", "Can Opener"), ("candied ginger", "Candied Ginger"), ("tinned tomatoes", "Tinned Tomatoes"),
-        ("cannellini beans", "White Beans"), ("can whipped cream", "Can Whipped Cream"), ("tin cream", "Tin Cream"), ("can beer", "Can Beer"),
+        ("cannellini beans", "White Beans"), ("can whipped cream", "Can Whipped Cream"), ("tin cream", "Tin Cream"), ("can beer", "Can Beer"), ("can cooking spray", "Can Cooking Spray"),
+        ("can swap for butter", "Can Swap For Butter"), ("tin or jar of chickpeas", "Tin Or Jar Of Chickpeas"), ("can fresh or frozen corn", "Can Fresh Or Frozen Corn"),
     ] as [(String, String)])
     func wordsThatOnlyOpenLikeATinStay(line: String, food: String) {
         #expect(listed(line) == ["\(food) 1"])

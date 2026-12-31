@@ -493,6 +493,8 @@ enum PieceSize {
         guard saved.baseQuantity > 0, saved.unit.trimmed.isEmpty else { return saved }
         let number = String(format: "%g", saved.baseQuantity)
         if name.hasPrefix("%") { return saved.renamed(number + name).withAmount(1, unit: "") }
+        // "1 1/2% milk" is saved as 1 of "1/2% milk", which is another milk.
+        if name.range(of: #"^\d/\d+\s*%"#, options: .regularExpression) != nil { return saved.renamed("\(number) \(name)").withAmount(1, unit: "") }
         guard let size = name.range(of: withoutItsNumber, options: [.regularExpression, .caseInsensitive]) else { return saved }
         return saved.renamed("\(number)cm \(name[size.upperBound...])").withAmount(1, unit: "")
     }
@@ -524,7 +526,7 @@ enum SoldInTins {
 
     /// "can", "tin of" or "tins (400g)" before a food, but not before a tool, a verb or a second amount ("can opener", "tin or jar of").
     private static let openingTin = #"^\s*(?:(?:small|medium|large|big)\s+)?(?:can|tin)s?\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+)?+(?!(?:foil|openers?|liners?|canned|tinned|"#
-        + #"be|add|also|use|sub|substitute|or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x)\b)(?=\p{L})"#
+        + #"be|add|also|swap|use|sub|substitute|or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x)\b)(?=\p{L})"#
 
     /// Where "Can Beer" and "Can Whipped Cream" read right as written, and the milks sold there that only keep in a tin.
     private static let aislesLeftAsWritten: Set<String> = ["Beverages", "Dairy & Eggs", "Oils & Fats"]
@@ -540,7 +542,9 @@ enum SoldInTins {
         guard let tin = name.range(of: openingTin, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
         let food = String(name[tin.upperBound...])
         let plain = IngredientNormalizer.normalize(IngredientNameFormatter.extractMainName(food))
-        guard chilledDoughs.isDisjoint(with: IngredientWordMatcher.words(in: plain).map(EnglishPlural.singular)) else { return ingredient }
+        guard chilledDoughs.isDisjoint(with: IngredientWordMatcher.words(in: plain).map(EnglishPlural.singular)),
+              // "Can fresh or frozen corn" may be neither tinned nor kept in a cupboard.
+              otherForms.isDisjoint(with: IngredientWordMatcher.words(in: String(food.prefix { $0 != "," }))) else { return ingredient }
         if filesInAWrongAisle(plain) || LiquidStock.isNamed(in: plain) { return ingredient.renamed("canned " + food) }
         guard !aislesLeftAsWritten.contains(CategoryClassifier.categorize(plain))
                 || !tinnedMilks.isDisjoint(with: IngredientWordMatcher.words(in: plain)) else { return ingredient }
