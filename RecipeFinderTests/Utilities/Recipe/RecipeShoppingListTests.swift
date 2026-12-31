@@ -2353,6 +2353,12 @@ import Foundation
         ("1 tbsp grated ginger, 1 tsp ground cumin, 1 tsp salt", "Ginger 1, Ground Cumin 1, Salt 1"),
         ("1 tsp ground cumin and 1 tbsp grated ginger", "Ground Cumin 1, Ginger 1"), ("1 tsp ground cinnamon, 1/4 tsp grated nutmeg", "Ground Cinnamon 1, Nutmeg 1"),
         ("1 tsp ground cumin, 1 tbsp fresh grated ginger, 1 tsp coriander", "Ground Cumin 1, Ginger 1, Ground Coriander 1"),
+        ("1 tbsp ginger, grated, 1 tsp salt", "Ginger 1, Salt 1"), ("1 tsp ground cumin, 1 tbsp fresh ginger", "Ground Cumin 1, Ginger 1"),
+        ("1 tsp ground cumin, 1 tbsp crushed ginger", "Ground Cumin 1, Crushed Ginger 1"),
+        ("1 tsp dried thyme, 1 tbsp fresh ginger, grated, 2 tbsp parsley", "Dried Thyme 1, Ginger 1, Parsley 1"),
+        ("1 tsp dried thyme, 1 tbsp fresh ginger, 2 tbsp parsley", "Dried Thyme 1, Ginger 1, Parsley 1"),
+        ("2 tsp dried mint, 1 tbsp fresh chopped ginger, 2 tbsp mint, to serve", "Dried Mint 1, Ginger 1, Mint 1"),
+        ("1 tsp dried thyme, 2 tbsp chopped parsley and basil", "Dried Thyme 1, Parsley 1, Basil 1"),
     ] as [(String, String)])
     func freshAfterDriedListsAsFresh(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

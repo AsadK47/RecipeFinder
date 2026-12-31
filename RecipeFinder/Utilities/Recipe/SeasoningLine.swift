@@ -98,7 +98,6 @@ enum SeasoningLine {
     private static let freshCuts: Set<String> = ["chopped", "grated", "minced", "sliced", "crushed", "peeled"]
     /// The cuts nobody makes to what's in a jar. "Crushed" may be said of dried rosemary.
     private static let neverDriedCuts = freshCuts.subtracting(["crushed"])
-    private static let herbCuts: Set<String> = ["chopped", "minced", "sliced"]
     private static let ginger = "ginger"
     private static let joiners: Set<String> = ["and", "plus"]
 
@@ -141,7 +140,10 @@ enum SeasoningLine {
         var lead: Lead?
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
             // "1 tsp dried oregano, 2 tbsp chopped parsley". Joined by "and", its own amount is enough: "1 tsp dried oregano and 1 tbsp basil".
-            let isFresh = !neverDriedCuts.isDisjoint(with: part) || (splittingMeasured && (lead?.kind == .herb || !freshCuts.isDisjoint(with: part)))
+            let isCutFresh = !neverDriedCuts.isDisjoint(with: part) || (part.contains(ginger) && part.contains { ["crushed", "fresh"].contains($0) })
+            // The herbs after a fresh one may be fresh too: "1 tsp dried thyme, 2 tbsp chopped parsley and basil".
+            if isCutFresh, lead?.kind == .herb { lead = nil }
+            let isFresh = isCutFresh || (splittingMeasured && (lead?.kind == .herb || !freshCuts.isDisjoint(with: part)))
             guard !(splittingMeasured && isPepperByWeight(part)), let food = food(in: part, after: isFresh ? nil : lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
             let key = IngredientNormalizer.sameFoodKey(name)
@@ -250,7 +252,7 @@ enum SeasoningLine {
             // What says already which it is needs no cut to tell: "2 tsp dried mint, chopped". Fresh ginger does, or it isn't read at all.
             guard let food = foods.last, let name = food.last, name == ginger || name == "coriander" || herbs.contains(name),
                   freshCuts.union([dried, ground] + (name == ginger ? [] : ["fresh"])).isDisjoint(with: food),
-                  let cut = note.first(where: (name == ginger ? neverDriedCuts : herbCuts).contains),
+                  let cut = note.first(where: neverDriedCuts.contains),
                   (index == 0 && foods.count == 1 && hasAmount) || food.contains(where: saysAmount) else { continue }
             clauses[index] += " " + cut
         }
@@ -349,9 +351,9 @@ enum SeasoningLine {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }
-            // Ginger alone may be the root, a jar or a flavour; cut, it's the root, whose "fresh" says nothing of the spices after it.
+            // Ginger alone may be the root, a jar or a flavour; fresh or cut, it's the root, whose "fresh" says nothing of the spices after it.
             if phrase == [ginger], word != ground {
-                guard word != dried, !neverDriedCuts.isDisjoint(with: others) else { return nil }
+                guard word != dried, !freshCuts.union(["fresh"]).isDisjoint(with: others) else { return nil }
                 word = nil
             }
             return (words.joined(separator: " "), said?.count, said?.unit ?? "", !part[start...].contains(where: isAmount), kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
