@@ -560,6 +560,7 @@ import Foundation
         // Neither has a unit once listed: one line of "Mint" would leave the cook without the other.
         ("dried mint", "mint, to garnish", "", "Dried Mint", "Mint"),
         ("dill weed, dried", "fresh dill", "bunch", "Dried Dill", "Dill"),
+        ("dried ginger", "fresh ginger", "g", "Ground Ginger", "Ginger"), ("ginger, ground", "ginger, grated", "g", "Ground Ginger", "Ginger"),
         ("parsley, frozen, chopped", "parsley", "bunch", "Frozen Parsley", "Parsley"),
     ])
     func aDriedHerbListsBesideTheFreshOne(

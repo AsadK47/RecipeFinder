@@ -2045,6 +2045,36 @@ import Foundation
         }
     }
 
+    /// The jar on the spice shelf, which listed as the fresh root. A spoonful of it is the ground one, however the recipe says so.
+    @Test("Dried and ground ginger list as the jar, not the fresh root", arguments: [
+        ("1 tsp dried ginger", "Ground Ginger 1"), ("½ tsp Dried Ginger, optional", "Ground Ginger 1"), ("1 tsp ginger, ground", "Ground Ginger 1"),
+        ("1 tsp ginger (ground)", "Ground Ginger 1"), ("1 tsp ginger, dried", "Ground Ginger 1"), ("1 pinch ginger, ground", "Ground Ginger 1"),
+        ("ginger, ground", "Ground Ginger 1"), ("1 tsp ground dried ginger", "Ground Ginger 1"), ("1 tsp dried ground ginger", "Ground Ginger 1"),
+        ("1 tsp powdered ginger", "Ground Ginger 1"), ("1 tsp ginger, powdered", "Ground Ginger 1"), ("1 tsp ginger, dried and ground", "Ground Ginger 1"),
+        ("1 tsp ginger root, ground", "Ground Ginger 1"), ("1 tsp ground ginger root", "Ground Ginger 1"), ("1 tsp finely ground ginger", "Ground Ginger 1"),
+        ("1 tsp dried ginger (or 1 tbsp fresh)", "Ground Ginger 1"),
+        ("dried ginger", "Dried Ginger 1"), ("10g dried ginger", "Dried Ginger 10g"), ("3 slices dried ginger", "Dried Ginger 3slice"),
+        ("1 tbsp dried ginger slices", "Dried Ginger 1"), ("1 tbsp dried ginger, sliced", "Dried Ginger 1"), ("20g dried root ginger", "Dried Ginger 20g"),
+        ("2cm piece dried ginger", "Dried Ginger 1"),
+    ] as [(String, String)])
+    func driedGingerListsAsTheJar(line: String, food: String) throws {
+        #expect(listed(line) == [food])
+        let parsed = IngredientLineParser.parse(line)
+        let name = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))).name
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    /// Fresh ginger the cook grinds or washes, or that will do as well.
+    @Test("Ginger that may be fresh lists as ginger", arguments: [
+        "1 tbsp fresh ginger, ground", "50g ginger, ground", "1 tbsp ginger, ground to a paste", "1 tbsp ginger, freshly ground",
+        "2cm piece ginger, ground", "1 tsp ginger, ground or fresh", "1 tsp fresh or dried ginger", "1 tbsp ginger, washed and dried",
+        "1 tbsp fresh ginger (or 1 tsp dried)", "1 tbsp fresh ginger, or 1 tsp ground ginger",
+    ])
+    func gingerThatMayBeFreshListsAsGinger(line: String) throws {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))).name == "Ginger")
+    }
+
     @Test("Ginger that's another product, or shares its line, keeps its words", arguments: [
         ("ground ginger", ["Ground Ginger 1"]), ("ginger paste", ["Ginger Paste 1"]), ("ginger beer", ["Ginger Beer 1"]), ("2cm piece root ginger", ["Root Ginger 1"]), ("2cm piece ginger root", ["Ginger Root 1"]),
         ("thumb-sized piece ginger and garlic", ["Thumb-Sized Ginger And Garlic 1"]), ("piece of pumpkin", ["Piece Of Pumpkin 1"]),
