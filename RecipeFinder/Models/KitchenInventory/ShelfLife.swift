@@ -74,7 +74,7 @@ struct ShelfLife: Sendable {
     /// frozen — by name or aisle (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
         cache.value(for: name.nameKey + "|" + category) { _ in
-            compute(name: CategoryClassifier.namingBeanCurdTofu(name), category: category)
+            compute(name: CategoryClassifier.namingBeanCurdTofu(IngredientNameFormatter.withoutPercentage(name)), category: category)
         }
     }
 

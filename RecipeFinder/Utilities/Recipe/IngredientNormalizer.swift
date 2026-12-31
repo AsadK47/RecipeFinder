@@ -189,7 +189,16 @@ struct IngredientNormalizer {
             return entry.value
         }
 
-        return normalized.capitalized
+        return withPercentage(of: ingredient, normalized).capitalized
+    }
+
+    /// "70% dark chocolate" for the "% dark chocolate" that `cleaned` leaves; any other name as it is. For the name a cook reads:
+    /// `sameFoodKey` goes without the number, so 1% milk at home still covers a recipe's 2%.
+    private static func withPercentage(of written: String, _ cleaned: String) -> String {
+        guard let whole = written.trimmed.range(of: IngredientNameFormatter.leadingPercentage, options: [.regularExpression, .caseInsensitive]) else { return cleaned }
+        let number = written.trimmed[whole].prefix { !"%pP".contains($0) }.trimmingCharacters(in: .whitespaces)
+        let food = cleaned.replacingOccurrences(of: #"^(?:%|per\s?cent\b)\s*"#, with: "", options: .regularExpression)
+        return food.isEmpty ? cleaned : "\(number)% \(food)"
     }
 
     /// What food is packed or cooked in, so the "in" of "bone in chicken thigh fillets" isn't read as packing.
@@ -245,7 +254,7 @@ struct IngredientNormalizer {
         
         let afterAmount = normalized.replacingOccurrences(of: "^[0-9\\/\\-.,\\s]+", with: "", options: .regularExpression)
         if afterAmount != normalized,
-           let unit = allMeasurementWords.first(where: { afterAmount.hasPrefix("\($0) ") }) {
+           let unit = (allMeasurementWords + ["cm", "mm"]).first(where: { afterAmount.hasPrefix("\($0) ") }) {
             normalized = String(afterAmount.dropFirst(unit.count + 1))
         } else {
             normalized = afterAmount

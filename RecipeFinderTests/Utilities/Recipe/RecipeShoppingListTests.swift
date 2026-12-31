@@ -2013,6 +2013,76 @@ import Foundation
         #expect(SeasoningLine.seasonings(in: line) == nil)
     }
 
+    /// The lines a recipe's own size, percentage or tin used to spoil: "Cm Fresh Ginger", "% Dark Chocolate", "Can Black Beans".
+    @Test("Ginger by the piece lists as ginger", arguments: [
+        "2cm piece fresh ginger", "5cm piece fresh ginger, peeled and chopped", "2 cm piece of ginger", "2.5cm piece ginger", "2-3cm piece ginger",
+        "1-inch piece fresh ginger, peeled and minced", "1 inch piece ginger", "1/2-inch piece ginger, julienned", "thumb of ginger, minced",
+        "thumb-sized piece ginger, smashed", "thumb-sized piece of ginger, peeled and finely grated", "thumb-size piece fresh ginger",
+        "large knob of ginger", "piece ginger, 1 inch, finely chopped", "small piece of fresh ginger (about 20g)", "20mm piece ginger",
+    ])
+    func gingerByThePieceListsAsGinger(line: String) {
+        #expect(listed(line) == ["Ginger 1"])
+    }
+
+    @Test("Ginger that's another product, or shares its line, keeps its words", arguments: [
+        ("ground ginger", ["Ground Ginger 1"]), ("ginger paste", ["Ginger Paste 1"]), ("ginger beer", ["Ginger Beer 1"]),
+        ("thumb-sized piece ginger and garlic", ["Thumb-Sized Ginger And Garlic 1"]), ("piece of pumpkin", ["Piece Of Pumpkin 1"]),
+    ] as [(String, [String])])
+    func otherGingerKeepsItsWords(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("A size in centimetres is dropped, as one in inches is", arguments: [
+        ("5cm cinnamon stick", "Cinnamon Stick"), ("20cm tortillas", "Tortillas"), ("20 cm tortillas", "Tortillas"), ("6-inch tortillas", "Tortillas"),
+        ("5mm rice noodles", "Rice Noodles"), ("5cm piece of parmesan", "Piece Of Parmesan"),
+        ("2-inch piece of pumpkin", "Piece Of Pumpkin"), ("10cm piece cucumber", "Piece Cucumber"),
+    ] as [(String, String)])
+    func centimetresAreDropped(line: String, food: String) {
+        #expect(listed(line) == ["\(food) 1"])
+    }
+
+    @Test("A percentage says which kind to buy, so it stays whole", arguments: [
+        ("70% dark chocolate", "70% Dark Chocolate"), ("50% chocolate chips", "50% Chocolate Chips"), ("2% milk, warmed", "2% Milk"),
+        ("60% bittersweet chocolate chips", "60% Bittersweet Chocolate Chips"), ("0% Greek yogurt", "0% Greek Yogurt"),
+        ("2 % milk", "2% Milk"), ("70-75% dark chocolate", "70-75% Dark Chocolate"), ("1.5% milk", "1.5% Milk"), ("70 percent dark chocolate", "70% Dark Chocolate"),
+        ("70 per cent dark chocolate", "70% Dark Chocolate"), ("whole or 2% milk", "Whole Or 2% Milk"), ("2 2% milk", "2% Milk"),
+        ("dark chocolate (70%), melted", "Dark Chocolate"), ("percentage", "Percentage"),
+    ] as [(String, String)])
+    func percentageStaysWhole(line: String, food: String) {
+        #expect(listed(line) == ["\(food) 1"])
+    }
+
+    @Test("Food at home covers a recipe's percentage of it as before")
+    func percentageMatchesAsBefore() {
+        #expect(IngredientNormalizer.sameFoodKey("2% milk") == IngredientNormalizer.sameFoodKey("% Milk"))
+        #expect(IngredientNormalizer.sameFoodKey("2% milk") == IngredientNormalizer.sameFoodKey("1% milk"))
+    }
+
+    @Test("A line that opens with its tin lists as the canned food", arguments: [
+        ("can black beans, drained and rinsed", "Tinned Black Beans", "Canned & Jarred"), ("can condensed milk", "Tinned Condensed Milk", "Canned & Jarred"),
+        ("can sweetened condensed milk, chilled", "Tinned Sweetened Condensed Milk", "Canned & Jarred"), ("tin chopped tomatoes", "Canned Tomatoes", "Canned & Jarred"),
+        ("tin of chopped tomatoes", "Canned Tomatoes", "Canned & Jarred"), ("cans (400g) chickpeas", "Tinned Chickpeas", "Canned & Jarred"),
+        ("tin lentils", "Tinned Lentils", "Canned & Jarred"), ("can tuna in brine", "Canned Tuna In Brine", "Canned & Jarred"),
+        ("tin cherry pie filling", "Tinned Cherry Pie Filling", "Canned & Jarred"),
+        ("tin green young jackfruit", "Canned Green Young Jackfruit", "Canned & Jarred"), ("large tin pineapple", "Canned Pineapple", "Canned & Jarred"),
+        ("can coconut milk", "Tinned Coconut Milk", "Canned & Jarred"), ("can chicken broth", "Canned Chicken Broth", "Canned & Jarred"),
+        ("tin golden syrup", "Tinned Golden Syrup", "Canned & Jarred"),
+    ] as [(String, String, String)])
+    func openingTinListsAsCanned(line: String, food: String, aisle: String) {
+        let items = RecipeShoppingList.items(from: ing(line, qty: 400, unit: "g"))
+        #expect(items.map(\.name) == [food])
+        #expect(items.map(\.quantity) == [400])
+        #expect(items.map { CategoryClassifier.normalizedCategory(nil, for: $0.name) } == [aisle])
+    }
+
+    @Test("Words that only open like a tin stay", arguments: [
+        ("tin foil", "Tin Foil"), ("can opener", "Can Opener"), ("candied ginger", "Candied Ginger"), ("tinned tomatoes", "Tinned Tomatoes"),
+        ("cannellini beans", "White Beans"), ("can whipped cream", "Can Whipped Cream"), ("tin cream", "Tin Cream"), ("can beer", "Can Beer"),
+    ] as [(String, String)])
+    func wordsThatOnlyOpenLikeATinStay(line: String, food: String) {
+        #expect(listed(line) == ["\(food) 1"])
+    }
+
     @Test func aLineWithNoNameListsNothing() {
         #expect(RecipeShoppingList.items(from: ing(" ", qty: 1, unit: "")).isEmpty)
     }

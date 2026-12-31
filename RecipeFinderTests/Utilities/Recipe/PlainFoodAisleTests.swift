@@ -37,7 +37,7 @@ struct PlainFoodAisleTests {
 
     @Test("A recipe's line lists under the food's aisle", arguments: [
         ("fresh ginger, peeled and grated", "Ginger", "Herbs & Fresh Spices"),
-        ("thumb-sized piece ginger, smashed", "Thumb-Sized Ginger", "Herbs & Fresh Spices"),
+        ("thumb-sized piece ginger, smashed", "Ginger", "Herbs & Fresh Spices"),
         ("chana dal, rinsed and drained", "Chana Dal", "Legumes & Pulses"),
         ("dark chocolate, chopped, for the mousse", "Dark Chocolate", "Baking Supplies"),
         ("cornflour, for thickening", "Cornflour", "Baking Supplies"),

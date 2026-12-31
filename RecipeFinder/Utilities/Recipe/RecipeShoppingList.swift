@@ -56,9 +56,10 @@ enum RecipeShoppingList {
         }
     }
 
-    /// `saved` read as something to buy: without the "about" of its amount, and counted in the pack its name opens with.
+    /// `saved` read as something to buy: without the "about" of its amount or the size of a piece, "canned" or "tinned" for the
+    /// tin its name opens with, and counted in the pack it opens with.
     static func readingAsBought(_ saved: Ingredient) -> Ingredient {
-        SoldInPacks.counted(readingAbout(saved))
+        SoldInPacks.counted(SoldInTins.readingTin(PieceSize.removed(from: readingAbout(saved))))
     }
 
     /// `saved` as the import reads its line now, when an older one left the "about" of its amount in the name: "about 2 onions" with no
@@ -466,6 +467,23 @@ enum SoldPickled {
     }
 }
 
+/// The size of a piece ("2cm piece fresh ginger", "thumb-sized piece of ginger"), which isn't part of the food's name.
+enum PieceSize {
+    /// Ginger goes without its "piece" too, so every recipe's adds up.
+    private static let ofGinger = #"^\s*(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:fresh\s+)?(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
+    /// Other food keeps "piece": a piece of pumpkin is cut, and keeps less long than the whole.
+    private static let ofOtherFood = #"^\s*[\d./½¼¾⅓⅔\s–-]+(?:cm|mm|inch(?:es)?)[\s-]+(?=pieces?\s+(?:of\s+)?\p{L})"#
+
+    static func removed(from ingredient: Ingredient) -> Ingredient {
+        let name = ingredient.writtenName
+        for size in [ofGinger, ofOtherFood] {
+            guard let measured = name.range(of: size, options: [.regularExpression, .caseInsensitive]) else { continue }
+            return ingredient.renamed(String(name[measured.upperBound...]))
+        }
+        return ingredient
+    }
+}
+
 /// Food sold fresh and in tins, in two aisles: the tin keeps the "canned" that a buy name drops. Other tinned food keeps
 /// its plain name: canned chickpeas and tomato sauce have an aisle of their own already.
 enum SoldInTins {
@@ -489,6 +507,28 @@ enum SoldInTins {
         "olive", "sunflower", "vegetable", "soybean", "rapeseed", "canola", "oil", "spring", "salted",
         "water", "brine", "fruit", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",
     ]
+
+    /// "can", "tin of" or "tins (400g)" before a food, but not before a tool, a verb or a second amount ("can opener", "tin or jar of").
+    private static let openingTin = #"^\s*(?:(?:small|medium|large|big)\s+)?(?:can|tin)s?\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+)?+(?!(?:foil|openers?|"#
+        + #"be|use|sub|substitute|or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x)\b)(?=\p{L})"#
+
+    /// Where "Can Beer" and "Can Whipped Cream" read right as written, and the milks sold there that only keep in a tin.
+    private static let aislesLeftAsWritten: Set<String> = ["Beverages", "Dairy & Eggs", "Oils & Fats"]
+    private static let tinnedMilks: Set<String> = ["condensed", "evaporated"]
+
+    /// "canned chopped tomatoes" for 400 g of "tin chopped tomatoes", what's left of a line whose amount was the tin's weight; any
+    /// other line as it is. Food whose buy name drops "canned" is "tinned", which it keeps: plain "Black Beans" may be dried, and
+    /// plain "Condensed Milk" has an open tin's date.
+    static func readingTin(_ ingredient: Ingredient) -> Ingredient {
+        let name = ingredient.writtenName
+        guard let tin = name.range(of: openingTin, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
+        let food = String(name[tin.upperBound...])
+        let plain = IngredientNormalizer.normalize(IngredientNameFormatter.extractMainName(food))
+        if filesInAWrongAisle(plain) || LiquidStock.isNamed(in: plain) { return ingredient.renamed("canned " + food) }
+        guard !aislesLeftAsWritten.contains(CategoryClassifier.categorize(plain))
+                || !tinnedMilks.isDisjoint(with: IngredientWordMatcher.words(in: plain)) else { return ingredient }
+        return ingredient.renamed("tinned " + food)
+    }
 
     /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, for "fresh or canned", or
     /// when it's counted in cans, which says so already. "Canned" for a note's "tinned" too; "tinned tomatoes" already

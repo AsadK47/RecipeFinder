@@ -80,6 +80,8 @@ struct IngredientNameFormatter {
     private static let maxBrackets = 5
 
     // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
+    /// "70%", "1 1/2 %" or "70-75 per cent" at the start of a name: which kind to buy, not how many.
+    static let leadingPercentage = #"^(?:\d+\s+\d+/\d+|\d+(?:[./,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*(?:%|per\s?cent\b)"#
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])
     /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home), longest first so "tablespoons" beats "tbsp"
     /// and "fl oz" beats "oz"; an abbreviation may end in a dot ("tbsp."). Needs whitespace after, so "l" never eats "lemons".
@@ -90,6 +92,11 @@ struct IngredientNameFormatter {
             .joined(separator: "|")
         return try? NSRegularExpression(pattern: #"^[\d/\.\-]+\s+("# + units + #")\.?\s+"#, options: [.caseInsensitive])
     }()
+
+    /// "dark chocolate" for "70% dark chocolate": the number would hide the food from the shelf-life table.
+    static func withoutPercentage(_ name: String) -> String {
+        name.trimmed.replacingOccurrences(of: leadingPercentage + #"\s*"#, with: "", options: [.regularExpression, .caseInsensitive])
+    }
 
     /// Sentence case as written ("Butter, melted, plus extra") — `.capitalized` Title-Cased every word.
     static func formatForDisplay(_ name: String) -> String {
@@ -120,9 +127,9 @@ struct IngredientNameFormatter {
             result = String(result[range.upperBound...]).trimmingCharacters(in: .whitespaces)
         }
 
-        // Strip a leading bare quantity/count with no unit ("1 chicken breast" → "chicken breast", "2-3 eggs" → "eggs"); the amount has its own column.
+        // Strip a leading bare quantity/count with no unit ("1 chicken breast" → "chicken breast", "2-3 eggs" → "eggs", "20 cm tortillas" → "tortillas"); the amount has its own column.
         result = result.replacingOccurrences(
-            of: #"^\d+(?:[./]\d+)?(?:\s*[-–—]\s*\d+(?:[./]\d+)?)?\s+(?=\S)"#,
+            of: "(?i)(?!" + leadingPercentage + ")" + #"^\d+(?:[./]\d+)?(?:\s*[-–—]\s*\d+(?:[./]\d+)?)?\s+(?:[cm]m\s+)?(?=\S)"#,
             with: "",
             options: .regularExpression
         ).trimmingCharacters(in: .whitespaces)

@@ -704,6 +704,21 @@ struct ShelfLifeTests {
         #expect(days >= 180)
     }
 
+    @Test("A percentage doesn't change how long the food keeps", arguments: [
+        ("35% Cream", "Cream", "Dairy & Eggs"), ("70% Dark Chocolate", "Dark Chocolate", "Baking Supplies"), ("5 per cent fat olives", "fat olives", "Sauces & Condiments"),
+    ] as [(String, String, String)])
+    func percentageKeepsTheFoodsDate(name: String, food: String, category: String) {
+        #expect(shelfLife.days(name: name, category: category) == shelfLife.days(name: food, category: category))
+    }
+
+    @Test("A recipe's piece or tin of a food gets a date of its own", arguments: [
+        ("2cm piece of pumpkin", 3), ("2cm piece fresh ginger", 14), ("can condensed milk", 360), ("can black beans", 360),
+    ] as [(String, Int)])
+    func pieceAndTinKeepTheirDate(line: String, days: Int) throws {
+        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 400, unit: "g", name: line)))
+        #expect(shelfLife.days(name: item.name, category: CategoryClassifier.categorize(item.name)) == days)
+    }
+
     @Test("Tofu bought by the can keeps the tin's year")
     func tofuByTheCanKeepsForMonths() {
         #expect(shelfLife.days(name: "Fried Tofu", category: "Canned & Jarred") == 360)
