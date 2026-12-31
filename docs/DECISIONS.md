@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · "Dried" with an amount goes back to the food before it (at, 1016e5fb)
+`SoldDried.freshThenDried` splits "fresh mint plus 1 tsp dried" when the dried part has an amount and names the same food or none, then hands the rest of the line to `foodsApart`, so a third food is read as after any dried one. A bare comma counts as "and": a food too many is seen on the list, a missing one isn't. Any swap word after the fresh food ("or", "if", "instead"), a dried amount in brackets, "/" between foods, or a joined part the catalogue lacks keeps the line whole. Rejected: carrying "chestnut" over to "20g dried mushrooms", which names its own food; splitting foods `SoldDried` doesn't name (Inbox (bl)).
+
 ## 2026-12-31 · "Scant 1/2 cup" is read as "1/2 scant cup" (an, 01e36054)
 `IngredientLineParser.withHeapWordAtItsSpoon` moves the word to its spoon before the number is read, so the rule for "1 scant cup" does the rest, and `withoutHeapWords` drops it where a line is split. "2 scant 1/2 cups" is left alone: two halves, which the list multiplies (`readingHeaped`). Replaces the rejection in the entry below: `IngredientLineParser.comparable` now reads a saved line as today's import would, so `RecipeDiff` and `OtherAppImportPlanner.key` don't take the new reading for a change; the word stays in the comparison, since "level" for "heaped" is one. Rejected: hiding the change for "salt, scant 1/2 cup sugar" too, as the older copy gave the sugar's half cup to the salt and the review sheet corrects it; reading "scant half cup", since the import reads no "half".
 
