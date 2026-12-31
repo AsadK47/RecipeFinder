@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Ground ginger lists as the spice, not the root · de989fdd
+- For you: a teaspoon of dried ginger, or "ginger, ground", now lists as Ground Ginger with the spices on Groceries, beside fresh Ginger when a recipe needs both.
+- Behind the build: two reviews caught fresh ginger ground to a paste being listed as the jar before it shipped, and none of the built-in recipes' lines moved.
+
 ## 2026-12-31 · Cooked rice and fresh pasta get a fridge date · 654a6437
 - For you: add leftover rice At home and its use-by is the next day, as UK food safety advice says; cooked lentils, beans and noodles, and fresh or homemade pasta, get up to 3 days.
 - Behind the build: 43 checks failed on the old code, and two reviews caught leftover basmati being given 3 days and half a bag of dry rice being given 1 before it shipped.

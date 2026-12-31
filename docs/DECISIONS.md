@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A spoonful of dried ginger is the ground jar (de989fdd)
+`SoldDried.gingerName` lists "ginger, ground" and a spoonful of "dried ginger" as Ground Ginger, since that is what the jar says, and slices or a weight as Dried Ginger. A note after the name counts only on a spoonful or no amount, and not when a later word (fresh, paste, peeled, piece, inch) or a cut before the name says it's the root: "50 g ginger, ground" is a paste. "Freshly ground ginger" stays as written, as it may be either. The import keeps "(ground)" for ginger alone, and only when it's the line's one bracket, or "cumin (ground), ginger, grated" turned the grated root into the jar. Rejected: "Dried Ginger" for every line, which wouldn't add up with "ground ginger"; folding in "Ginger Powder", a catalogue name of its own (Inbox (z)).
+
 ## 2026-12-31 · A word for cooked or fresh caps the dry food's date (654a6437)
 `NoLongerDry` only shortens: `ShelfLife.days` takes the smaller of it and the ordinary answer. Rice is 1 day in every aisle but the tins, because the FSA says so and "egg fried rice" files with the eggs; the rest is 3, the low end of FoodKeeper's cooked pasta. Rejected: more rows in the FoodKeeper table, which matches whole names and missed "cooked brown rice"; "salt" or "pepper" alone as a packet's flavour, because "black pepper fried rice" is a dish. Accepted: a shop's cooked rice or lentils with no pack word gets the short date, since too short is the safe side.
 

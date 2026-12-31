@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-31 (05:35 run) *Foods with no aisle* (b): dried and ground ginger list as fresh Ginger: `agent/dried-ginger` (RecipeShoppingList.swift `SoldDried`).
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-31 (05:35 run):** dried and ground ginger list as the spice jar, landed de989fdd. Check main's Build & Test and TestFlight for de989fdd. Next: (s) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, fresh egg noodles put away with 730 days, then (g), then (z), Ginger Powder and Ground Ginger as two foods. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
 **Done 2026-12-31 (04:35 run):** cooked, leftover and fresh rice, pasta, noodles, lentils and beans get a fridge date At home, landed 654a6437. Check main's Build & Test and TestFlight for 654a6437. Next: whatever no other run has claimed above; (s) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, fresh egg noodles put away with 730 days, is the one with a use-by too long, then (g). Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2026-12-31 (02:35 run):** ginger by the piece, percentages and tins read right on Groceries, landed 23dc399e. Check main's Build & Test and TestFlight for 23dc399e. Next: (f) of *Foods with no aisle* in `docs/INBOX-EDGES.md` is the 04:35 run's; take (g), or (b), dried ginger listed as fresh, there. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
-
-**Done 2026-12-31 (03:35 run):** milk chocolate and every cut of chocolate file with the baking, landed efafdf72. Check main's Build & Test and TestFlight for efafdf72. `agent/measured-food-names` (02:35 run) was still in CI at 04:20 (Build & Test 52892457396): it changes `ShelfLife.swift` and the snapshot too, so rebase it on efafdf72 and run `tools/aisle-snapshot.py` before it lands. Next: the next user-visible 🟡 in `docs/INBOX-EDGES.md`; (n) of *Moving old built-ins* is one a cook could meet. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
