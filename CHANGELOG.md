@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Jars of broth and bouillon sit with the stock · 1e816edb
+- For you: a jar of chicken broth, reserved broth and chicken bouillon now sit with the sauces on Groceries, and stock marked homemade in a recipe says so on your list and gets a 3-day use-by.
+- Behind the build: we compared the old and new code on 27,096 names, and a review caught stock simmered from a carcass being given a week before it shipped.
+
 ## 2026-12-30 · Your edits to early built-in recipes come back with a backup · 59d6c92c
 - For you: restore a backup from the app's early builds and a built-in recipe you had rewritten comes back in your words, with its cooks, favourite, rating, plans and collections.
 - Behind the build: we ran the new code over what an early build really saved, and two reviews caught it choosing the wrong one of two edited copies before it shipped.

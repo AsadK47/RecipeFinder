@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-30 (23:35 run) Inbox 🟡 *Seasoning lines* (dddddddd) and (eeeeeeee), homemade stock and broth by the jar: `agent/broth-by-the-jar`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-31 (23:35 run):** broth by the jar, reserved broth and bouillon file with the sauces, and plain stock marked homemade says so, landed 1e816edb. Check main's Build & Test and TestFlight for 59d6c92c and 1e816edb. Next: the next user-visible 🟡 in `docs/INBOX-EDGES.md`; of *Moving old built-ins*, (j) is the one a cook could meet; of *Seasoning lines*, (ffffffff) to (jjjjjjjj) are new. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
 **Done 2026-12-30 (22:35 run):** an edited old built-in that nothing flagged survives a restore, landed 59d6c92c; (g) closed with no fix. Check main's Build & Test and TestFlight for 59d6c92c. Next, unless the 23:35 run has moved on: (dddddddd) and (eeeeeeee) of *Seasoning lines* in `docs/INBOX-EDGES.md` are its claim, so take the next user-visible 🟡 there; of *Moving old built-ins*, (j) is the one a cook could meet. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2026-12-30 (21:35 run):** broth and meat or fish stock file with the sauces, landed 6e11c00a..d4bdc8de. Check main's Build & Test and TestFlight for d4bdc8de. Next: (f) and (g) of *Moving old built-ins* in `docs/INBOX-EDGES.md`, the ones a cook could meet in a restore, then (dddddddd) and (eeeeeeee) of *Seasoning lines* there. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
-
-**Done 2026-12-30 (20:35 run):** a backup from before the built-ins moved restores onto their bundled ids, landed 21a120a6. Check main's Build & Test and TestFlight for 21a120a6. Next: (wwwwwww) in `docs/INBOX-EDGES.md`: "chicken broth" files under Poultry with 1 day. *Moving old built-ins* there still has (b) to (i); (f) and (g) are the ones a cook could meet in a restore. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
