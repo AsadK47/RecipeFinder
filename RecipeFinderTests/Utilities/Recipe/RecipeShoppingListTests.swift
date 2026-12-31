@@ -2477,6 +2477,8 @@ import Foundation
         ("1 onion and garlic (2 to 3 cloves)", "Onion 1, Garlic 3clove"), ("1 tsp salt, garlic, two cloves", "Salt 1, Garlic 2clove"),
         ("1 tsp salt, garlic, 1 head", "Salt 1, Garlic 1head"), ("1 TSP SALT, GARLIC (2 CLOVES)", "Salt 1, Garlic 2clove"),
         ("garlic, 2 cloves, ginger, 2cm piece", "Garlic 2clove, Ginger 1"),
+        ("garlic (3 cloves) and ginger (1 inch piece, peeled)", "Garlic 3clove, Ginger 1inch"), ("1 onion, sliced garlic (3 cloves) and salt", "Onion 1, Garlic 3clove, Salt 1"),
+        ("salt, garlic, 2 cloves and pepper", "Salt 1, Garlic 2clove, Black Pepper 1"), ("1 tbsp butter, garlic (10g) and parsley", "Butter 1, Garlic 2clove, Parsley 1"),
         ("1 tsp salt, garlic (2–3 cloves)", "Salt 1, Garlic 3clove"), ("1 tsp salt, garlic (1.5 to 2 cloves)", "Salt 1, Garlic 2clove"),
         ("1 tsp ground cinnamon, garlic (10g)", "Ground Cinnamon 1, Garlic 2clove"), ("1 tsp ground cinnamon, garlic (2 cloves)", "Ground Cinnamon 1, Garlic 2clove"),
         ("1 tsp salt, garlic, 2 cloves, (crushed)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 2 cloves finely chopped", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 2 cloves, 1 onion", "Salt 1, Garlic 2clove, Onion 1"),

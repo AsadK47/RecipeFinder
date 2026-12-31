@@ -141,8 +141,8 @@ enum SeasoningLine {
     }()
     /// The "15 to " of "(15 to 20g)".
     private static let lowerInBracket = #"(?:\d[\d.\#(NumberText.fractionGlyphString)]*+\s*+(?:to|or)\s+(?=\d))?"#
-    /// How the food is cut, after its measure in a bracket: ", peeled and finely grated".
-    private static let cutsInBracket = #"(?:[\s,;]++(?:(?:and|finely|roughly|thinly|coarsely|freshly|\#(cutsOfFresh))\b))*+"#
+    /// How the food is cut, after its measure: ", peeled and finely grated". An "and" before anything but a cut joins the next food.
+    private static let cutsInBracket = #"(?:[\s,;]++(?:(?:and\s++)?(?:finely|roughly|thinly|coarsely|freshly|\#(cutsOfFresh))\b))*+"#
     /// Beside these, "cloves" may be the spice: "1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods".
     private static let wholeSpices = ["cinnamon", "cardamom", "star anise", "allspice", "nutmeg", "mace", "peppercorn"]
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
