@@ -1760,6 +1760,13 @@ import Foundation
         ("1 bunch fresh coriander plus 1 tsp dried", "Coriander 1bunch, Dried Coriander 1"),
         ("1 tsp ground turmeric plus 1 tbsp fresh", "Ground Turmeric 1, Turmeric 1"), ("1 tbsp grated fresh turmeric plus 1 tsp ground", "Turmeric 1, Ground Turmeric 1"),
         ("1 tsp ground coriander plus 50g walnuts", "Ground Coriander 1, Walnuts 50g"), ("1 tsp ground coriander, 100ml milk", "Ground Coriander 1, Milk 100ml"),
+        ("1 tsp ground coriander plus 1 small bunch fresh coriander, chopped", "Ground Coriander 1, Coriander 1bunch"),
+        ("1 tsp ground coriander and 1 tsp ginger", "Ground Coriander 1, Ground Ginger 1"), ("1 tsp ground coriander and 1 tsp cumin", "Ground Coriander 1, Ground Cumin 1"),
+        ("1 bunch fresh coriander plus 1 tsp dried coriander leaves", "Coriander 1bunch, Coriander Leaves 1"),
+        ("1 tbsp fresh oregano leaves plus 1 tsp dried oregano leaves", "Oregano Leaves 1, Dried Oregano Leaves 1"),
+        ("1 tbsp fresh oregano plus 1 tsp dried leaves", "Oregano 1, Dried Oregano Leaves 1"), ("1 tsp dry oregano plus 1 tbsp fresh", "Dried Oregano 1, Oregano 1"),
+        ("2 bird's eye chillies plus 3 dried bird's eye chillies", "Bird's Eye Chillies 2, Dried Bird's Eye Chillies 3"),
+        ("2 Thai chillies plus 1 dried Thai chilli", "Thai Chillies 2, Dried Thai Chilli 1"), ("1 tsp dried oregano, 1 tbsp fresh optional", "Dried Oregano 1, Oregano 1"),
         ("3 dried Thai chillies plus 2 cloves garlic", "Thai Chillies 3, Garlic 2clove"), ("1 tsp dried oregano plus 1 tsp salt", "Oregano 1, Salt 1"),
     ] as [(String, String)])
     func plainNamedDriedFoodListsApart(line: String, foods: String) {
@@ -1777,7 +1784,9 @@ import Foundation
 
     @Test("A swap, a note or another form of these stays one line", arguments: [
         "1 tbsp fresh oregano or 1 tsp dried", "1 tbsp fresh oregano (or 1 tsp dried)", "1 tsp dried oregano, or 1 tbsp fresh", "1 tsp dried oregano plus 1 tbsp fresh to replace",
-        "1 tsp dried oregano plus extra to serve", "2 Thai chillies, or 3 dried", "1 bunch coriander, washed and dried", "1 tsp ground coriander, toasted",
+        "1 tsp dried oregano plus extra to serve", "2 Thai chillies, or 3 dried", "1 tsp dried oregano, 1 tbsp fresh, whichever you have",
+        "1 tsp ground coriander, 1 bunch fresh, either is fine", "1 tbsp fresh oregano, 1 tsp dried, your choice", "1 tsp dried thyme, 1 tbsp fresh, whichever you have",
+        "1 bunch coriander, washed and dried", "1 tsp ground coriander, toasted",
         "1 tsp ground coriander seeds plus 1 bunch fresh", "1 tsp dried chilli flakes plus 1 fresh chilli", "1 tsp ground coriander plus 2 tbsp dukkah", "1 tsp dried oregano",
     ])
     func plainNamedDriedFoodStaysOneLine(line: String) {
