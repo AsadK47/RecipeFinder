@@ -269,6 +269,16 @@ struct OtherAppImportTests {
         #expect(plan.skippedDuplicates == 1)
     }
 
+    @Test("A recipe saved before imports read a scant half cup is still a duplicate")
+    func dedupeIgnoresWhereAHeapWordStands() {
+        let existing = RecipeModel(name: "Cake", category: "Main", difficulty: "Easy", prepTime: "", cookingTime: "", baseServings: 4,
+                                   ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "scant 1/2 cup sugar"), Ingredient(baseQuantity: 0.5, unit: "cup", name: "scant milk")],
+                                   prePrepInstructions: [], instructions: ["Cook"], notes: "")
+        let plan = OtherAppImportPlanner.plan([sample("Cake", ["1 scant 1/2 cup sugar", "scant 1/2 cup milk"])], existing: [existing], source: "Mela")
+        #expect(plan.recipes.isEmpty)
+        #expect(plan.skippedDuplicates == 1)
+    }
+
     @Test("Embedded photos travel with their recipe")
     func photos() {
         var withPhoto = sample("Cake")

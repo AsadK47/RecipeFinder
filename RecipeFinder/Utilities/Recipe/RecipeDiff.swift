@@ -59,11 +59,12 @@ struct RecipeDiff: Identifiable {
         return RecipeDiff(changed: changed, stored: stored, upstream: upstream)
     }
 
-    /// Brackets don't count: imports once dropped them all, so an unchanged page would open the review sheet over "peas (frozen)".
+    /// Compared as today's import reads a line, or an unchanged page would open the review sheet over "peas (frozen)" or "scant 1/2 cup".
     private static func ingredientsContentEqual(_ a: [Ingredient], _ b: [Ingredient]) -> Bool {
         guard a.count == b.count else { return false }
         return zip(a, b).allSatisfy {
-            $0.baseQuantity == $1.baseQuantity && $0.unit == $1.unit && IngredientLineParser.comparableName($0.name) == IngredientLineParser.comparableName($1.name)
+            let (stored, upstream) = (IngredientLineParser.comparable($0), IngredientLineParser.comparable($1))
+            return stored.baseQuantity == upstream.baseQuantity && stored.unit == upstream.unit && stored.writtenName == upstream.writtenName
         }
     }
 

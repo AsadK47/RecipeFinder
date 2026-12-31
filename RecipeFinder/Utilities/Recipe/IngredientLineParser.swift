@@ -225,9 +225,25 @@ enum IngredientLineParser {
         text.replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: .regularExpression)
     }
 
-    /// A saved name to compare with another import of the same line: imports once dropped every bracket ("corn (canned), warmed" was
-    /// saved as "corn , warmed").
+    /// A saved name to compare with another import of the same line, see `comparable`.
     static func comparableName(_ name: String) -> String {
+        comparable(Ingredient(baseQuantity: 0, unit: "", name: name)).writtenName
+    }
+
+    /// `saved` to compare with another import of the same line: imports once dropped every bracket ("corn (canned), warmed" was saved as
+    /// "corn , warmed"), and kept a heaped spoon in the name (1 of "scant 1/2 cup sugar", or half a cup of "scant sugar").
+    static func comparable(_ saved: Ingredient) -> Ingredient {
+        let name = saved.writtenName
+        guard let word = heapWords.first(where: { name.range(of: #"\b\#($0)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }) else {
+            return saved.renamed(withoutBracketsToCompare(name))
+        }
+        let read = readingHeaped(saved)
+        let food = read.writtenName.replacingOccurrences(of: #"(?:\b(?:1|an?|one)\s+)?(?:\bvery\s+)?\b\#(word)\s+(?:of\s+)?"#, with: "", options: [.regularExpression, .caseInsensitive])
+        // The word stays, since a page that now says "level" for "heaped" has changed.
+        return read.renamed(withoutBracketsToCompare(food) + ", " + word)
+    }
+
+    private static func withoutBracketsToCompare(_ name: String) -> String {
         withoutBrackets(name).replacingOccurrences(of: #"\s+(?=[,;])"#, with: "", options: .regularExpression).spacingCollapsed
     }
 

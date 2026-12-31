@@ -61,6 +61,28 @@ import Foundation
         #expect(RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient("beans (frozen)", qty: 200, unit: "g"), ingredient("corn, warmed")])).hasChanges)
     }
 
+    /// Imports once left the spoon in the name, or its word before the food, so an unchanged page now reads differently.
+    @Test("A heaped spoon or scant half cup saved by an older import is not a change", arguments: [
+        ("1 scant 1/2 cup sugar", 1, "", "scant 1/2 cup sugar"), ("scant 1/2 cup sugar", 0.5, "cup", "scant sugar"),
+        ("a scant 1/2 cup of sugar", 0.5, "cup", "a scant of sugar"), ("1 heaped tsp cumin", 1, "", "heaped tsp cumin"),
+        ("1 scant 1/2 cup sugar", 0.5, "cup", "sugar, scant"), ("salt and scant 1/2 tsp pepper", 0.5, "tsp", "salt and scant pepper"),
+    ] as [(String, Double, String, String)])
+    func anOlderReadingOfAHeapedSpoonIsNotAChange(line: String, quantity: Double, unit: String, name: String) {
+        let read = IngredientLineParser.parse(line)
+        let stored = recipe(ingredients: [ingredient(name, qty: quantity, unit: unit)])
+        #expect(!RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient(read.name, qty: read.quantity, unit: read.unit)])).hasChanges)
+    }
+
+    @Test("Another amount, food or fullness of a spoon is a change", arguments: [
+        ("1 level tsp cumin", 1, "", "heaped tsp cumin"), ("1 tsp cumin", 1, "tsp", "cumin, heaped"), ("1 heaped tsp paprika", 1, "", "heaped tsp cumin"),
+        ("1 scant 3/4 cup sugar", 1, "", "scant 1/2 cup sugar"),
+    ] as [(String, Double, String, String)])
+    func anotherHeapedSpoonIsAChange(line: String, quantity: Double, unit: String, name: String) {
+        let read = IngredientLineParser.parse(line)
+        let stored = recipe(ingredients: [ingredient(name, qty: quantity, unit: unit)])
+        #expect(RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient(read.name, qty: read.quantity, unit: read.unit)])).hasChanges)
+    }
+
     @Test func sameIngredientContentNotFlaggedChanged() {
         // New UUIDs but identical content — should NOT appear in the changeset.
         let a = Ingredient(baseQuantity: 1, unit: "cup", name: "flour")
