@@ -1724,6 +1724,32 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// "Dried" with an amount and no food is more of the food before it, which listed as "Mint Plus 1 Dried", or as Mint alone after a comma.
+    @Test("The dried form of a fresh food named before it is its own line", arguments: [
+        ("2 tbsp fresh mint plus 1 tsp dried", "Mint 1, Dried Mint 1"), ("2 tbsp fresh mint, 1 tsp dried", "Mint 1, Dried Mint 1"),
+        ("2 tbsp fresh mint and 1 tsp dried", "Mint 1, Dried Mint 1"), ("2 tbsp fresh mint; 1 tsp dried", "Mint 1, Dried Mint 1"),
+        ("2 tbsp fresh mint, chopped, plus 1 tsp dried", "Mint 1, Dried Mint 1"), ("2 tbsp chopped fresh mint, plus one tsp dried", "Mint 1, Dried Mint 1"),
+        ("1 bunch fresh basil plus 1 tsp dried", "Basil 1bunch, Dried Basil 1"), ("2 tbsp fresh mint plus 1 tsp dried mint", "Mint 1, Dried Mint 1"),
+        ("2 tbsp fresh mint plus 1 tsp dried leaves", "Mint 1, Dried Mint 1"), ("2 tbsp fresh mint plus 1 tsp dried to serve", "Mint 1, Dried Mint 1"),
+        ("2 tbsp fresh mint plus 1 tsp dried, salt", "Mint 1, Dried Mint 1, Salt 1"), ("1 tbsp fresh ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"),
+        ("1 tbsp grated ginger, 1 tsp ground ginger", "Ginger 1, Ground Ginger 1"), ("200g fresh figs plus 50g dried", "Figs 200g, Dried Figs 50g"),
+        ("2 fresh red chillies plus 1 dried", "Red Chillies 2, Dried Red Chillies 1"), ("250g mushrooms, 20g dried", "Mushrooms 250g, Dried Mushrooms 20g"),
+    ] as [(String, String)])
+    func driedFormOfAFreshFoodListsApart(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A dried swap for a fresh food, or a note on drying it, stays one line", arguments: [
+        "1 tbsp fresh thyme or 1 tsp dried", "1 tbsp fresh thyme, or 1 tsp dried", "1 tbsp fresh thyme (1 tsp dried)", "1 tbsp fresh thyme (or 1 tsp dried)",
+        "1 tbsp fresh mint, 1 tsp dried to replace", "1 tbsp fresh mint, 1 tsp dried instead", "1 tbsp fresh mint, 1 tsp if dried",
+        "250g mushrooms, dried and sliced", "200g fresh figs, half dried", "20g mint leaves, washed and dried", "1 tbsp fresh ginger, ground",
+    ])
+    func driedSwapForAFreshFoodStaysOneLine(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).count == 1)
+    }
+
     /// With no amount of its own, a food after "and" may be part of the dried one's name; after "or" it stands in for it.
     @Test("A line that joins no second food to buy stays one line", arguments: [
         "1 tsp dried rosemary and thyme", "100g dried fruit and nut mix", "1 tsp dried thyme or 1 tbsp fresh", "2 tsp dried mint plus extra to serve",
