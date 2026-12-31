@@ -2394,6 +2394,30 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Garlic or a spice by weight beside another food lists too, each with its own amount", arguments: [
+        ("15g ginger, 15g garlic", "Ginger 15g, Garlic 3clove"), ("15g garlic, 15g ginger", "Garlic 3clove, Ginger 15g"),
+        ("15g ginger and 15g garlic", "Ginger 15g, Garlic 3clove"), ("1 tsp salt, 15 g garlic, crushed", "Salt 1, Garlic 3clove"),
+        ("200g onions, 15g garlic", "Onions 200g, Garlic 3clove"), ("1 tsp salt, 1 inch garlic", "Salt 1, Garlic 1clove"),
+        ("15g ginger (grated), 15g garlic (crushed)", "Ginger 15g, Garlic 3clove"),
+        ("10g ginger, 5g ground cinnamon", "Ginger 10g, Ground Cinnamon 5g"), ("10g ginger and 5g ground cinnamon", "Ginger 10g, Ground Cinnamon 5g"),
+        ("5g ground cumin, 5g paprika", "Ground Cumin 5g, Paprika 5g"), ("1 tsp salt, 5g chilli flakes", "Salt 1, Chilli Flakes 5g"),
+        ("5g cumin seeds, 5g coriander seeds", "Cumin Seeds 5g, Coriander Seeds 5g"), ("10g garlic powder, 10g onion powder", "Garlic Powder 10g, Onion Powder 10g"),
+        ("100g butter, 5g ground cinnamon, 5g nutmeg", "Butter 100g, Ground Cinnamon 5g, Ground Nutmeg 5g"),
+    ] as [(String, String)])
+    func weighedGarlicOrSpiceBesideAnotherFoodLists(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A weight of something made with garlic or a spice isn't listed as the garlic or the spice", arguments: [
+        ("1 tsp salt, 100g garlic butter", "Salt 1"), ("1 tsp salt, 100g garlic bread", "Salt 1"), ("1 tsp salt, 200g cinnamon rolls", "Salt 1"),
+        ("1 tsp salt, 15g garlic or ginger", "Salt 1"), ("1 tsp salt, 2 cinnamon", "Salt 1"),
+    ] as [(String, String)])
+    func weighedFoodMadeWithGarlicOrSpiceKeepsTheLine(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Measured ginger that isn't the root, or may not be, isn't listed as it", arguments: [
         ("1 tsp salt, 15g ginger paste", "Salt 1"), ("1 tsp salt, 100g ginger biscuits", "Salt 1"), ("1 tsp salt, 200ml ginger beer", "Salt 1"),
         ("1 tsp salt, 15g ginger or garlic", "Salt 1"), ("1 tsp salt, 15g ginger, ground", "Salt 1"), ("1 tsp salt, 15g ginger powder", "Salt 1"),
