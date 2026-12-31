@@ -543,41 +543,53 @@ enum SoldDried {
         let joined = ingredient.writtenName.replacingOccurrences(of: joinedFood, with: ",\(joinMark)", options: [.regularExpression, .caseInsensitive])
         if let foods = freshThenDried(clauses(of: joined), of: ingredient) { return foods }
         let first = IngredientWordMatcher.words(in: clauses(of: joined).first ?? "")
-        // Apart, a joined food that isn't known, or is read as a kind of the dried one, would be lost: "plus 50g walnuts and 2 tbsp dukkah".
-        let isAllFood = clauses(of: joined).filter { $0.first == joinMark }.map { String($0.dropFirst()).trimmed }.allSatisfy { clause in
-            let words = IngredientWordMatcher.words(in: clause)
-            return (namesAnotherFood(clause) && !isKind(words, of: first)) || sameFoodWords.isSuperset(of: words)
-                || chunks(of: clause).allSatisfy { ["extra", "more"].contains($0.lowercased()) }
-        }
+        let isAllFood = clauses(of: joined).filter { $0.first == joinMark }.map(withoutMark).allSatisfy { isPlaced($0, beside: first) }
         return foodsApart(isAllFood ? clauses(of: joined.replacingOccurrences(of: String(joinMark), with: " ")) : written, of: ingredient)
+    }
+
+    /// Whether a joined part is a food that lists, or says only how to prepare or serve the one before. Apart, one that isn't known, or is read
+    /// as a kind of the dried food, would be lost: "plus 50g walnuts and 2 tbsp dukkah".
+    private static func isPlaced(_ clause: String, beside food: [String]) -> Bool {
+        let words = IngredientWordMatcher.words(in: clause)
+        return (namesAnotherFood(clause) && !isKind(words, of: food)) || sameFoodWords.isSuperset(of: words) || isMoreOfTheSame(clause)
+    }
+
+    /// "Extra to serve", "more for sprinkling".
+    private static func isMoreOfTheSame(_ clause: String) -> Bool {
+        chunks(of: clause).allSatisfy { ["extra", "more"].contains($0.lowercased()) }
     }
 
     /// A dried amount in brackets is a swap for the fresh one: "1 tbsp fresh thyme (1 tsp dried)".
     private static let driedAside = #"\([^)]*\b(?:dried|dry|ground|powder(?:ed)?)\b"#
-    /// How a fresh food is sold, which isn't said of its dried form.
-    private static let undriedWords: Set<String> = ["fresh", "frozen", "canned", "tinned", "jarred"]
+    /// Said of a fresh food and not of its dried form: "1-inch piece peeled ginger", "flat-leaf parsley".
+    private static let undriedWords = pieceUnits.union(["fresh", "frozen", "canned", "tinned", "jarred", "peeled", "flat", "curly"])
+    /// Anywhere from the dried amount on, these make it a swap: "1 tsp dried, if you can't get fresh".
+    private static let swapWords = insteadWords.union(["or", "if"])
 
     /// "Fresh mint", "dried mint" and each food after them for "fresh mint plus 1 tsp dried", where "dried" goes back to the food before it.
-    /// nil when the dried one has no amount, or stands in for the fresh.
+    /// nil when the dried one has no amount or stands in for the fresh, or a joined part would be lost.
     private static func freshThenDried(_ parts: [String], of ingredient: Ingredient) -> [Ingredient]? {
-        let jarWords = dryWords.union(gingerJarWords)
-        guard let fresh = parts.first, jarWords.isDisjoint(with: IngredientWordMatcher.words(in: fresh)),
-              let index = parts.firstIndex(where: { !jarWords.isDisjoint(with: IngredientWordMatcher.words(in: $0)) }),
-              !parts[1..<index].contains(where: { namesAnotherFood(withoutMark($0)) }),
-              ingredient.writtenName.range(of: driedAside, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
-        let note = withoutMark(parts[index])
-        guard insteadWords.isDisjoint(with: IngredientWordMatcher.words(in: note)), let said = chunks(of: note).first else { return nil }
-        let read = IngredientLineParser.parse(said)
-        let food = IngredientWordMatcher.words(in: fresh).filter { !prepWords.contains($0) && !cutWords.contains($0) && !undriedWords.contains($0) && !besideFoodWords.contains($0) }
-        let dried = IngredientWordMatcher.words(in: read.name)
-        let known = jarWords.union(cutWords).union(prepWords).union(["of"])
-        guard read.quantity > 0, dried.allSatisfy({ known.contains($0) || food.map(EnglishPlural.singular).contains(EnglishPlural.singular($0)) }) else { return nil }
-        let kind = dried.filter { known.contains($0) && $0 != "of" }
-        let driedFood = Ingredient(baseQuantity: read.quantity, unit: read.unit, name: (kind + food).joined(separator: " "))
-        guard name(of: driedFood) != nil else { return nil }
+        let jarWords = dryWords.union(gingerJarWords), words = parts.map { IngredientWordMatcher.words(in: $0) }
+        guard let index = words.firstIndex(where: { !jarWords.isDisjoint(with: $0) }), index > 0,
+              ingredient.writtenName.range(of: driedAside, options: [.regularExpression, .caseInsensitive]) == nil,
+              swapWords.isDisjoint(with: words[index...].joined()), !parts[index].contains("/"),
+              zip(parts, words).prefix(index).dropFirst().allSatisfy({ part, said in
+                  sameFoodWords.union(["fresh"]).isSuperset(of: said) || (part.first != joinMark && !namesAnotherFood(part))
+              }) else { return nil }
+        let said = chunks(of: withoutMark(parts[index]))
+        guard let amount = said.first.map(IngredientLineParser.parse), amount.quantity > 0 else { return nil }
+        let fresh = words[0].filter { !prepWords.contains($0) && !cutWords.contains($0) && !undriedWords.contains($0) && !besideFoodWords.contains($0) }
+        let known = jarWords.union(cutWords).union(prepWords), freshKeys = Set(fresh.map(EnglishPlural.singular))
+        let dried = IngredientWordMatcher.words(in: amount.name).filter { $0 != "of" }
+        let named = dried.filter { !known.contains($0) }
+        guard freshKeys.isSuperset(of: named.map(EnglishPlural.singular)) else { return nil }
+        let food = Ingredient(baseQuantity: amount.quantity, unit: amount.unit,
+                              name: (dried.filter(known.contains) + (named.isEmpty ? fresh : named)).joined(separator: " "))
+        let joined = said.dropFirst() + parts[(index + 1)...].filter { $0.first == joinMark }.map(withoutMark)
+        guard name(of: food) != nil, joined.allSatisfy({ isPlaced($0, beside: dried + fresh) }) else { return nil }
         // What follows is read as it is after any dried food.
-        let rest = chunks(of: note).dropFirst() + parts[(index + 1)...]
-        let line = driedFood.renamed(([driedFood.name] + rest.map { $0.first == joinMark ? "; " + withoutMark($0) : ", " + $0 }).joined())
+        let rest = (said.dropFirst() + parts[(index + 1)...].map(withoutMark)).filter { !isMoreOfTheSame($0) }
+        let line = food.renamed(([food.name] + rest).joined(separator: ", "))
         return [ingredient.renamed(parts[..<index].map(withoutMark).joined(separator: ", "))] + (foodsApart(in: line) ?? [line])
     }
 

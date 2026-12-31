@@ -1734,6 +1734,10 @@ import Foundation
         ("2 tbsp fresh mint plus 1 tsp dried, salt", "Mint 1, Dried Mint 1, Salt 1"), ("1 tbsp fresh ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"),
         ("1 tbsp grated ginger, 1 tsp ground ginger", "Ginger 1, Ground Ginger 1"), ("200g fresh figs plus 50g dried", "Figs 200g, Dried Figs 50g"),
         ("2 fresh red chillies plus 1 dried", "Red Chillies 2, Dried Red Chillies 1"), ("250g mushrooms, 20g dried", "Mushrooms 250g, Dried Mushrooms 20g"),
+        ("2 tbsp fresh mint plus 1 tsp dried plus extra to serve", "Mint 1, Dried Mint 1"), ("2 tbsp mint, fresh, plus 1 tsp dried", "Mint 1, Dried Mint 1"),
+        ("250g chestnut mushrooms plus 20g dried mushrooms", "Chestnut Mushrooms 250g, Dried Mushrooms 20g"),
+        ("200g fresh figs plus 50g dried and 50g walnuts", "Figs 200g, Dried Figs 50g, Walnuts 50g"),
+        ("2 tbsp peeled ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"),
     ] as [(String, String)])
     func driedFormOfAFreshFoodListsApart(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1744,6 +1748,8 @@ import Foundation
         "1 tbsp fresh thyme or 1 tsp dried", "1 tbsp fresh thyme, or 1 tsp dried", "1 tbsp fresh thyme (1 tsp dried)", "1 tbsp fresh thyme (or 1 tsp dried)",
         "1 tbsp fresh mint, 1 tsp dried to replace", "1 tbsp fresh mint, 1 tsp dried instead", "1 tbsp fresh mint, 1 tsp if dried",
         "250g mushrooms, dried and sliced", "200g fresh figs, half dried", "20g mint leaves, washed and dried", "1 tbsp fresh ginger, ground",
+        "1 tbsp fresh basil, 1 tsp dried, to replace", "1 tbsp fresh basil, 1 tsp dried, if you can't get fresh", "1 tbsp fresh basil, sliced / 1 tsp dried",
+        "2 tbsp fresh mint plus 50g dukkah plus 1 tsp dried", "200g fresh figs plus 50g dried and dukkah", "200g fresh figs plus 50g dried plus dukkah",
     ])
     func driedSwapForAFreshFoodStaysOneLine(line: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1761,6 +1767,11 @@ import Foundation
     func driedFoodJoinedToNoOtherStaysOneLine(line: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).count == 1)
+    }
+
+    /// Typed by hand or saved by an older import, the bracket is still in the name.
+    @Test func driedSwapInASavedBracketStaysOneLine() {
+        #expect(listed("fresh thyme (1 tsp dried)", qty: 1, unit: "tbsp").count == 1)
     }
 
     @Test("Dried food keeps the kind or form its line names, in the same aisle", arguments: [
