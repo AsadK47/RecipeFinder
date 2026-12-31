@@ -395,6 +395,9 @@ enum SoldDried {
     static let groundWords: Set<String> = ["ground", "powdered"]
     private static let gingerWords = groundWords.union(pieces).union(["dried", ginger, "root"])
 
+    /// What only the root is, said after its note.
+    private static let rootWords: Set<String> = ["fresh", "inch", "paste", "peeled", "piece"]
+
     /// "Ginger (ground)" or "(ground) ginger", with no other bracket, which may be about another food: "cumin (ground), ginger".
     static func isGingerGroundByAside(_ line: String) -> Bool {
         line.filter { $0 == "(" }.count == 1
@@ -410,9 +413,9 @@ enum SoldDried {
         guard gingerWords.isSuperset(of: written) else { return nil }
         let note = parts.dropFirst().first ?? []
         let isCupboardMeasure = RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
-        // A later note may still ask for the root: "ginger, ground, to a paste", "ginger, dried, or fresh".
-        let isDriedByNote = isCupboardMeasure && !note.isEmpty && groundWords.union(["dried", "and"]).isSuperset(of: note)
-            && Set(parts.dropFirst(2).joined()).isDisjoint(with: ["fresh", "paste"])
+        // A later note may still ask for the root: "ginger, ground, to a paste", "minced ginger, ground".
+        let isDriedByNote = isCupboardMeasure && groundWords.union(["dried", "and"]).isSuperset(of: note)
+            && Set(parts.dropFirst(2).joined()).isDisjoint(with: rootWords) && IngredientDescriptors.cuts.isDisjoint(with: first)
         let kind = Set(written).union(isDriedByNote ? note : [])
         if !groundWords.isDisjoint(with: kind) { return "Ground Ginger" }
         guard kind.contains("dried") else { return nil }

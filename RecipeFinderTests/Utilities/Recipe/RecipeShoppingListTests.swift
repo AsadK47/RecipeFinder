@@ -2048,7 +2048,7 @@ import Foundation
     /// The jar on the spice shelf, which listed as the fresh root. A spoonful of it is the ground one, however the recipe says so.
     @Test("Dried and ground ginger list as the jar, not the fresh root", arguments: [
         ("1 tsp dried ginger", "Ground Ginger 1"), ("½ tsp Dried Ginger, optional", "Ground Ginger 1"), ("1 tsp ginger, ground", "Ground Ginger 1"),
-        ("1 tsp ginger (ground)", "Ground Ginger 1"), ("1 tsp (ground) ginger", "Ground Ginger 1"), ("1 tsp ginger (dried)", "Ground Ginger 1"),
+        ("1 tsp ginger (ground)", "Ground Ginger 1"), ("1 tsp (ground) ginger", "Ground Ginger 1"), ("1 tsp ginger (powdered)", "Ground Ginger 1"), ("1 tsp ginger (dried)", "Ground Ginger 1"),
         ("1 tsp ginger, dried", "Ground Ginger 1"), ("1 pinch ginger, ground", "Ground Ginger 1"),
         ("ginger, ground", "Ground Ginger 1"), ("1 tsp ground dried ginger", "Ground Ginger 1"), ("1 tsp dried ground ginger", "Ground Ginger 1"),
         ("1 tsp powdered ginger", "Ground Ginger 1"), ("1 tsp ginger, powdered", "Ground Ginger 1"), ("1 tsp ginger, dried and ground", "Ground Ginger 1"),
@@ -2071,6 +2071,7 @@ import Foundation
         "2cm piece ginger, ground", "1 tsp ginger, ground or fresh", "1 tsp fresh or dried ginger", "1 tbsp ginger, washed and dried",
         "1 tbsp fresh ginger (or 1 tsp dried)", "1 tbsp fresh ginger, or 1 tsp ground ginger",
         "1 tbsp ginger, ground, or fresh", "1 tbsp ginger (ground), or fresh", "1 tbsp ginger, dried, fresh", "1 tbsp ginger, ground, to a paste",
+        "1 tbsp ginger, ground, from a 2-inch piece", "1 tbsp ginger, ground, peeled", "1 tbsp minced ginger, ground", "1 tbsp grated ginger, ground",
     ])
     func gingerThatMayBeFreshListsAsGinger(line: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2080,6 +2081,7 @@ import Foundation
     @Test("Ginger beside another food or form isn't taken for the jar", arguments: [
         ("1 tbsp ginger/ground ginger", "Ginger/Ground Ginger"), ("1 tbsp ginger & ground ginger", "Ginger & Ground Ginger"),
         ("1 tsp cumin (ground), 1 tbsp ginger, grated", "Cumin"), ("1 tsp ginger and garlic, ground", "Ginger And Garlic"),
+        ("1 tsp freshly ground ginger", "Freshly Ground Ginger"),
     ] as [(String, String)])
     func gingerBesideAnotherFoodKeepsTheLine(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
