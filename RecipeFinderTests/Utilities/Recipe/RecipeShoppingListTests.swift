@@ -2499,7 +2499,7 @@ import Foundation
         ("1 tsp salt, 2 fat cloves garlic", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 2 fat cloves", "Salt 1, Garlic 2clove"), ("2 fat cloves garlic, 1 onion", "Garlic 2clove, Onion 1"),
         ("1 tsp salt, garlic (10g, 4 cloves)", "Salt 1, Garlic 4clove"), ("1 tsp salt, garlic (30g or about 8 cloves, crushed)", "Salt 1, Garlic 8clove"),
         ("1 tsp salt, garlic (peeled, 10 to 15g, 4 to 5 big cloves)", "Salt 1, Garlic 5clove"), ("1 tsp salt, garlic (1 clove or 2 cloves, crushed)", "Salt 1, Garlic 2clove"),
-        ("1 tsp salt, garlic (2 to 3 cloves, 10 to 15g)", "Salt 1, Garlic 3clove"),
+        ("1 tsp salt, garlic (2 to 3 cloves, 10 to 15g)", "Salt 1, Garlic 3clove"), ("1 tsp salt, garlic (2 cloves, or 10g)", "Salt 1, Garlic 2clove"),
         ("1 tsp salt, ginger (15g, chopped or grated)", "Salt 1, Ginger 15g"), ("1 tsp salt, ginger (peeled, 2cm piece)", "Salt 1, Ginger 1"), ("1 tsp salt, ginger (2cm piece, 10g)", "Salt 1, Ginger 1"),
     ] as [(String, String)])
     func aBracketSayingMoreKeepsTheAmount(line: String, foods: String) {
@@ -2510,6 +2510,7 @@ import Foundation
     @Test("A bracket that names a jar, or gives an amount to each food, keeps the line as it was", arguments: [
         ("1 tsp salt, garlic (2 cloves, or 1 tsp powder)", "Salt 1, Garlic 1"), ("1 tsp salt, garlic (2 cloves, 10g each)", "Salt 1, Garlic 1"),
         ("1 tsp salt, garlic (crushed)", "Salt 1, Garlic 1"), ("1 tsp salt, ginger (15g, chopped or ground)", "Salt 1"), ("1 tsp salt, ginger (ground, 5g)", "Salt 1"),
+        ("1 tsp ground cinnamon, nutmeg and ginger (5g / 0.2oz)", "Ground Cinnamon 1, Ground Nutmeg 1, Ground Ginger 1"),
     ] as [(String, String)])
     func aBracketSayingAnotherFoodKeepsTheLine(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
