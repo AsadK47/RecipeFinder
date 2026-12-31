@@ -110,7 +110,7 @@ enum SeasoningLine {
     /// Ginger with nothing before it but how it's cut, then a measure only the root has: "ginger 15g", "ginger, 2cm piece" and "ginger (1 inch)".
     /// The measure must end its clause, or it's the next food's: "ginger, 15g garlic".
     private static let gingerThenMeasure: (inBrackets: String, inClause: String, beforeKind: String, afterKind: String) = {
-        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*+|[\#(NumberText.fractionGlyphString)]|an?\b)"#
+        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+|[\#(NumberText.fractionGlyphString)]|an?\b)"#
         let unit = #"(?:[cm]m|in(?:ch(?:es)?)?|["”″]|slices?|\#(weightWords))"#
         let measure = #"(\#(number)[\s-]*\#(unit)(?:[\s-]*\#(piece))?|(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(piece)(?:[\s-]*sized?)?(?:\s+\#(piece))?)"#
         let joiner = #"[,;&+]\s*|\b(?:and|plus)\s+"#
@@ -121,7 +121,7 @@ enum SeasoningLine {
         let end = #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         let kind = #"\(([^)]*\b(?:dried|dry|ground|powder(?:ed)?|paste|stem|crystalli[sz]ed|candied|pickled|frozen|jar)\b[^)]*)\)"#
         // "(a 2cm piece, peeled)" and "(15 to 20g)" say no more of what to buy than "(2cm piece)" and "(20g)".
-        let inBrackets = #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?(?:an?\s+(?=\d))?(?:\d+\s*+(?:to|or)\s+(?=\d))?"# + measure + cutsInBracket + #"\s*+\)"#
+        let inBrackets = #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?(?:an?\s+(?=\d))?\#(lowerInBracket)"# + measure + cutsInBracket + #"\s*+\)"#
         return (ginger + inBrackets,
                 ginger + #"\s*+(?:[,:–—-]\s*+)?"# + measure + end,
                 laterGinger + #"\s*+(?:[,:–—-]\s*+)?\(?"# + measure + #"\)?\s*+"# + kind,
@@ -129,15 +129,18 @@ enum SeasoningLine {
     }()
     /// Garlic with nothing before it but how it's cut, then how much of it: "garlic, 2 cloves", "garlic 10g" and "garlic (2 cloves, crushed)".
     private static let garlicThenMeasure: (inBrackets: String, inClause: String) = {
-        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*+|[\#(NumberText.fractionGlyphString)]|(?:an?|\#(countingWords.joined(separator: "|")))\b)"#
+        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+|[\#(NumberText.fractionGlyphString)]|(?:an?|\#(countingWords.joined(separator: "|")))\b)"#
         let measure = #"(\#(number)\s*(?:(?:small|medium|large)\s+)?(?:cloves?|heads?|bulbs?|\#(weightWords)))\b"#
         let named = #"(^\s*|[,;&+]\s*|\b(?:and|plus)\s+)((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}garlic)"#
-        let end = #"(?=\s*(?:$|[,;&+]|(?:and|plus|\#(cutsOfFresh))\b))"#
+        // A cut may be the next food's: "garlic, 10g chopped parsley".
+        let end = #"(?="# + cutsInBracket + #"\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         // "Salt, garlic, 2 cloves, pepper" may mean the spice: between commas they're the garlic's when a cut, an amount or nothing follows.
-        let spice = #"(?![,;][^,;]*\bcloves?\s*[,;&+]\s*(?!\s|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
-        return (named + #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?(?:\d+\s*+(?:to|or)\s+(?=\d))?"# + measure + cutsInBracket + #"\s*+\)"# + end,
+        let spice = #"(?![,;][^,;]*\bcloves?\s*[,;&+]\s*(?!\s|$|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
+        return (named + #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?\#(lowerInBracket)"# + measure + cutsInBracket + #"\s*+\)"# + end,
                 named + #"\s*+"# + spice + #"(?:[,:–—-]\s*+)?"# + measure + end)
     }()
+    /// The "15 to " of "(15 to 20g)".
+    private static let lowerInBracket = #"(?:\d[\d.\#(NumberText.fractionGlyphString)]*+\s*+(?:to|or)\s+(?=\d))?"#
     /// How the food is cut, after its measure in a bracket: ", peeled and finely grated".
     private static let cutsInBracket = #"(?:[\s,;]++(?:(?:and|finely|roughly|thinly|coarsely|freshly|\#(cutsOfFresh))\b))*+"#
     /// Beside these, "cloves" may be the spice: "1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods".
@@ -346,9 +349,9 @@ enum SeasoningLine {
 
     /// "2 cloves garlic" for "garlic, 2 cloves" and "garlic (2 cloves)". `isShared` as in `withMeasuredRootAsFresh`.
     static func sayingMeasureBeforeGarlic(_ line: String, isShared: Bool = false) -> String {
-        guard line.localizedCaseInsensitiveContains(garlic), !isShared, !sharesAmount(line),
-              !wholeSpices.contains(where: line.localizedCaseInsensitiveContains) else { return line }
-        return [garlicThenMeasure.inBrackets, garlicThenMeasure.inClause].reduce(line) {
+        guard line.localizedCaseInsensitiveContains(garlic), !isShared, !sharesAmount(line) else { return line }
+        let mayBeSpice = line.localizedCaseInsensitiveContains("clove") && wholeSpices.contains(where: line.localizedCaseInsensitiveContains)
+        return (mayBeSpice ? [garlicThenMeasure.inBrackets] : [garlicThenMeasure.inBrackets, garlicThenMeasure.inClause]).reduce(line) {
             $0.replacingOccurrences(of: $1, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
         }
     }
