@@ -55,7 +55,7 @@ enum RecipeShoppingList {
         }
         let certain = seasonings(splittingMeasured: false)
         if certain == nil, let foods = SoldDried.foodsApart(in: written.renamed(unheaped)) {
-            return foods.compactMap { item(from: $0, scaleFactor: scaleFactor) }
+            return SoldDried.namedApart(foods.compactMap { food in item(from: food, scaleFactor: scaleFactor).map { (food, $0) } })
         }
         return (certain ?? seasonings(splittingMeasured: true))?.enumerated().compactMap { index, food in
             let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)
@@ -366,7 +366,7 @@ enum SoldFrozen {
 
 /// Herbs, chillies, ginger, fruit and mushrooms sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name
 /// drops. Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
-/// would list it twice. A plain "thyme" may be either, so it stays apart from the dried.
+/// would list it twice, unless the fresh one is on the same line (`namedApart`). A plain "thyme" may be either, so it stays apart from the dried.
 enum SoldDried {
     private static let herbs: Set<String> = ["basil", "dill", "mint", "parsley", "rosemary", "sage", "tarragon", "thyme"]
     /// Words that say how a dried herb is cut, not which one: "dried parsley flakes" and "dried parsley" are the same jar.
@@ -465,6 +465,46 @@ enum SoldDried {
             && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         guard written.contains("dried") || isDriedByNote else { return nil }
         return "Dried " + herb.joined(separator: " ").capitalized
+    }
+
+    /// Dried or ground, these list by a plain name or one of their own, so `name(of:)` leaves them alone; a line still goes on from them to another food.
+    /// Closed on purpose: bay, curry and lime leaves, chives and marjoram have no dried aisle yet.
+    private static let plainNamed: Set<String> = ["coriander", "oregano", "turmeric"]
+    /// Words of a chilli's name that say which one it is; "s" is what's left of "bird's".
+    private static let chilliKinds: Set<String> = chilliColours.union([
+        "ancho", "arbol", "árbol", "bird", "birds", "chipotle", "de", "eye", "guajillo", "habanero", "hot", "jalapeno", "jalapeño", "kashmiri", "long",
+        "pasilla", "s", "serrano", "thai",
+    ])
+
+    /// Whether `ingredient` is a dried food another one can stand apart from: one `name(of:)` names, or one listed by its plain name.
+    private static func isDried(_ ingredient: Ingredient) -> Bool {
+        if name(of: ingredient) != nil { return true }
+        let parts = clauses(of: ingredient.name).map { IngredientWordMatcher.words(in: $0) }
+        guard let written = parts.first, let last = written.last else { return false }
+        // As in `name(of:)`, "washed, dried" is a fresh bunch.
+        let isDriedByNote = parts.count > 1 && parts[1].first == "dried" && noteWords.isSuperset(of: parts[1])
+            && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
+        let isDry = !dryWords.isDisjoint(with: written) || isDriedByNote
+        let food = written.filter { !dryWords.contains($0) && !prepWords.contains($0) }
+        if chillies.contains(last) { return isDry && chilliKinds.isSuperset(of: food.dropLast()) }
+        let plain = food.filter { !groundWords.contains($0) && !cutWords.contains($0) }
+        return (isDry || !groundWords.isDisjoint(with: written)) && plain.count == 1 && plainNamed.isSuperset(of: plain)
+    }
+
+    /// The line of each food, "Dried" put before the dried one where its plain name is another's too: "Oregano" and "Dried Oregano".
+    static func namedApart(_ foods: [(food: Ingredient, line: RecipeShoppingList.Line)]) -> [RecipeShoppingList.Line] {
+        foods.map { food, line in
+            let key = IngredientNormalizer.strictFoodKey(line.name)
+            let isShared = foods.filter { IngredientNormalizer.strictFoodKey($0.line.name) == key }.count > 1
+            guard isShared, !dryWords.isDisjoint(with: IngredientWordMatcher.words(in: food.writtenName)) else { return line }
+            return RecipeShoppingList.Line(name: "Dried \(line.name)", quantity: line.quantity, unit: line.unit, isCupboardMeasure: line.isCupboardMeasure,
+                                           namesItsKind: line.namesItsKind)
+        }
+    }
+
+    /// `clause` without the words in `others`, as written: "bird's eye chillies" for "fresh bird's eye chillies".
+    private static func food(in clause: String, without others: Set<String>) -> [String] {
+        clause.lowercased().split(separator: " ").map(String.init).filter { !others.isSuperset(of: IngredientWordMatcher.words(in: $0)) }
     }
 
     /// What a note may say of any dried food and leave it the same thing to buy.
@@ -584,18 +624,18 @@ enum SoldDried {
               }) else { return nil }
         let said = chunks(of: withoutMark(parts[index]))
         guard let amount = said.first.map(IngredientLineParser.parse), amount.quantity > 0 else { return nil }
-        let fresh = words[0].filter { !prepWords.contains($0) && !cutWords.contains($0) && !undriedWords.contains($0) && !besideFoodWords.contains($0) }
-        let known = jarWords.union(cutWords).union(prepWords), freshKeys = Set(fresh.map(EnglishPlural.singular))
+        let fresh = food(in: parts[0], without: prepWords.union(cutWords).union(undriedWords).union(besideFoodWords))
+        let known = jarWords.union(cutWords).union(prepWords), freshKeys = Set(fresh.flatMap(IngredientWordMatcher.words).map(EnglishPlural.singular))
         let dried = IngredientWordMatcher.words(in: amount.name).filter { $0 != "of" }
         let named = dried.filter { !known.contains($0) }
         guard freshKeys.isSuperset(of: named.map(EnglishPlural.singular)) else { return nil }
-        let food = Ingredient(baseQuantity: amount.quantity, unit: amount.unit,
-                              name: (dried.filter(known.contains) + (named.isEmpty ? fresh : named)).joined(separator: " "))
+        let dry = Ingredient(baseQuantity: amount.quantity, unit: amount.unit,
+                             name: (dried.filter(known.contains) + (named.isEmpty ? fresh : named)).joined(separator: " "))
         let joined = said.dropFirst() + parts[(index + 1)...].filter { $0.first == joinMark }.map(withoutMark)
-        guard name(of: food) != nil, joined.allSatisfy({ isPlaced($0, beside: dried + fresh) }) else { return nil }
+        guard isDried(dry), joined.allSatisfy({ isPlaced($0, beside: dried + fresh) }) else { return nil }
         // What follows is read as it is after any dried food.
         let rest = said.dropFirst() + parts[(index + 1)...].map(withoutMark)
-        let line = food.renamed(([food.name] + rest).joined(separator: ", "))
+        let line = dry.renamed(([dry.name] + rest).joined(separator: ", "))
         return [ingredient.renamed(parts[..<index].map(withoutMark).joined(separator: ", "))] + (foodsApart(in: line) ?? [line])
     }
 
@@ -618,12 +658,12 @@ enum SoldDried {
         let isChoice = parts.indices.dropFirst(2).contains { isMore[$0 - 1] && IngredientWordMatcher.words(in: parts[$0]).first == "or" }
         guard let second = isMore.firstIndex(of: true), !isChoice else { return nil }
         let dried = ingredient.renamed(parts[..<second].joined(separator: ", "))
-        guard name(of: dried) != nil else { return nil }
+        guard isDried(dried) else { return nil }
         // A note after another food is about that one: "dried chilli, 2 cloves garlic, crushed".
         let others = parts.indices[second...].reduce(into: [String]()) { foods, index in
             if isMore[index] { foods += chunks(of: parts[index]) } else { foods[foods.count - 1] += ", " + parts[index] }
         }
-        let plain = first.filter { !dryWords.contains($0) && !gingerJarWords.contains($0) && !prepWords.contains($0) && !cutWords.contains($0) }
+        let plain = food(in: parts[0], without: dryWords.union(gingerJarWords).union(prepWords).union(cutWords))
         return [dried] + others.map { food in
             let read = IngredientLineParser.parse(food)
             let words = IngredientWordMatcher.words(in: String(read.name.prefix { $0 != "," }))
