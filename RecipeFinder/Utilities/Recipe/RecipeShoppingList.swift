@@ -43,14 +43,15 @@ enum RecipeShoppingList {
     /// The lines of an ingredient that names several things to buy, or the fruit a juice comes from; nil when it's one to list as written.
     static func linesApart(from saved: Ingredient, scaleFactor: Double = 1) -> [Line]? {
         let written = readingAsBought(saved)
-        if let pair = SaltAndPepper.names(in: IngredientLineParser.withoutHeapWords(written.name)) {
+        let unheaped = IngredientLineParser.withoutHeapWords(written.name)
+        if let pair = SaltAndPepper.names(in: unheaped) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
         }
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
         guard let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0),
               !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else {
-            return SoldDried.foodsApart(in: written)?.compactMap { item(from: $0, scaleFactor: scaleFactor) }
+            return SoldDried.foodsApart(in: written.renamed(unheaped))?.compactMap { item(from: $0, scaleFactor: scaleFactor) }
         }
         return foods.enumerated().compactMap { index, food in
             let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)

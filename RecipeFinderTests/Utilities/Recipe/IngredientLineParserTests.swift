@@ -511,7 +511,9 @@ import Foundation
         ("a scant ½ cup of sugar", 0.5, "1/2", "cup", "sugar, scant"), ("Scant 1½ cups flour, sifted", 1.5, "1 1/2", "cup", "flour, sifted, scant"),
         ("about 1 heaped 1/4 tsp. paprika", 0.25, "1/4", "tsp", "paprika, heaped"), ("very scant 2 tbsp honey", 2, "2", "tbsp", "honey, scant"),
         ("scant 1-2 tsp cumin", 2, "2", "tsp", "cumin, scant"), ("scant 2 plates of chips", 0, "", "", "scant 2 plates of chips"),
-        ("salt, scant 1/2 cup sugar", 0, "", "", "salt, scant 1/2 cup sugar"),
+        ("salt, scant 1/2 cup sugar", 0, "", "", "salt, scant 1/2 cup sugar"), ("scant half cup sugar", 0, "", "", "scant half cup sugar"),
+        ("2 scant 1/2 cups sugar", 2, "2", "", "scant 1/2 cups sugar"), ("scant 1 to 2 tsp cumin", 2, "2", "tsp", "cumin, scant"),
+        ("sugar, 1 scant 1/2 cup", 0.5, "1/2", "cup", "sugar, scant"), ("milk, level 200ml", 200, "200", "ml", "milk, level"),
     ] as [(String, Double, String, String, String)])
     func scantHalfCupIsHalfACup(line: String, quantity: Double, quantityText: String, unit: String, name: String) {
         #expect(IngredientLineParser.parse(line) == .init(quantity: quantity, quantityText: quantityText, unit: unit, name: name))

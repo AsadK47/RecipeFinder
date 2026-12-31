@@ -38,6 +38,11 @@ enum IngredientLineParser {
         // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy, and "about 5cm piece ginger" its size.
         working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!"# + sizeOrPercentage + ")", with: "", options: [.regularExpression, .caseInsensitive])
 
+        // 2c. "1 scant 1/2 cup" and "a scant 1/2 cup" as "1/2 scant cup", for step 7 to read like "1 scant cup". Not "half", which no step reads.
+        if saysHeaped(working) {
+            working = working.replacingOccurrences(of: "^" + heapedAmount(heapedNumber), with: "$2 $1 ", options: [.regularExpression, .caseInsensitive])
+        }
+
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
 
@@ -387,14 +392,17 @@ enum IngredientLineParser {
             // "Salt, 1.3-2kg onions" lists its onions only once the range is one amount.
             return text != line && SeasoningLine.seasonings(in: line) == nil ? ("", "", text) : nil
         }
-        var name = (before + " " + after)
+        // "Salt and scant 1/2 tsp pepper" ends in its word, as "1 scant tsp pepper" does.
+        let heaped = heapedUnits.contains(unit) ? before.range(of: heapedBeforeNumber, options: [.regularExpression, .caseInsensitive]) : nil
+        let word = heaped.flatMap { opening in heapWords.first { before[opening].lowercased().contains($0) } }
+        var name = ((heaped.map { String(before[..<$0.lowerBound]) } ?? before) + " " + after)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: CharacterSet(charactersIn: " ,:;-"))
         name = name.replacingOccurrences(of: #"^of\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
         name = name.trimmingCharacters(in: .whitespaces)
 
         guard !name.isEmpty else { return nil }
-        return (quantityText, unit, name)
+        return (quantityText, unit, word.map { "\(name), \($0)" } ?? name)
     }
 
     /// Non-anchored "<number> <unit>" for the name-first fallback; units longest-first so "grams" beats "g".
@@ -490,6 +498,9 @@ enum IngredientLineParser {
     // MARK: - Heaped spoons
 
     private static let heapWords = ["heaped", "heaping", "rounded", "level", "scant"]
+    private static let heapedUnits: Set<String> = ["tsp", "tbsp", "cup", "handful"]
+    /// The end of what stands before a number: "scant " in "sugar, scant 1/2 cup".
+    private static let heapedBeforeNumber = #"(?:\b(?:1|an?|one)\s+)?(?:\bvery\s+)?\b(?:"# + heapWords.joined(separator: "|") + #")\s+$"#
 
     /// "heaped" and "tsp cumin" for "heaped tsp cumin": how full a spoon, cup or handful of some food is. nil for any other text.
     private static func heapedMeasure(in text: String) -> (word: String, measure: String)? {
@@ -499,8 +510,21 @@ enum IngredientLineParser {
     }
 
     private static let heapedPattern = "^" + heapedAnywhere
-    private static let heapedAnywhere = #"\b(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+(?=(?:"#
-        + spellings { ["tsp", "tbsp", "cup", "handful"].contains($0) } + #")(?:\.?\s+|/)\S)"#
+    private static let heapedAnywhere = #"\b(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+"# + beforeSpoon
+    private static let beforeSpoon = "(?=(?:" + spellings(where: heapedUnits.contains) + #")(?:\.?\s+|/)\S)"#
+    private static let heapedNumber: String = {
+        let part = #"[\d\#(NumberText.fractionGlyphString)][\d.,/\#(NumberText.fractionGlyphString)]*"#
+        return part + #"(?:\s*(?:\s|[–—-]|\bto\b|\bor\b)\s*"# + part + ")*"
+    }()
+    private static let heapedNumberOrHalf = heapedNumber + #"|half(?:\s+(?:of\s+)?an?)?"#
+
+    /// The word before the number of its spoon or cup: "scant 1/2 " and "1 scant 1/2 " in "1 scant 1/2 cup sugar". Not in "2 scant 1/2
+    /// cups", which are two halves.
+    private static func heapedAmount(_ number: String) -> String {
+        let digit = #"[\d\#(NumberText.fractionGlyphString)]"#
+        return #"\b(?:(?<!"# + digit + #"\s)(?<![./,])(?:1|an?|one)\s+|(?<!"# + digit + #"\s))(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+("#
+            + number + #")\s*"# + beforeSpoon
+    }
 
     /// `saved` without how full its spoon is, which would hide the pepper in "salt, heaped, 1 tsp pepper". It has its unit back when an
     /// older import left the spoon in the name: 1 of "heaped tsp cumin" is 1 tsp of cumin.
@@ -511,15 +535,25 @@ enum IngredientLineParser {
             return saved.renamed(read.name).withAmount(saved.baseQuantity, unit: read.unit)
         }
         guard saysHeaped(name) else { return saved }
+        // 1 of "scant 1/2 cup sugar" is half a cup.
+        if saved.unit.trimmed.isEmpty, name.range(of: "^" + heapedAmount(heapedNumber), options: [.regularExpression, .caseInsensitive]) != nil {
+            let read = parse(name)
+            if read.quantity > 0 {
+                return readingHeaped(saved.renamed(read.name).withAmount(read.quantity * (saved.baseQuantity > 0 ? saved.baseQuantity : 1), unit: read.unit))
+            }
+        }
         return saved.renamed(name.replacingOccurrences(of: heapedNotePattern, with: "", options: [.regularExpression, .caseInsensitive]))
     }
 
     private static let heapedNotePattern = #"(?<!\s)\s*,\s*(?:"# + heapWords.joined(separator: "|") + #")(?=\s*(?:[,;(]|$))"#
 
-    /// `line` without how full its spoons, cups and handfuls are: "salt, 1 tsp paprika" for "salt, 1 heaped tsp paprika".
+    /// `line` without how full its spoons, cups and handfuls are: "salt, 1 tsp paprika" for "salt, 1 heaped tsp paprika", and
+    /// "salt, 1/2 cup sugar" for "salt, 1 scant 1/2 cup sugar".
     static func withoutHeapWords(_ line: String) -> String {
         guard saysHeaped(line) else { return line }
-        return line.replacingOccurrences(of: heapedAnywhere, with: "", options: [.regularExpression, .caseInsensitive])
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        return line.replacingOccurrences(of: heapedAmount(heapedNumberOrHalf), with: "$2 ", options: options)
+            .replacingOccurrences(of: heapedAnywhere, with: "", options: options)
     }
 
     private static func saysHeaped(_ text: String) -> Bool {

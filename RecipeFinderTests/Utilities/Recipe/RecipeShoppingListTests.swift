@@ -2236,6 +2236,8 @@ import Foundation
         ("scant 1/2 tsp cumin, scant 1/2 tsp paprika", "Cumin 1, Paprika 1"), ("salt and scant 1/2 tsp pepper", "Salt 1, Black Pepper 1"),
         ("200g onions, 1 scant 1/2 cup sugar", "Onions 200g, Sugar 1cup"), ("2 onions, scant 1/2 tsp salt", "Onions 2, Salt 1"),
         ("100g dried figs, scant 1/2 cup walnuts", "Dried Figs 100g, Walnuts 1cup"),
+        ("100g dried figs plus 1 scant 1/2 cup walnuts", "Dried Figs 100g, Walnuts 1cup"), ("salt, scant 1 to 2 tsp paprika", "Salt 1, Paprika 1"),
+        ("sugar, scant 1/2 cup", "Sugar 1cup"), ("butter, scant 1/2 cup melted, salt", "Butter 1cup, Salt 1"),
     ] as [(String, String)])
     func scantHalfCupOfASecondFoodIsListed(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2254,7 +2256,7 @@ import Foundation
     /// Only a spoon, cup or handful is heaped: the words say something else of any other food, and a choice is still one line.
     @Test("A heap word that isn't a spoon's leaves the line whole", arguments: [
         "salt, 1 heaped plate paprika", "salt, 1 level paprika", "1 heaped tsp cumin or 1 heaped tsp paprika",
-        "1 heaped tsp cumin and 1 heaped tsp plain flour", "salt, scant 2 plates paprika", "salt, 1 scant 1/2 paprika",
+        "1 heaped tsp cumin and 1 heaped tsp plain flour", "salt, scant 2 plates paprika", "salt, 1 scant 1/2 paprika", "salt, 2 scant 1/2 cups sugar",
         "1 tsp cumin or scant 1/2 tsp paprika",
     ])
     func otherHeapWordsKeepTheLineWhole(line: String) {
