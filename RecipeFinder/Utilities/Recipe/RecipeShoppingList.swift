@@ -454,6 +454,18 @@ enum SoldDried {
         guard written.contains("dried") || isDriedByNote else { return nil }
         return "Dried " + herb.joined(separator: " ").capitalized
     }
+
+    /// What a note may say of the dried food itself; any other word may name another food, or a kind.
+    private static let sameFoodWords = noteWords.union(dryGingerNotes).union(prepWords)
+        .union(["drained", "fresh", "or", "rinsed", "soaked", "tablespoon", "tablespoons", "tbsp", "teaspoon", "teaspoons", "tsp"])
+
+    /// `name(of:)`, or nil when a note may name another food, which that name would drop: "dried ginger, garlic powder".
+    static func nameOfOnlyFood(in ingredient: Ingredient) -> String? {
+        let notes = IngredientNameFormatter.withoutUseNotes(ingredient.name).split { ",()".contains($0) }.dropFirst()
+        let words = notes.flatMap { IngredientWordMatcher.words(in: String($0)) }
+        guard words.allSatisfy({ sameFoodWords.contains($0) || $0.allSatisfy(\.isNumber) }) else { return nil }
+        return name(of: ingredient)
+    }
 }
 
 /// Meat sold ready minced, another thing to buy than the cut. It lists as "Ground Beef", the catalogue's name for it.

@@ -170,7 +170,7 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
-    /// Names stay as written but for a closing note ("Salt, to taste"), a pack ("bag of", `SoldInPacks`), a tin ("tin of", `SoldInTins.readingTin`), the size of a piece (`PieceSize`), a bunch of a fresh herb (`FreshHerb.name`), a jam the cook makes (`JarredPreserve.madeName`), fresh pasta (`NoLongerDry.freshPastaName`) and a size
+    /// Names stay as written but for a closing note ("Salt, to taste"), a pack ("bag of", `SoldInPacks`), a tin ("tin of", `SoldInTins.readingTin`), the size of a piece (`PieceSize`), a dried food (`SoldDried.nameOfOnlyFood`), a bunch of a fresh herb (`FreshHerb.name`), a jam the cook makes (`JarredPreserve.madeName`), fresh pasta (`NoLongerDry.freshPastaName`) and a size
     /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Salt, garlic powder").
     /// A line that names several things to buy lists each, as on the page (`RecipeShoppingList.linesApart`).
     @discardableResult
@@ -184,7 +184,8 @@ final class ShoppingListManager: ShoppingListManaging {
             if let apart = RecipeShoppingList.linesApart(from: ingredient, scaleFactor: recipe.scaleFactor) { return apart }
             let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
             let plainName = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-            let name = FreshHerb.name(of: ingredient)
+            let name = SoldDried.nameOfOnlyFood(in: ingredient)
+                ?? FreshHerb.name(of: ingredient)
                 ?? JarredPreserve.madeName(of: ingredient, plainName: plainName)
                 ?? NoLongerDry.freshPastaName(of: ingredient, plainName: plainName)
                 ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name), count: ingredient.baseQuantity)

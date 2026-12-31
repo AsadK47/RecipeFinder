@@ -97,6 +97,30 @@ import Foundation
         #expect(manager.items.first { $0.name == "Fresh Gnocchi" }?.quantity == 500)
     }
 
+    @Test("Dried food from a collection is the recipe page's line, however it's written", arguments: [
+        ("dried ginger", "tsp", "Ground Ginger"), ("dry ginger", "tsp", "Ground Ginger"), ("ginger, dry", "tsp", "Ground Ginger"),
+        ("ginger, ground", "tsp", "Ground Ginger"), ("dried ginger", "g", "Dried Ginger"), ("fresh ginger", "g", "Fresh Ginger"),
+        ("dry ginger", "ml", "Dry Ginger"), ("rosemary, dried and crushed", "tsp", "Dried Rosemary"),
+        ("dried basil leaves", "tsp", "Dried Basil"), ("apricots, dried", "g", "Dried Apricots"),
+        ("pickled ginger", "tbsp", "Pickled Ginger"), ("fresh or dried figs", "", "Fresh Or Dried Figs"),
+        ("dried ginger (or 1 tbsp fresh)", "tsp", "Ground Ginger"), ("dried porcini, soaked and finely chopped", "g", "Dried Porcini"),
+        // The page's name would drop the other food.
+        ("dried ginger, garlic powder", "", "Dried Ginger, Garlic Powder"), ("thyme, dried, salt", "tsp", "Thyme, Dried, Salt"),
+        ("dried ginger, cloves", "g", "Dried Ginger, Cloves"), ("dried apricots (or raisins)", "g", "Dried Apricots (Or Raisins)"),
+    ] as [(String, String, String)])
+    func addIngredients_driedFood(written: String, unit: String, listed: String) {
+        let manager = makeManager()
+        manager.addIngredients(from: recipe(ingredients: [ing(written, qty: 2, unit: unit)]))
+        #expect(manager.items.map(\.name) == [listed])
+    }
+
+    @Test("A dried herb written two ways in a collection is one line")
+    func addIngredients_driedHerbWrittenTwoWays() {
+        let manager = makeManager()
+        manager.addIngredients(from: [recipe(ingredients: [ing("dried thyme", unit: "tsp")]), recipe(ingredients: [ing("thyme, dried", unit: "tsp")])])
+        #expect(manager.items.map(\.name) == ["Dried Thyme"])
+    }
+
     // MARK: - Quantity conversion
 
     @Test func addIngredients_wholeQuantity_preserved() throws {
