@@ -168,13 +168,15 @@ enum IngredientLineParser {
         let minced = words.isDisjoint(with: SoldMinced.meats) ? [] : ["minced"]
         // A spice sold whole lists the same without it; ground ginger is another thing to buy than the root.
         let ground = SoldDried.isGingerGroundByAside(line) ? SoldDried.groundWords.sorted() : []
-        // Any other food is fresh already.
-        let fresh = NoLongerDry.namesPasta(bare) ? ["fresh", "dry"] : []
+        // Any other food is fresh already. "Fresh noodles (or 100g dried)" may be the dry pack, but "pasta (dry)" is plain pasta.
+        let isFreshPasta = NoLongerDry.namesFreshPasta(bare)
+        let fresh = isFreshPasta ? ["fresh", "dry"] : NoLongerDry.namesPasta(bare) ? ["fresh"] : []
+        let amount = isFreshPasta ? [#"\d+(?:\.\d+)?\s*(?:"# + unitAlternatives + ")?"] : []
         let forms = soldAs + minced + ground + fresh
         let form = "(?:" + forms.joined(separator: "|") + ")"
         let swaps = words.isDisjoint(with: forms) ? [] : ["fresh", "or"]
         let telling = "(?:" + (forms + swaps).joined(separator: "|") + ")"
-        let word = "(?:" + (forms + swaps + soldAsNoteWords).joined(separator: "|") + ")"
+        let word = "(?:" + (forms + swaps + soldAsNoteWords + amount).joined(separator: "|") + ")"
         // No "not" or "if" among the words: "frozen peas (not fresh)" and "peas (thawed if frozen)" list right without the bracket.
         let note = #"(?=[^)]*\b"# + telling + #"\b)\s*"# + word + #"(?:[\s,/&]+"# + word + #")*\s*"#
         let beforeFood = #"^(\s*(?:\d[\d\s.,/–-]*(?:(?:"# + unitAlternatives + #")\.?\s+)?)?(?:of\s+)?)\(\s*("# + form + #")\s*\)\s+"#

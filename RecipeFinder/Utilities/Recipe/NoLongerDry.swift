@@ -12,7 +12,7 @@ enum NoLongerDry {
         if namesRice(words), isCooked || (dryAisles.contains(category) && isFresh(words)) { return 1 }
         // Tofu is filed with the pulses but chilled already, and has its own date.
         guard !CategoryClassifier.namesTofu(CategoryClassifier.namingBeanCurdTofu(name).nameKey) else { return nil }
-        guard dryAisles.contains(category) || (category == "Other" && !pasta.isDisjoint(with: words)) else { return nil }
+        guard dryAisles.contains(category) || (category == "Other" && !pastaNames.isDisjoint(with: words)) else { return nil }
         // FoodKeeper's cooked pasta, 3 to 5 days.
         return isCooked || isFresh(words) ? 3 : nil
     }
@@ -21,10 +21,20 @@ enum NoLongerDry {
     /// when dried will do ("fresh or dried noodles").
     static func freshPastaName(of ingredient: Ingredient, plainName: String) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        guard let written = parts.first, namesPasta(ingredient.name), otherKinds.isDisjoint(with: parts.joined()),
+        guard let written = parts.first, namesPasta(ingredient.name), !parts.contains(where: offersAnotherKind),
               written.contains("fresh") || parts.dropFirst().first == ["fresh"],
               !IngredientWordMatcher.words(in: plainName.lowercased()).contains("fresh") else { return nil }
         return "Fresh \(plainName)"
+    }
+
+    /// "Or 100g dried" and "use dried if you can't find it", but not "not dried" or "patted dry".
+    private static func offersAnotherKind(_ part: [String]) -> Bool {
+        part.first == "or" || part.indices.contains { otherKinds.contains(part[$0]) && ($0 == 0 || !["not", "patted"].contains(part[$0 - 1])) }
+    }
+
+    /// "Fresh egg pasta", said before the comma.
+    static func namesFreshPasta(_ line: String) -> Bool {
+        namesPasta(line) && IngredientWordMatcher.words(in: line.lowercased().prefix { !",(".contains($0) }.description).contains("fresh")
     }
 
     /// Whether the food `line` opens with is pasta or noodles alone: not "spinach and pasta", whose "fresh" may be the spinach's.
@@ -32,7 +42,7 @@ enum NoLongerDry {
         let food = line.lowercased().prefix { !",(".contains($0) }
         guard !food.contains(where: { "&+/".contains($0) }) else { return false }
         let words = IngredientWordMatcher.words(in: String(food)).map(EnglishPlural.singular)
-        return joiners.isDisjoint(with: words) && words.last { !pastaPieces.contains($0) }.map(pastaNames.contains) == true
+        return joiners.union(vegetables).isDisjoint(with: words) && words.last { !pastaPieces.contains($0) }.map(pastaNames.contains) == true
     }
 
     /// Singular. What "for" introduces is another dish: "rice for egg fried rice".
@@ -75,15 +85,14 @@ enum NoLongerDry {
     private static let spelledApart = [
         (#"\bleft[\s-]over"#, "leftover"), (#"\b(?:home|hand)[\s-]?made\b|\bfreshly[\s-]made\b"#, "homemade"),
     ]
-    /// Said anywhere on the line, these leave the plain name: another kind will do, or it isn't the chilled one.
-    private static let otherKinds: Set<String> = ["dried", "dry", "frozen", "instant", "not", "or"]
+    private static let otherKinds: Set<String> = ["dried", "dry", "frozen", "instant"]
     private static let joiners: Set<String> = ["and", "or", "with"]
-    private static let pastaPieces: Set<String> = ["nest", "ribbon", "sheet"]
-    /// Pasta sold both dry and chilled.
+    private static let pastaPieces: Set<String> = ["nest", "ribbon", "sheet", "shell", "tube"]
+    /// Cut into noodles, and fresh already.
+    private static let vegetables: Set<String> = ["carrot", "courgette", "cucumber", "squash", "zucchini"]
+    /// Sold both dry and chilled. The aisles leave some under Other once "leftover" is before them.
     private static let pastaNames: Set<String> = [
-        "cannelloni", "fettuccine", "fusilli", "gnocchi", "lasagna", "lasagne", "linguine", "macaroni", "noodle", "orecchiette", "pappardelle", "pasta", "penne",
-        "ramen", "ravioli", "rigatoni", "soba", "spaghetti", "tagliatelle", "tortellini", "udon",
+        "bucatini", "cannelloni", "farfalle", "fettuccine", "fusilli", "gnocchi", "lasagna", "lasagne", "linguine", "macaroni", "noodle", "orecchiette", "orzo", "pappardelle", "pasta", "penne",
+        "ramen", "ravioli", "rigatoni", "soba", "spaghetti", "tagliatelle", "tagliolini", "tortellini", "tortelloni", "udon", "vermicelli",
     ]
-    /// Pasta the aisles leave under Other once "fresh" or "leftover" is before it.
-    private static let pasta: Set<String> = ["lasagne", "noodle", "pappardelle", "pasta", "tagliatelle"]
 }
