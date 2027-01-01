@@ -46,8 +46,12 @@ enum FoodsBesideGarlic {
     private static let joinedAfterRoot = #"^([^,;(]*\b(?:garlic|ginger))\s*(?:\b(?:and|plus)\b|[&+])\s*(\p{L}[^,;(&+]*)$"#
     /// No seasoning to `SeasoningLine`, and a food of its own beside garlic: "garlic and chilli, 400g prawns".
     private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilis", "chilies", "chile", "chiles"]
-    /// Before an amount these leave it as it is: "up to 400g spaghetti", "one 400g tin tomatoes".
-    private static let beforeAmount = #"^(?:(?:and|plus)\s+)?(?:(?:up\s+to|at\s+least|an?|one)\s+(?=\d))?"#
+    /// No words of the food: "and 400g spaghetti", "up to 400g spaghetti".
+    private static let beforeAmount = #"^(?:(?:and|plus)\s+)?(?:(?:up\s+to|at\s+least)\s+)?"#
+    /// What is done with the garlic, whatever food it names: "pounded to a paste 15g", "rubbed on bread 5g", but not "ready to eat apricots 200g".
+    private static let noteOnBareRoot = #"^(?:(?:\p{L}+ed|beaten)\s+)?(?:(?:to|into|over|on|through|like)\b|size\s+of)\s+(?!\d)"#
+    /// "Crushed to a paste" is the fresh one still.
+    private static let crushedToPaste = #"\b(?:in)?to\s+(?:an?\s+)?(?:\p{L}+\s+)?paste\b"#
     /// With an amount, these still say something of the food before: "crushed with 1/2 tsp salt", "2 cloves reserved", "50g oil if vegan".
     private static let noteWords: Set<String> = ["with", "remaining", "reserved", "until", "only", "if", "the", "sized", "not"]
     /// Said first alone, these do too: "1 for rubbing the bread", but not "1 tbsp oil for frying" or "1 tin tuna in oil".
@@ -103,9 +107,7 @@ enum FoodsBesideGarlic {
     static func measuresFoodAfterBareRoot(in line: String, after opening: String, from rest: String) -> Bool {
         guard let comma = opening.lastIndex(where: { ",;".contains($0) }), let first = parts(of: opening).first, namesRoot(first),
               let following = parts(of: rest).first else { return false }
-        // The amount's own clause, without a food joined before it: "garlic, basil & 400g mince".
-        let clause = (String(opening[opening.index(after: comma)...]) + following)
-            .replacingOccurrences(of: #"^[^\d]*\p{L}\s*(?:\b(?:and|plus)\b|[&+])\s*(?=\d)"#, with: "", options: [.regularExpression, .caseInsensitive]).trimmed
+        let clause = (String(opening[opening.index(after: comma)...]) + following).trimmed
         guard food(in: clause, after: Ingredient(baseQuantity: 0, unit: "", name: root(in: first))) != nil else { return false }
         return foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) != nil
     }
@@ -155,8 +157,8 @@ enum FoodsBesideGarlic {
                 return nil
             }
             if let food = food(in: part, after: previous) { foods.append(food); continue }
-            // The line already lists garlic with no amount, so ginger with none is no note on the spaghetti: "garlic, 400g spaghetti, ginger".
-            if first.baseQuantity == 0, foods.count > 1, roots.contains(part.lowercased()) { foods.append(ingredient(from: part.lowercased())); continue }
+            // Garlic or ginger alone is no note on the food before it: "garlic, 400g spaghetti, ginger".
+            if !namesRoot(previous.writtenName), roots.contains(part.lowercased()) { foods.append(ingredient(from: part.lowercased())); continue }
             let last = foods.removeLast()
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
@@ -248,12 +250,14 @@ enum FoodsBesideGarlic {
         return isAfterRoot && ((hasAisle && words.count <= 2 && freshWords.isDisjoint(with: words)) || SoldDried.namesAnotherFood(said)) ? food : nil
     }
 
-    /// What follows garlic with no amount and is its own: "20g, about 4 cloves", "2 tiny cloves", "15g paste" and "2 frozen cubes".
+    /// What follows garlic with no amount and is its own: "20g, about 4 cloves", "2 tiny cloves", "15g paste", "2 frozen cubes",
+    /// "crushed to a paste 15g" and "juice of a 20g piece".
     private static func saysMoreOfBareRoot(_ part: String, isGarlic: Bool) -> Bool {
         let said = IngredientWordMatcher.words(in: part.lowercased())
         if isGarlic, !GarlicClove.cloveWords.isDisjoint(with: said) { return true }
+        if part.range(of: noteOnBareRoot, options: [.regularExpression, .caseInsensitive]) != nil { return true }
         let named = IngredientWordMatcher.words(in: ingredient(from: part).writtenName.lowercased())
-        return freshWords.union(otherKindWords).union(["cube", "cubes"]).isSuperset(of: named)
+        return freshWords.union(otherKindWords).union(["cube", "cubes", "to", "into", "a", "as", "and", "juice", "from", "squeezed"]).isSuperset(of: named)
     }
 
     /// "Tossed in 2 tbsp flour and 1 tsp paprika" is one note, unlike "1 tin tuna in oil".
@@ -283,7 +287,8 @@ enum FoodsBesideGarlic {
     }
 
     private static func isMeasuredRoot(_ food: Ingredient) -> Bool {
-        food.baseQuantity > 0 && otherKindWords.isDisjoint(with: IngredientWordMatcher.words(in: food.writtenName.lowercased()))
+        food.baseQuantity > 0 && otherKindWords.isDisjoint(with: IngredientWordMatcher.words(in: food.writtenName.lowercased()
+            .replacingOccurrences(of: crushedToPaste, with: "", options: .regularExpression)))
             && namesFreshRoot(IngredientWordMatcher.words(in: String(food.writtenName.prefix { !",;(".contains($0) })))
     }
 

@@ -2592,6 +2592,9 @@ import Foundation
         ("garlic, 400g spaghetti, ginger", "Garlic 1, Spaghetti 400g, Ginger 1"),
         ("garlic and chilli, 400g prawns", "Garlic 1, Chilli 1, Prawns 400g"),
         ("2 cloves garlic and chilli, 400g prawns", "Garlic 2clove, Chilli 1, Prawns 400g"),
+        ("2 cloves garlic and chillies, 400g prawns", "Garlic 2clove, Chillies 1, Prawns 400g"), ("garlic, at least 400g spaghetti", "Garlic 1, Spaghetti 400g"),
+        ("2 cloves garlic, 400g spaghetti, ginger", "Garlic 2clove, Spaghetti 400g, Ginger 1"), ("garlic, ready to eat apricots 200g", "Garlic 1, Ready To Eat Apricots 200g"),
+        ("200g rice, ginger, 2 cloves garlic", "Rice 200g, Ginger 1, Garlic 2clove"),
     ] as [(String, String)])
     func anAmountBesideALaterFoodIsNotBareGarlics(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2603,6 +2606,10 @@ import Foundation
         ("garlic, minced to 15g", "Garlic 3clove"),
         ("garlic, finely chopped 2 tsp", "Garlic 1"),
         ("garlic, peeled weight 15g", "Garlic 15g"),
+        ("garlic, pounded to a paste 15g", "Garlic 15g"), ("garlic, rubbed on bread 5g", "Garlic 5g"), ("garlic, size of a walnut 15g", "Garlic 15g"),
+        ("ginger, crushed to a paste 20g, 500g chicken", "Ginger 20g, Chicken 500g"), ("garlic, to stir through pasta 15g", "Garlic 3clove"),
+        ("garlic, crushed to a paste 15g", "Garlic 3clove"), ("garlic, minced to 1 tbsp paste", "Garlic 1"), ("garlic, 15g crushed to a paste", "Garlic 3clove"),
+        ("ginger, juice of a 20g piece, 400g rice", "Ginger 20g, Rice 400g"),
     ] as [(String, String)])
     func anAmountAfterANoteOnGarlicStaysItsOwn(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
