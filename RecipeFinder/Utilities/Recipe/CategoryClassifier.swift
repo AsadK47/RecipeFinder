@@ -868,7 +868,15 @@ enum CategoryClassifier {
     private static func meatBeside(_ line: String) -> String? {
         line.split { ",;()".contains($0) }.lazy.map { IngredientWordMatcher.words(in: String($0)) }
             .filter { !$0.starts(with: ["to", "serve"]) && $0.first != "for" }
-            .joined().compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
+            // Word by word finds the chicken of "chicken in oyster sauce", and the whole note "sea bass".
+            .flatMap { note in [mostSpecificCategory(in: note)] + note.map(aisleOfMeat) }
+            .compactMap(\.self).first(where: freshMeatAndFishAisles.contains)
+    }
+
+    private static func aisleOfMeat(_ word: String) -> String? {
+        let singular = EnglishPlural.singular(word)
+        guard fishWithNoAisle.contains(singular) else { return mostSpecificCategory(in: [word]) }
+        return ["meat", "tongue"].contains(singular) ? "Meat" : "Seafood"
     }
 
     /// "To serve with chicken", "drained" and "1 jar", but not "for 1 hour", which is the cook pickling it.
