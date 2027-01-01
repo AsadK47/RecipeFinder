@@ -803,7 +803,7 @@ enum SoldMinced {
 enum SoldPickled {
     private static let pickled = "pickled"
     /// What the note may add. "Pickled in vinegar" is the cook's own work, and "pickled or fresh" is either.
-    private static let noteWords: Set<String> = [
+    static let noteWords: Set<String> = [
         pickled, "and", "drained", "rinsed", "sliced", "chopped", "diced", "finely", "roughly", "thinly", "optional",
     ]
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus"]

@@ -788,24 +788,31 @@ enum CategoryClassifier {
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
-    /// "Onions, pickled" is the jar "pickled onions" is, unless the food is one the cook pickles ("fresh onions, pickled") or a
-    /// later note adds another food ("onions, pickled, with herring").
+    /// "Onions, pickled" is the jar "pickled onions" is. What may stand before the onions and after the "pickled" is closed too:
+    /// "raw onions, pickled", "onions, pickled, leftover" and "onions, pickled, cockles" don't keep a year.
     private static func isPickledInItsNote(_ line: String) -> Bool {
-        guard let (food, notes) = SoldPickled.foodAndLaterNotes(in: line), wordsForOwnPickles.isDisjoint(with: food),
-              !notes.contains(where: addsFood) else { return false }
-        return isPickledJar((["pickled"] + food).joined(separator: " "))
+        guard let (food, notes) = SoldPickled.foodAndLaterNotes(in: line), notes.allSatisfy(keepsItAJar) else { return false }
+        let vegetable = Array(food.drop { wordsBeforePickled.contains($0) || isAmount($0) })
+        guard vegetable.count == 1 || mostSpecificMatch(in: vegetable)?.length == vegetable.count else { return false }
+        return isPickledJar((["pickled"] + vegetable).joined(separator: " "))
     }
-    /// "With herring" and "herring", but not "to serve with chicken" or "1 jar".
-    private static func addsFood(_ note: [String]) -> Bool {
-        guard let first = note.first, !["to", "for"].contains(first) else { return false }
-        return ["and", "with", "plus"].contains(first) || mostSpecificCategory(in: note) != nil
+
+    /// "To serve with chicken", "drained" and "1 jar".
+    private static func keepsItAJar(_ note: [String]) -> Bool {
+        ["to", "for"].contains(note.first) || note.allSatisfy { SoldPickled.noteWords.contains($0) || isAmount($0) }
     }
-    private static let wordsForOwnPickles: Set<String> = ["fresh", "freshly", "fridge", "leftover", "quick", "quickly"]
+
+    private static func isAmount(_ word: String) -> Bool {
+        let unit = EnglishPlural.singular(word)
+        return word.first?.isNumber == true || soldByWords.contains(unit) || ["jar", "of"].contains(unit)
+    }
 
     /// "Pickled herring on samphire" and "pickled cockles with onions" spoil as the fish does, so no word may name meat or fish,
     /// and each food joined must be one sold pickled. "Pickled red and green peppers" joins two colours.
     private static func joinsOnlyVegetables(_ words: ArraySlice<String>) -> Bool {
-        guard !words.contains(where: { freshMeatAndFishAisles.contains(mostSpecificCategory(in: [$0]) ?? "") }) else { return false }
+        guard !words.contains(where: {
+            freshMeatAndFishAisles.contains(mostSpecificCategory(in: [$0]) ?? "") || fishWithNoAisle.contains(EnglishPlural.singular($0))
+        }) else { return false }
         return words.split { ["and", "in", "on", "or", "over", "plus", "with"].contains($0) }.dropLast().allSatisfy { food in
             guard let last = food.last else { return true }
             return wordsBeforePickled.contains(last) || wordsJoinedInAJar.contains(EnglishPlural.singular(last))
@@ -829,6 +836,8 @@ enum CategoryClassifier {
     ]
     /// Singular. What else may stand before "and" in a jar: "olives and onions", "hot and sour cucumbers".
     private static let wordsJoinedInAJar: Set<String> = ["caper", "hot", "olive", "purple", "silverskin", "sour", "spicy"]
+    /// Singular. Fish and meat no keyword knows.
+    private static let fishWithNoAisle: Set<String> = ["cockle", "eel", "meat", "rollmop", "tongue", "whelk", "winkle"]
     /// Vegetables sold pickled that no fresh keyword knows, and peppers, whose plain name is the spice.
     private static let pickledFoods: Set<String> = ["gherkin", "cornichon", "samphire", "vegetable", "pepper"]
 
