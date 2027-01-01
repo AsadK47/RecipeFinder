@@ -2548,6 +2548,23 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Food beside homemade jam keeps the bracket that says how it's sold", arguments: [
+        ("200g strawberry jam (homemade), 200g peas (frozen), garlic (2 cloves)", "Homemade Strawberry Jam 200g, Frozen Peas 200g, Garlic 2clove"),
+        ("200g strawberry jam (homemade), 200g tuna (canned), 2 cloves garlic", "Homemade Strawberry Jam 200g, Canned Tuna 200g, Garlic 2clove"),
+        ("200g peas (frozen), 200g strawberry jam (homemade), garlic (2 cloves)", "Frozen Peas 200g, Homemade Strawberry Jam 200g, Garlic 2clove"),
+        ("200g strawberry jam (homemade), garlic (2 cloves), 1 tsp thyme (dried)", "Homemade Strawberry Jam 200g, Garlic 2clove, Dried Thyme 1"),
+        ("200g strawberry jam (homemade), garlic (2 cloves), 200g beef (minced)", "Homemade Strawberry Jam 200g, Garlic 2clove, Ground Beef 200g"),
+        ("200g strawberry jam (homemade), 200g peas (rinsed), 2 cloves garlic", "Homemade Strawberry Jam 200g, Peas 200g, Garlic 2clove"),
+        ("200g strawberry jam (homemade), 200g tuna (canned)", "Homemade Strawberry Jam 200g"),
+        ("mango chutney (see recipe), 2 cloves garlic, ginger (pickled)", "Homemade Mango Chutney 1, Garlic 2clove, Pickled Ginger 1"),
+        // Kept, this bracket would take the thyme off the list.
+        ("200g strawberry jam (homemade), thyme (dried), 2 cloves garlic", "Homemade Strawberry Jam 200g, Thyme 1, Garlic 2clove"),
+    ] as [(String, String)])
+    func foodBesideHomemadeJamKeepsItsKind(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Garlic that keeps its amount after a comma is saved in the recipe's own words, so a web refresh sees no change")
     func garlicsAmountAfterACommaIsSavedAsWritten() {
         #expect(IngredientLineParser.parse("200g strawberry jam (homemade), garlic, 2 cloves").name == "strawberry jam (homemade), garlic, 2 cloves")
