@@ -2616,6 +2616,42 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("After bare garlic, an amount alone between commas measures the food before it", arguments: [
+        ("garlic, spaghetti, 400g", "Garlic 1, Spaghetti 400g"), ("GARLIC, SPAGHETTI, 400G", "Garlic 1, Spaghetti 400g"), ("garlic; spaghetti; 400g", "Garlic 1, Spaghetti 400g"),
+        ("garlic, spaghetti, about 400g", "Garlic 1, Spaghetti 400g"), ("garlic, spaghetti, 400g, 1 onion", "Garlic 1, Spaghetti 400g, Onion 1"),
+        ("garlic, spaghetti, 400g, prawns, 200g", "Garlic 1, Spaghetti 400g, Prawns 200g"), ("garlic, spaghetti, 2 x 200g packs", "Garlic 1, Spaghetti 400g"),
+        ("garlic, tomatoes, 400g tin", "Garlic 1, Canned Tomatoes 400g"), ("garlic, crushed, spaghetti, 400g", "Garlic 1, Spaghetti 400g"),
+        ("garlic, prawns, peeled 400g", "Garlic 1, Prawns 400g"), ("garlic, prawns, peeled, 400g", "Garlic 1, Prawns 400g"), ("garlic, prawns, 400g, peeled", "Garlic 1, Prawns 400g"),
+        ("garlic, prawns, 400g shelled weight", "Garlic 1, Prawns 400g"), ("garlic, basil, 15g, 400g spaghetti", "Garlic 1, Basil 15g, Spaghetti 400g"),
+        ("ginger, rice, 400g", "Ginger 1, Rice 400g"), ("garlic, eggs, 2", "Garlic 1, Eggs 2"), ("2 cloves garlic, parmesan, 50g", "Garlic 2clove, Parmesan 50g"),
+    ] as [(String, String)])
+    func anAmountAloneAfterALaterFoodIsThatFoods(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Garlic keeps its own count, and garlic or ginger joined to a measured food lists apart", arguments: [
+        ("garlic, one head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"), ("garlic, a head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"),
+        ("garlic, two cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"), ("garlic, 2 fat cloves, butter 50g", "Garlic 2clove, Butter 50g"),
+        ("garlic, 400g prawns and ginger", "Garlic 1, Prawns 400g, Ginger 1"), ("garlic, 400g prawns & ginger", "Garlic 1, Prawns 400g, Ginger 1"),
+        ("ginger, 400g prawns and garlic", "Ginger 1, Prawns 400g, Garlic 1"), ("200g rice, 400g prawns and ginger, 2 cloves garlic", "Rice 200g, Prawns 400g, Ginger 1, Garlic 2clove"),
+        ("garlic, 400g rice, ginger to taste", "Garlic 1, Rice 400g, Ginger 1"),
+    ] as [(String, String)])
+    func garlicKeepsItsCountBesideAMeasuredFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("An amount alone stays the garlic's, or nobody's, when it can't be the food's before it", arguments: [
+        ("garlic, crushed, 15g", "Garlic 3clove"), ("garlic, crushed, 15g, 400g rice", "Garlic 3clove, Rice 400g"), ("garlic and basil, 2 cloves, 400g rice", "Garlic 2clove, Basil 1, Rice 400g"),
+        ("2 cloves garlic, 200g salmon, 150g", "Garlic 2clove, Salmon 200g"), ("2 cloves garlic, steak, 1 inch thick", "Garlic 2clove, Steak 1"),
+        ("2 cloves garlic, steak, 2cm thick", "Garlic 2clove, Steak 1"),
+    ] as [(String, String)])
+    func anAmountAloneThatIsNotTheFoodsMovesNowhere(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("An amount after garlic that names no other food stays the garlic's", arguments: [
         ("garlic, 15g", "Garlic 3clove"), ("garlic, 15g minced", "Garlic 3clove"), ("garlic, 15g, 400g spaghetti", "Garlic 3clove, Spaghetti 400g"),
         ("garlic, 20g, crushed, 400g spaghetti", "Garlic 4clove, Spaghetti 400g"), ("garlic, 2 cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"),
