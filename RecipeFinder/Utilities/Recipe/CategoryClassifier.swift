@@ -321,7 +321,12 @@ enum CategoryClassifier {
     private static let freshChillies: Set<String> = [
         "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "bonnet",
     ]
-    private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
+    /// What a pepper sold fresh may be called before the word "pepper", which alone is the spice. Not "long", a spice too, nor "hot", which may be either.
+    private static let freshPepperKinds: Set<String> = [
+        "anaheim", "baby", "banana", "cherry", "cubanelle", "eye", "fresno", "friggitelli", "friggitello", "ghost", "hatch", "mini",
+        "mixed", "naga", "orange", "padron", "padrón", "pointed", "rainbow", "ramiro", "reaper", "romano", "shishito", "sweet", "thai", "wax",
+    ]
+    private static let freshPeppers = freshChillies.union(freshPepperKinds).map { $0 + " pepper" }
     /// Words in a chilli's name that say it's dried: how it's sold, or a chilli known only that way.
     private static let driedWords: Set<String> = [
         "dried", "dry", "dehydrated", "ground", "powder", "powdered", "flake", "flaked", "granule", "thread", "seasoning",
@@ -763,10 +768,10 @@ enum CategoryClassifier {
     private static let notMeatWords = ["vegan", "vegetarian", "veggie", "meatless", "meat free", "plant based", "quorn",
                                        "vegetable", "falafel", "fruit", "chard", "red kidney"]
 
-    /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper".
+    /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper" or "padron pepper".
     private static func namesChilli(_ keyword: String, in words: [String]) -> Bool {
         if keyword == "pepper" {
-            return chilliPeppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+            return freshPeppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
         }
         return freshChillies.contains(keyword)
     }
