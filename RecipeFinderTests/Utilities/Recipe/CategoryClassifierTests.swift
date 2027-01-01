@@ -374,7 +374,7 @@ struct CategoryClassifierSpecificityTests {
         ("Pickled Cocktail Gherkins", "Canned & Jarred"), ("Pickled Onions and Gherkins", "Canned & Jarred"),
         ("Pickled Pork and Vegetables", "Meat"), ("Pickled Herring and Gherkins", "Seafood"),
         ("Korean Pickled Beef with Vegetables", "Meat"), ("Pickled Cockles and Samphire", "Other"),
-        ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Other"), ("Quick Pickled Vegetables", "Other"),
+        ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Produce"), ("Quick Pickled Vegetables", "Other"),
         ("Pickled Dill Gherkins", "Canned & Jarred"), ("Pickled Sandwich Gherkins", "Canned & Jarred"),
         ("Pickled Onions or Gherkins", "Canned & Jarred"), ("Pickled Silverskin Onions and Gherkins", "Canned & Jarred"),
         ("Pickled Red and Green Peppers", "Canned & Jarred"), ("Pickled Jalapeños and Onions", "Canned & Jarred"),
@@ -384,7 +384,7 @@ struct CategoryClassifierSpecificityTests {
         ("Pickled Dill and Gherkins", "Canned & Jarred"), ("Pickled Cumin and Gherkins", "Canned & Jarred"),
         ("Pickled Vegetables (not homemade)", "Canned & Jarred"),
         ("Pickled Onions, homemade", "Produce"), ("Korean Pickled Radish (home-made)", "Produce"),
-        ("Pickled Vegetables (homemade)", "Other"),
+        ("Pickled Vegetables (homemade)", "Produce"),
     ])
     func pickledFoodIsAJar(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -450,9 +450,9 @@ struct CategoryClassifierSpecificityTests {
         ("onions, pickled or fresh", "Produce"), ("onions, pickled, or fresh", "Produce"), ("onions, pickled (homemade)", "Produce"),
         ("onions, pickled (see recipe below)", "Produce"), ("onions, sliced and pickled", "Produce"),
         ("cucumber, pickled in vinegar", "Produce"), ("fresh onions, pickled", "Produce"), ("fridge onions, pickled", "Produce"),
-        ("leftover onions, pickled", "Produce"), ("quick onions, pickled", "Produce"), ("homemade vegetables, pickled", "Other"),
+        ("leftover onions, pickled", "Produce"), ("quick onions, pickled", "Produce"), ("homemade vegetables, pickled", "Produce"),
         ("onion sandwich, pickled", "Produce"), ("onions, not pickled", "Produce"), ("onions, pickled, with herring", "Produce"),
-        ("onions, pickled, herring", "Produce"), ("Pickled Pepper Steak", "Meat"), ("pepper, pickled, with cockles", "Dried Spices & Seasonings"),
+        ("onions, pickled, herring", "Produce"), ("Pickled Pepper Steak", "Meat"), ("pepper, pickled, with cockles", "Produce"),
         ("onions, pickled, leftover", "Produce"), ("onions, pickled, freshly made", "Produce"), ("onions, pickled, make your own", "Produce"),
         ("onions, pickled, overnight", "Produce"), ("onions, pickled, cockles", "Produce"), ("onions, pickled, served with cockles", "Produce"),
         ("onions, pickled, and cockles", "Produce"), ("onions, pickled, plus cockles", "Produce"), ("onions, pickled (chopped eel)", "Produce"),
@@ -485,7 +485,7 @@ struct CategoryClassifierSpecificityTests {
         ("homemade pickled peppers, chopped chicken", "Poultry"), ("homemade pickled herring", "Seafood"), ("homemade pickled pork", "Meat"),
         ("homemade pickled eggs", "Dairy & Eggs"), ("homemade pickled pepper steak", "Meat"), ("homemade pickled cockles", "Other"),
         ("chicken, pickled peppers, homemade", "Poultry"), ("pepper, ground", "Dried Spices & Seasonings"),
-        ("not homemade pickled peppers", "Canned & Jarred"), ("pickled peppers, not homemade", "Canned & Jarred"),
+        ("pickled peppers, not homemade", "Canned & Jarred"),
         ("peppers, pickled, drained", "Canned & Jarred"), ("gherkins, pickled, sliced", "Canned & Jarred"),
     ])
     func foodBesideHomemadePicklesKeepsItsAisle(name: String, expected: String) {

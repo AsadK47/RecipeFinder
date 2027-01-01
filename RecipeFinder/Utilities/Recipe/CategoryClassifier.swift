@@ -397,9 +397,11 @@ enum CategoryClassifier {
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
             if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
-            // Meat or fish in the note keeps less long still, and files below.
-            if isPickledJar(foodClause(of: normalized)), !saysHomemade(normalized),
-               !lineWords.contains(where: { freshMeatAndFishAisles.contains(mostSpecificCategory(in: [$0]) ?? "") }) { return "Produce" }
+            // Meat or fish in the note keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
+            if let vegetable = pickledVegetable(in: normalized) {
+                let meat = lineWords.lazy.compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
+                if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
+            }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
@@ -835,6 +837,27 @@ enum CategoryClassifier {
         return isPickledJar((["pickled"] + vegetable).joined(separator: " "))
     }
 
+    /// The last word of the vegetable in "homemade pickled peppers", "pickled peppers, opened" and "peppers, pickled, leftover", jar or not;
+    /// nil for meat, fish and a dish. What may stand before it is closed, as it is for the jar.
+    private static func pickledVegetable(in line: String) -> String? {
+        let line = line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
+        let food = IngredientWordMatcher.words(in: foodClause(of: line))
+        func describesIt(_ word: String) -> Bool {
+            wordsBeforePickled.contains(word) || isAmount(word) || wordsEndingAJar.contains(word) || wordsOfTheCook.contains(word)
+        }
+        let vegetable: [String]
+        if let pickled = food.firstIndex(of: "pickled") {
+            guard food[..<pickled].allSatisfy(describesIt) else { return nil }
+            vegetable = Array(food[(pickled + 1)...])
+        } else {
+            let parts = line.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+            guard parts.count > 1, parts[1].first == "pickled" else { return nil }
+            vegetable = Array(parts[0].drop(while: describesIt))
+            guard vegetable.count == 1 || mostSpecificMatch(in: vegetable)?.length == vegetable.count else { return nil }
+        }
+        return isPickledJar((["pickled"] + vegetable).joined(separator: " ")) ? vegetable.last : nil
+    }
+
     /// "To serve with chicken", "drained" and "1 jar", but not "for 1 hour", which is the cook pickling it.
     private static func keepsItAJar(_ note: [String]) -> Bool {
         guard !saysItWontKeep(note) else { return false }
@@ -845,6 +868,8 @@ enum CategoryClassifier {
     private static let wordsEndingAJar: Set<String> = [
         "ahead", "chilled", "fresh", "freshly", "fridge", "left", "leftover", "made", "open", "opened", "own", "refrigerate", "refrigerated", "yesterday",
     ]
+    /// Before "pickled", beside `wordsEndingAJar`: "homemade", "home-made", "my own" and "quick".
+    private static let wordsOfTheCook: Set<String> = ["home", "homemade", "my", "quick"]
     private static let pickleTimes: Set<String> = ["minute", "min", "mins", "hour", "h", "hr", "hrs", "day", "night", "overnight", "week", "month"]
 
     private static func isAmount(_ word: String) -> Bool {
