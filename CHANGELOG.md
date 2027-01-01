@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic keeps its amount however the bracket says it · 59aad6c4
+- For you: "1 tsp salt, garlic (crushed, 2 cloves)" now puts 2 cloves of garlic on Groceries beside the salt, and so do "garlic (2 cloves, 10g)" and "2 fat cloves garlic".
+- Behind the build: a review caught "garlic (10g, 4 cloves)" listing 2 cloves instead of the 4 it names, before it shipped.
+
 ## 2026-12-31 · Garlic keeps its amount when it comes after the name · 34847cd6
 - For you: "1 tsp salt, garlic, 2 cloves" now puts both on Groceries, with 2 cloves of garlic, and "ginger (2cm piece, peeled)" lists beside other foods too.
 - Behind the build: two reviews caught garlic taking the weight of the food after it, as in "garlic, 10g chopped parsley", before it shipped.

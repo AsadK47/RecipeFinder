@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · A bracket's cloves beat its weight (dh2, 59aad6c4)
+A garlic or ginger bracket may open with cuts ("crushed, 2 cloves") and say the amount twice ("2 cloves, 10g"). The first amount is kept, except that cloves beat a weight before them: 5 g a clove is an average, and the cook wrote the count. A second measure is a weight or cloves alone, so "(2 cloves, or 1 tsp powder)" stays as it was: that's another thing to buy. "Fat", "plump" and "big" are sizes of a clove alone (`cloveSizes`), since "duck fat" is a food. A few grams of ginger after ground spices stay the jar in two measures too ("5g / 0.2oz").
+
 ## 2026-12-31 · Garlic's amount after its name is moved before it, unless the cloves may be the spice (cw, cx, 34847cd6)
 `SeasoningLine.garlicThenMeasure` puts the measure first, as `gingerThenMeasure` does, so the rules for "2 cloves garlic" do the rest. In a bracket the cloves are always the garlic's. Between commas they are when a cut, an amount, "and" or nothing follows, and no whole spice (cinnamon, cardamom, star anise) is in the line: "salt, garlic, 2 cloves, pepper" stays unsplit, as an older test holds. A cut after the measure counts only when the clause ends there, or it's the next food's: "garlic, 10g chopped parsley". Rejected: adding bay leaf to the whole spices, since garlic and bay are in many of the same dishes; and a cap on garlic's weight.
 
