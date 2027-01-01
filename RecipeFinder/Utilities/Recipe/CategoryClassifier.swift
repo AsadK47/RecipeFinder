@@ -395,7 +395,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
-            if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
+            if isPickledJar(foodClause(of: normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
@@ -788,13 +788,21 @@ enum CategoryClassifier {
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
-    /// "Pickled herring and gherkins" and "pickled cockles with onions" spoil as the fish does, so each food joined must be a
-    /// vegetable, a herb or a spice. "Pickled red and green peppers" joins two colours.
+    /// "Pickled herring on samphire" and "pickled cockles with onions" spoil as the fish does, so no word may name meat or fish,
+    /// and each food joined must be one sold pickled. "Pickled red and green peppers" joins two colours.
     private static func joinsOnlyVegetables(_ words: ArraySlice<String>) -> Bool {
-        words.split { ["and", "in", "or", "plus", "with"].contains($0) }.dropLast().compactMap(\.last).allSatisfy { food in
-            wordsBeforePickled.contains(food) || pickledFoods.contains(EnglishPlural.singular(food))
-                || ["Produce", "Herbs & Fresh Spices", "Dried Spices & Seasonings"].contains(mostSpecificCategory(in: [food]))
+        guard !words.contains(where: { freshMeatAndFishAisles.contains(mostSpecificCategory(in: [$0]) ?? "") }) else { return false }
+        return words.split { ["and", "in", "on", "or", "over", "plus", "with"].contains($0) }.dropLast().allSatisfy { food in
+            guard let last = food.last else { return true }
+            return wordsBeforePickled.contains(last) || wordsJoinedInAJar.contains(EnglishPlural.singular(last))
+                || pickledFoods.contains(EnglishPlural.singular(last))
+                || ["Produce", "Herbs & Fresh Spices", "Dried Spices & Seasonings"].contains(mostSpecificCategory(in: Array(food)))
         }
+    }
+
+    /// "Pickled onions, homemade" are the cook's own, which keep for days.
+    private static func saysHomemade(_ line: String) -> Bool {
+        line.range(of: #"(?<!\bnot )\bhome[\s-]?made\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static func lastWord(of keyword: String) -> String {
@@ -805,6 +813,8 @@ enum CategoryClassifier {
         "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
         "drained", "japanese", "korean", "mixed", "sweet",
     ]
+    /// Singular. What else may stand before "and" in a jar: "olives and onions", "hot and sour cucumbers".
+    private static let wordsJoinedInAJar: Set<String> = ["caper", "hot", "olive", "purple", "silverskin", "sour", "spicy"]
     /// Vegetables sold pickled that no fresh keyword knows.
     private static let pickledFoods: Set<String> = ["gherkin", "cornichon", "samphire", "vegetable"]
 
