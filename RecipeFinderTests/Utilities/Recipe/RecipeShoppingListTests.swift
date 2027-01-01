@@ -2716,6 +2716,17 @@ import Foundation
         ("garlic, 500ml stock, lamb mince, 400g", "Garlic 1, Stock 500ml, Lamb Mince 400g"), ("garlic, 1 onion, baby spinach, 200g", "Garlic 1, Onion 1, Baby Spinach 200g"),
         ("garlic, 1 onion, smoked haddock, 300g", "Garlic 1, Onion 1, Smoked Haddock 300g"), ("garlic, 1 onion, stewing beef, 500g", "Garlic 1, Onion 1, Stewing Beef 500g"),
         ("garlic, 1 onion, goat's cheese, 100g", "Garlic 1, Onion 1, Goat's Cheese 100g"),
+        ("garlic, 1 onion, broad beans, 200g", "Garlic 1, Onion 1, Broad Beans 200g"), ("garlic, 1 onion, runner beans, 200g", "Garlic 1, Onion 1, Runner Beans 200g"),
+        ("garlic, 1 onion, chestnut mushrooms, 200g", "Garlic 1, Onion 1, Chestnut Mushrooms 200g"), ("garlic, 1 onion, red cabbage, 200g", "Garlic 1, Onion 1, Red Cabbage 200g"),
+        ("garlic, 1 onion, savoy cabbage, 200g", "Garlic 1, Onion 1, Savoy Cabbage 200g"), ("garlic, 1 onion, goat cheese, 200g", "Garlic 1, Onion 1, Goat Cheese 200g"),
+        ("garlic, 1 onion, gruyère, 200g", "Garlic 1, Onion 1, Gruyère 200g"), ("garlic, 1 onion, gruyere, 200g", "Garlic 1, Onion 1, Gruyere 200g"),
+        ("garlic, 1 onion, puff pastry, 200g", "Garlic 1, Onion 1, Puff Pastry 200g"), ("garlic, 1 onion, filo pastry, 200g", "Garlic 1, Onion 1, Filo Pastry 200g"),
+        ("garlic, 1 onion, shortcrust pastry, 200g", "Garlic 1, Onion 1, Shortcrust Pastry 200g"), ("garlic, 1 onion, self raising flour, 200g", "Garlic 1, Onion 1, Self Raising Flour 200g"),
+        ("garlic, 1 onion, long grain rice, 200g", "Garlic 1, Onion 1, Long Grain Rice 200g"), ("garlic, 1 onion, risotto rice, 200g", "Garlic 1, Onion 1, Risotto Rice 200g"),
+        ("garlic, 1 onion, tomato ketchup, 200g", "Garlic 1, Onion 1, Tomato Ketchup 200g"), ("garlic, 1 onion, baked beans, 200g", "Garlic 1, Onion 1, Baked Beans 200g"),
+        ("garlic, 1 onion, tiger prawns, 200g", "Garlic 1, Onion 1, Tiger Prawns 200g"), ("garlic, 1 onion, raw prawns, 200g", "Garlic 1, Onion 1, Raw Prawns 200g"),
+        ("garlic, 1 onion, new potatoes, 200g", "Garlic 1, Onion 1, New Potatoes 200g"), ("garlic, 1 onion, braising steak, 200g", "Garlic 1, Onion 1, Braising Steak 200g"),
+        ("garlic, 1 onion, baby back ribs, 200g", "Garlic 1, Onion 1, Baby Back Ribs 200g"), ("garlic, 1 onion, chickpeas, soaked, 200g", "Garlic 1, Onion 1, Chickpeas 200g"),
     ] as [(String, String)])
     func aFoodSaidWithItsKindAfterAMeasuredFoodIsAnother(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2742,7 +2753,7 @@ import Foundation
         ("garlic, 200g seafood, king prawns, 200g", "Garlic 1, Seafood 200g"), ("garlic, 500g pasta, dried penne, 500g", "Garlic 1, Pasta 500g"),
         ("garlic, 2 fish fillets, smoked haddock, 300g", "Garlic 1, Fish Fillets 2"), ("garlic, 1 tin fish, tinned tuna, 145g", "Garlic 1, Fish 1can"),
         ("garlic, 200g cheese, smoked cheddar, 200g", "Garlic 1, Cheese 200g"), ("garlic, 4 sausages, smoked pork, 400g", "Garlic 1, Sausages 4"),
-        ("garlic, 4 steaks, beef sirloin, 400g", "Garlic 1, Steaks 4"), ("garlic, 1 side salmon, salmon fillet, 400g", "Garlic 1, Side Salmon 1"),
+        ("garlic, 4 steaks, beef sirloin, 400g", "Garlic 1, Steaks 4"), ("garlic, 4 burgers, lamb mince, 400g", "Garlic 1, Burgers 4"), ("garlic, 12 meatballs, beef mince, 400g", "Garlic 1, Meatballs 12"), ("garlic, 1 side salmon, salmon fillet, 400g", "Garlic 1, Side Salmon 1"),
         ("garlic, 200g cream, crème fraîche, 200ml", "Garlic 1, Cream 200g"), ("garlic, 200g cheese, gruyère, 200g", "Garlic 1, Cheese 200g"),
         ("garlic, 200g mushrooms, dried porcini, 200g", "Garlic 1, Mushrooms 200g"), ("garlic, 200g sauce, tomato ketchup, 200g", "Garlic 1, Sauce 200g"),
     ] as [(String, String)])

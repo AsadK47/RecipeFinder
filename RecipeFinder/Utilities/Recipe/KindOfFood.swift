@@ -42,13 +42,14 @@ enum KindOfFood {
     /// Kinds by the food they follow. "Coconut milk" needs no entry, as the catalogue has the two together; some here are in it too, listed with the rest of their food.
     private static let namedKinds: [String: Set<String>] = {
         let fillings: Set<String> = ["mushroom", "pumpkin", "crab", "lobster", "cheese", "ricotta"], chillies: Set<String> = ["jalapeño", "jalapeno", "habanero"]
+        let minces = Set(meats.map { "\($0) mince" })
         return [
             "pasta": ["spaghetti", "penne", "fettuccine", "linguine", "rigatoni", "farfalle", "fusilli", "macaroni", "orzo", "egg"],
             "cheese": ["cheddar", "parmesan", "feta", "mozzarella", "halloumi", "ricotta", "mascarpone", "pecorino romano", "monterey jack", "pepper jack", "cream", "gruyere", "gruyère"],
             "nut": ["almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "peanut"], "grain": ["quinoa", "couscous", "barley", "pearl barley", "farro", "rice", "oat"],
             "pulse": ["lentil", "chickpea", "red lentil", "green lentil"], "bread": ["ciabatta", "focaccia", "baguette", "brioche", "naan", "garlic"],
             "berry": ["strawberry", "raspberry", "blueberry", "blackberry", "cranberry"], "tomato": ["plum", "cherry", "beef"], "onion": ["shallot"],
-            "mushroom": ["oyster", "porcini"], "cream": ["creme fraiche", "crème fraîche"], "steak": ["beef sirloin", "beef fillet", "beef loin", "venison loin", "venison fillet"], "pepper": chillies, "chilli": chillies, "chili": chillies, "chile": chillies, "bean": ["butter", "edamame", "chickpea", "lentil"],
+            "mushroom": ["oyster", "porcini"], "cream": ["creme fraiche", "crème fraîche"], "burger": minces, "meatball": minces, "kebab": minces, "steak": ["beef sirloin", "beef fillet", "beef loin", "venison loin", "venison fillet"], "pepper": chillies, "chilli": chillies, "chili": chillies, "chile": chillies, "bean": ["butter", "edamame", "chickpea", "lentil"],
             "noodle": ["egg", "rice", "chicken", "mung bean"], "flour": ["chickpea", "rice", "coconut", "oat", "potato", "polenta"], "sugar": ["coconut"], "milk": ["rice"], "melon": ["cantaloupe", "watermelon"],
             "vinegar": ["wine", "red wine", "white wine", "rice"], "oil": ["chilli", "garlic"], "chocolate": ["milk"], "ham": ["prosciutto"], "sausage": ["chorizo", "bratwurst"],
             "sauce": ["sriracha", "tamari", "tomato", "oyster", "chilli", "apple", "cranberry", "bread", "cheese", "tomato ketchup"], "chutney": ["mango", "tomato", "apple"], "gnocchi": ["potato", "sweet potato", "pumpkin"],

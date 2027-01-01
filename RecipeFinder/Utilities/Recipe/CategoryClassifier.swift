@@ -290,7 +290,7 @@ enum CategoryClassifier {
     /// UK and plain-keyboard spellings folded to the keyword spelling before matching.
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurts?", "yogurt"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños"), ("gruyere", "gruyère"),
-                                           (#"(?:creme|crème|crême)[\s-]+(?:fraiche|fraîche)"#, "crème fraîche"),
+                                           (#"cr[eèêé]me[\s-]+(?:fraiche|fraîche)"#, "crème fraîche"),
                                            // Two foods, which would read as "tomato passata" once split into words.
                                            (#"(tomato(?:es)?)\s*[&/+;]\s*passata"#, "$1 or passata"),
                                            // Made at home it keeps for days, as the tomatoes do.
