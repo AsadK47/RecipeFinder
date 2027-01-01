@@ -288,8 +288,11 @@ enum FoodsBesideGarlic {
         for (index, part) in parts.enumerated().dropFirst() {
             let previous = foods[foods.count - 1]
             // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g".
-            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOtherFood(part, after: previous, parts[index - 1])) && !part.contains(where: \.isNumber)
-                && parts[(index + 1)...].first { !isPreparation($0) }.map { measured(ingredient(from: part), by: $0) != nil } == true
+            let isOther = isOtherFood(part, after: previous, parts[index - 1])
+            // A kind said with its preparation leaves the amount to its food: "cheese, cheddar, grated, 200g".
+            let amount = parts[(index + 1)...].first { !isOther || !isPreparation($0) }
+            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOther) && !part.contains(where: \.isNumber)
+                && amount.map { measured(ingredient(from: part), by: $0) != nil } == true
             if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
                 guard previous.baseQuantity > 0, isNoteOnEach(part) else { return nil }
@@ -317,7 +320,7 @@ enum FoodsBesideGarlic {
     /// "Rinsed" and "peeled and diced", which may come between a food and its amount: "rice, rinsed, 400g".
     private static func isPreparation(_ part: String) -> Bool {
         let words = IngredientWordMatcher.words(in: part.lowercased())
-        return !words.isEmpty && wordsWithAmount.union(["and", "soaked"]).isSuperset(of: words)
+        return !words.isEmpty && wordsWithAmount.union(["soaked"]).isSuperset(of: words)
     }
 
     /// Whether `part` is no kind of `food`, nor of `partBefore`, which may be a food dropped for want of an amount: "1 onion, beans, kidney, 400g".

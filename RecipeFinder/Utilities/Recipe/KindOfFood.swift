@@ -11,7 +11,7 @@ enum KindOfFood {
         "parmesan", "cheddar", "feta", "mozzarella", "halloumi", "ricotta", "cream", "yogurt", "yoghurt",
         "stock", "tomato puree", "passata", "lemon juice", "lime juice", "oil", "olive", "caper", "chocolate",
         "creme fraiche", "baked bean", "butter bean", "broad bean", "runner bean", "chestnut mushroom", "red cabbage", "savoy cabbage", "goat cheese", "goat s cheese", "gruyere",
-        "puff pastry", "filo pastry", "shortcrust pastry", "self raising flour", "long grain rice", "risotto rice", "tomato ketchup", "gravy",
+        "puff pastry", "filo pastry", "shortcrust pastry", "self raising flour", "long grain rice", "risotto rice", "tomato ketchup",
     ])
     private static let stocks: Set<String> = ["chicken stock", "beef stock", "vegetable stock", "veg stock", "fish stock", "lamb stock"]
     private static let meats: Set<String> = ["beef", "pork", "lamb", "veal", "venison", "chicken", "turkey", "duck"]
@@ -44,14 +44,14 @@ enum KindOfFood {
         let fillings: Set<String> = ["mushroom", "pumpkin", "crab", "lobster", "cheese", "ricotta"], chillies: Set<String> = ["jalapeño", "jalapeno", "habanero"]
         return [
             "pasta": ["spaghetti", "penne", "fettuccine", "linguine", "rigatoni", "farfalle", "fusilli", "macaroni", "orzo", "egg"],
-            "cheese": ["cheddar", "parmesan", "feta", "mozzarella", "halloumi", "ricotta", "mascarpone", "pecorino romano", "monterey jack", "pepper jack", "cream"],
+            "cheese": ["cheddar", "parmesan", "feta", "mozzarella", "halloumi", "ricotta", "mascarpone", "pecorino romano", "monterey jack", "pepper jack", "cream", "gruyere", "gruyère"],
             "nut": ["almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "peanut"], "grain": ["quinoa", "couscous", "barley", "pearl barley", "farro", "rice", "oat"],
             "pulse": ["lentil", "chickpea", "red lentil", "green lentil"], "bread": ["ciabatta", "focaccia", "baguette", "brioche", "naan", "garlic"],
             "berry": ["strawberry", "raspberry", "blueberry", "blackberry", "cranberry"], "tomato": ["plum", "cherry", "beef"], "onion": ["shallot"],
-            "mushroom": ["oyster"], "pepper": chillies, "chilli": chillies, "chili": chillies, "chile": chillies, "bean": ["butter", "edamame", "chickpea", "lentil"],
+            "mushroom": ["oyster", "porcini"], "cream": ["creme fraiche", "crème fraîche"], "steak": ["beef sirloin", "beef fillet", "beef loin", "venison loin", "venison fillet"], "pepper": chillies, "chilli": chillies, "chili": chillies, "chile": chillies, "bean": ["butter", "edamame", "chickpea", "lentil"],
             "noodle": ["egg", "rice", "chicken", "mung bean"], "flour": ["chickpea", "rice", "coconut", "oat", "potato", "polenta"], "sugar": ["coconut"], "milk": ["rice"], "melon": ["cantaloupe", "watermelon"],
             "vinegar": ["wine", "red wine", "white wine", "rice"], "oil": ["chilli", "garlic"], "chocolate": ["milk"], "ham": ["prosciutto"], "sausage": ["chorizo", "bratwurst"],
-            "sauce": ["sriracha", "tamari", "tomato", "oyster", "chilli", "apple", "cranberry", "bread", "cheese"], "chutney": ["mango", "tomato", "apple"], "gnocchi": ["potato", "sweet potato", "pumpkin"],
+            "sauce": ["sriracha", "tamari", "tomato", "oyster", "chilli", "apple", "cranberry", "bread", "cheese", "tomato ketchup"], "chutney": ["mango", "tomato", "apple"], "gnocchi": ["potato", "sweet potato", "pumpkin"],
             "stock": ["ham", "vegetable", "mushroom", "prawn", "bone broth"], "stock cube": ["vegetable"], "soup": ["tomato", "mushroom", "lentil"], "pie": ["steak", "apple"], "cabbage": ["bok choy"],
             "ravioli": fillings, "tortellini": fillings, "pesto": ["tomato", "red pepper", "basil", "rocket", "arugula"], "salsa": ["tomato", "mango"], "hummus": ["red pepper", "beet"],
             "yogurt": flavours, "yoghurt": flavours, "ice cream": flavours.union(["pistachio"]), "sorbet": flavours, "cake": flavours.union(["carrot"]), "tortilla": ["corn"], "wrap": ["corn"],
@@ -67,8 +67,8 @@ enum KindOfFood {
         let before = singular(food).prefix { !["in", "with"].contains($0) }.filter { !plainWords.contains($0) }
         guard isFood(named) else { return true }
         guard let last = before.last else { return false }
-        // "4 chicken thighs, chicken, 600g", "1 onion, red onion, 200g", "2 courgettes, zucchini, 300g".
-        if named.last == last || Set(named).isSubset(of: before) || key(named) == key(before) { return true }
+        // "4 chicken thighs, chicken, 600g", "1 onion, red onion, 200g", "2 courgettes, zucchini, 300g", "1 side of salmon, salmon fillet, 400g".
+        if named.last == last || Set(named).isSubset(of: before) || (named.count == 2 && named[1] == "fillet" && before.contains(named[0])) || key(named) == key(before) { return true }
         if !meats.isDisjoint(with: before), !meatCuts.isDisjoint(with: named), meats.intersection(named).isSubset(of: before) { return true }
         let lastTwo = before.suffix(2).joined(separator: " "), head = twoWordHeads.contains(lastTwo) ? lastTwo : last
         // "2 cod fillets" and "200g cheddar cheese" have said which, so what follows is another food. "2 fish fillets" haven't.

@@ -1325,6 +1325,7 @@ struct ShelfLifeTests {
         ("Apple Crumble - Made With Brown Sugar", "Apple Crumble"), ("Apple Crumble 500g Made With Honey", "Apple Crumble"),
         ("Apple Crumble Toppings With Brown Sugar", "Apple Crumble Toppings"),
         ("Bread - With Honey", "Bread"), ("Apple And Clementine With Honey", "Apple And Clementine"), ("Apple And Quince With Honey", "Apple And Quince"),
+        ("Creme Fraiche And Sugar", "Creme Fraiche"), ("Crème Fraîche And Sugar", "Crème Fraîche"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1341,7 +1342,7 @@ struct ShelfLifeTests {
         ("Rhubarb And Brown Sugar", "Rhubarb"), ("Rhubarb, Brown Sugar", "Rhubarb"), ("Rhubarb - Brown Sugar", "Rhubarb"), ("Rhubarb 400g & Sugar", "Rhubarb 400g"),
         ("Pancakes, Maple Syrup", "Pancakes"), ("Pancake, Maple Syrup", "Pancakes"), ("Waffles, Maple Syrup", "Waffles"), ("Honey Waffles And Golden Syrup", "Waffles"),
         ("Brioche, Honey", "Brioche"), ("Custard And Sugar", "Custard"), ("Doughnuts And Sugar", "Doughnuts"),
-        ("Porridge, Honey", "Porridge"), ("Creme Fraiche And Sugar", "Creme Fraiche"), ("Gooseberries, Sugar", "Gooseberries"), ("Clementines - Honey", "Clementines"),
+        ("Porridge, Honey", "Porridge"), ("Gooseberries, Sugar", "Gooseberries"), ("Clementines - Honey", "Clementines"),
         ("Pancakes And 2 Tbsp Dark Brown Sugar", "Pancakes"), ("Rhubarb And Caster Sugar", "Rhubarb"), ("Pancakes, Maple Syrup, To Serve", "Pancakes"),
         ("Rhubarb Stalks, Brown Sugar", "Rhubarb Stalks"), ("Brioche Loaf, Honey", "Brioche Loaf"), ("Meringues And Sugar", "Meringues"),
     ] as [(String, String)])
