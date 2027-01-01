@@ -842,7 +842,7 @@ struct ShelfLifeTests {
         "Pickled Herring Over Vegetables", "Pickled Pork Vegetables",
         "Pickled Onions, Cockles", "Pickled Onions, Leftover", "Pickled Onions (or Fresh)",
         "Pickled Gherkins, Leftover", "Pickled Vegetables, Opened", "Pickled Peppers, Cockles",
-        "Pickled Banana Peppers And Feta", "Pickled Sweet Peppers And Cheese",
+        "Pickled Banana Peppers And Feta", "Pickled Long Peppers And Feta", "Pickled Sweet Peppers And Cheese",
     ])
     func meatBesideThePickledKeepsItsDate(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
