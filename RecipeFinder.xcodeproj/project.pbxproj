@@ -328,6 +328,7 @@
 		A5C1E8A13102005B00D42810 /* FoodsBesideGarlic.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C1E8A03102005B00D42810 /* FoodsBesideGarlic.swift */; };
 		AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D6CCBFD8B1A3257503A243 /* DryStock.swift */; };
 		F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */; };
+		F7A3C1E24A5B005C00D42810 /* KindOfFood.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3C1E14A5B005C00D42810 /* KindOfFood.swift */; };
 		A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */; };
 		61DD9CB9A37B4177A2041057 /* NoLongerDry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */; };
 		F3B7D8FE3070009200991908 /* RecipeShoppingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */; };
@@ -1079,6 +1080,7 @@
 		A5C1E8A03102005B00D42810 /* FoodsBesideGarlic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodsBesideGarlic.swift; sourceTree = "<group>"; };
 		53D6CCBFD8B1A3257503A243 /* DryStock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DryStock.swift; sourceTree = "<group>"; };
 		F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JarredPreserve.swift; sourceTree = "<group>"; };
+		F7A3C1E14A5B005C00D42810 /* KindOfFood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KindOfFood.swift; sourceTree = "<group>"; };
 		A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainFoodAisle.swift; sourceTree = "<group>"; };
 		3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoLongerDry.swift; sourceTree = "<group>"; };
 		F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeShoppingListTests.swift; sourceTree = "<group>"; };
@@ -2053,6 +2055,7 @@
 				A5C1E8A03102005B00D42810 /* FoodsBesideGarlic.swift */,
 				53D6CCBFD8B1A3257503A243 /* DryStock.swift */,
 				F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */,
+				F7A3C1E14A5B005C00D42810 /* KindOfFood.swift */,
 				A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */,
 				3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */,
 				F3B7D9243079DCA300991908 /* RecipeImportStore.swift */,
@@ -3091,6 +3094,7 @@
 				A5C1E8A13102005B00D42810 /* FoodsBesideGarlic.swift in Sources */,
 				AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */,
 				F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */,
+				F7A3C1E24A5B005C00D42810 /* KindOfFood.swift in Sources */,
 				A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */,
 				61DD9CB9A37B4177A2041057 /* NoLongerDry.swift in Sources */,
 				F3E9D1BC30457DE4008BF231 /* PersistenceController+Database.swift in Sources */,
