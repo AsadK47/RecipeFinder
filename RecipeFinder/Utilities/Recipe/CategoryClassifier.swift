@@ -792,8 +792,13 @@ enum CategoryClassifier {
     /// later note adds another food ("onions, pickled, with herring").
     private static func isPickledInItsNote(_ line: String) -> Bool {
         guard let (food, notes) = SoldPickled.foodAndLaterNotes(in: line), wordsForOwnPickles.isDisjoint(with: food),
-              !notes.contains(where: { ["and", "with", "plus"].contains($0.first) }) else { return false }
+              !notes.contains(where: addsFood) else { return false }
         return isPickledJar((["pickled"] + food).joined(separator: " "))
+    }
+    /// "With herring" and "herring", but not "to serve with chicken" or "1 jar".
+    private static func addsFood(_ note: [String]) -> Bool {
+        guard let first = note.first, !["to", "for"].contains(first) else { return false }
+        return ["and", "with", "plus"].contains(first) || mostSpecificCategory(in: note) != nil
     }
     private static let wordsForOwnPickles: Set<String> = ["fresh", "freshly", "fridge", "leftover", "quick", "quickly"]
 
@@ -824,8 +829,8 @@ enum CategoryClassifier {
     ]
     /// Singular. What else may stand before "and" in a jar: "olives and onions", "hot and sour cucumbers".
     private static let wordsJoinedInAJar: Set<String> = ["caper", "hot", "olive", "purple", "silverskin", "sour", "spicy"]
-    /// Vegetables sold pickled that no fresh keyword knows.
-    private static let pickledFoods: Set<String> = ["gherkin", "cornichon", "samphire", "vegetable"]
+    /// Vegetables sold pickled that no fresh keyword knows, and peppers, whose plain name is the spice.
+    private static let pickledFoods: Set<String> = ["gherkin", "cornichon", "samphire", "vegetable", "pepper"]
 
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
