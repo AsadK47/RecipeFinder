@@ -412,6 +412,8 @@ struct CategoryClassifierSpecificityTests {
         ("onions, pickled, leftover", "Produce"), ("onions, pickled, freshly made", "Produce"), ("onions, pickled, make your own", "Produce"),
         ("onions, pickled, overnight", "Produce"), ("onions, pickled, cockles", "Produce"), ("onions, pickled, served with cockles", "Produce"),
         ("onions, pickled, and cockles", "Produce"), ("onions, pickled, plus cockles", "Produce"), ("onions, pickled (chopped eel)", "Produce"),
+        ("onions, pickled, for 30 minutes", "Produce"), ("onions, pickled (for 1 hour)", "Produce"), ("onions, pickled for a week", "Produce"),
+        ("onions, pickled, to eat in 2 days", "Produce"),
         ("raw onions, pickled", "Produce"), ("cooked onions, pickled", "Produce"), ("my own onions, pickled", "Produce"),
         ("freshly sliced onions, pickled", "Produce"), ("stuffed vegetables, pickled", "Other"), ("eel vegetables, pickled", "Other"),
         ("cockle onions, pickled", "Produce"), ("Chinese Pickled Eel Vegetables", "Other"), ("Polish Pickled Cockles Cucumber", "Produce"),
