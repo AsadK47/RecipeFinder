@@ -2571,7 +2571,11 @@ import Foundation
         ("200g rice, 1 tbsp butter or oil, 2 cloves garlic", "Rice 200g, Butter Or Oil 1, Garlic 2clove"),
         ("1 onion, leek or shallot, 2 cloves garlic", "Onion 1, Garlic 2clove"), ("200g rice, 2 cloves garlic, or more to taste, 1 onion", "Rice 200g, Garlic 2clove, Onion 1"),
         ("200g rice, 100ml hot or cold water, 2 cloves garlic", "Rice 200g, Garlic 2clove"), ("1 chicken, 1.5kg or 3lb, 2 cloves garlic", "Chicken 1, Garlic 2clove"),
-        ("rice or quinoa, 2 cloves garlic", "Rice Or Quinoa 1, Garlic 2clove"),
+        ("2 salmon fillets 150g each, 1 garlic clove", "Salmon 2, Garlic 1clove"),
+        ("2 steaks, each 2cm thick, 2 cloves garlic", "Steaks 2, Garlic 2clove"), ("4 chicken thighs, 6 fl oz each, 2 cloves garlic", "Chicken Thighs 4, Garlic 2clove"),
+        ("2 salmon fillets, ~150g each, 1 garlic clove", "Salmon 2, Garlic 1clove"), ("2 carrots, each peeled and chopped, 2 cloves garlic", "Carrots 2, Garlic 2clove"),
+        ("800g potatoes, 4 medium or large potatoes, 2 cloves garlic", "Potatoes 800g, Garlic 2clove"),
+        ("rice or quinoa, 2 cloves garlic", "Rice Or Quinoa 1, Garlic 2clove"), ("200g rice, 2 cloves garlic, 1 lemon, or lime", "Rice 200g, Garlic 2clove, Lemon 1"),
     ] as [(String, String)])
     func aSizeOrAChoiceElsewhereKeepsGarlic(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2581,6 +2585,10 @@ import Foundation
     @Test("A choice of garlic or another food, or one amount for several foods, keeps the line whole", arguments: [
         "200g rice, 2 cloves garlic or 1 tsp garlic powder", "200g rice, 2 cloves garlic, or 1 tsp garlic powder", "200g rice, 1 tsp garlic powder or 2 cloves garlic",
         "200g rice, garlic, ginger, 15g each", "200g rice, 15g each garlic and ginger", "200g rice, 1 tsp each cumin and coriander, 2 cloves garlic",
+        "200g rice, 15g ginger, 1 tsp garlic, powder or granules, 1 onion", "200g rice, 2 cloves garlic, 1 tsp ginger, ground or powdered",
+        "200g rice, 15g ginger, or galangal", "200g rice, 2 cloves garlic, cumin, coriander, 1 tsp each", "200g rice, 2 cloves garlic, 1 tsp powder or 1 tbsp paste",
+        "200g rice, 200g tofu, or 200g prawns, 2 cloves garlic, 1 lime", "200g rice, 2 cloves garlic, parsley, basil, or coriander, 1 lemon",
+        "200g rice, 2 cloves garlic, 500ml chicken, beef or vegetable stock", "200g rice, 2 cloves garlic, 1 tbsp fish, soy or oyster sauce",
     ])
     func aChoiceOfGarlicKeepsTheLineWhole(line: String) {
         let parsed = IngredientLineParser.parse(line)

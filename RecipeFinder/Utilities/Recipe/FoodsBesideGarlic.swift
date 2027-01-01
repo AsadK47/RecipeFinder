@@ -15,13 +15,16 @@ enum FoodsBesideGarlic {
     /// "2 cloves garlic, or more to taste" is no choice of foods.
     private static let orMore = #",?\s+or\s+(?:(?:(?:a\s+(?:few|little|bit)\s+)?(?:more|less)|so)(?:\s+(?:to\s+taste|as\s+needed|if\s+needed))?|to\s+taste|as\s+needed)(?=\s*(?:[,;]|$))"#
     /// The size or cut of each piece of the food before: "150g each", "each about 5 to 6 oz", "each cut in half", but not "1 tsp each cumin and coriander".
-    private static let noteOnEach: String = {
-        let about = #"(?:(?:about|around|roughly|approx\.?|approximately|weighing)\s+)*"#
+    private static let noteOnEach: String = "^" + onEach
+    /// "2 salmon fillets 150g each", with no comma before the size.
+    private static let foodWithNoteOnEach = #"^[^,;]*\p{L}\s+"# + onEach
+    private static let onEach: String = {
+        let about = #"(?:(?:about|around|roughly|approx\.?|approximately|weighing)\s+|~\s*)*"#
         let number = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\s./–-]*"#
-        let measure = number + #"\s*(?:\p{L}+)?"#
+        let measure = number + #"\s*(?:(?:fl\.?\s+)?\p{L}+(?:\s+(?:thick|long|wide))?)?"#
         let size = about + measure + #"(?:\s*(?:/|to\b|or\b|[–-])\s*"# + measure + ")?"
-        let cut = #"(?:(?:finely|roughly|thinly)\s+)?(?:cut|halved|quartered|sliced|chopped|diced|torn)\b.*"#
-        return "^(?:" + size + #"\s*\beach|each\s+(?:"# + size + "|" + cut + "))$"
+        let cut = #"(?:(?:finely|roughly|thinly)\s+)?(?:cut|halved|quartered|sliced|chopped|diced|torn|peeled|trimmed|deseeded)\b.*"#
+        return "(?:" + size + #"\s*\beach|each\s+(?:"# + size + "|" + cut + "))$"
     }()
     /// Not the comma of "1,000g" or "0,5", nor one in a bracket.
     private static let comma = #"(?:(?<!\d)[,;]|[,;](?!\d))(?![^()]*\))"#
@@ -97,13 +100,14 @@ enum FoodsBesideGarlic {
         let parts = withClovesBesideGarlic(written)
         guard parts.count > 1, let opening = parts.first else { return nil }
         var foods = [first.renamed(opening)]
-        guard !isChoiceWithRoot(opening), !sharesAmount(opening) else { return nil }
+        guard !isChoiceWithRoot(opening), !sharesAmount(opening) || (first.baseQuantity > 0 && !namesRoot(opening)
+            && opening.range(of: foodWithNoteOnEach, options: [.regularExpression, .caseInsensitive]) != nil) else { return nil }
         for part in parts.dropFirst() {
             let previous = foods[foods.count - 1]
             if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
                 guard previous.baseQuantity > 0, part.range(of: noteOnEach, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
-            } else if isChoiceWithRoot(part) || (opensWithOr(part) && namesRoot(previous.writtenName)) {
+            } else if isChoiceWithRoot(part) || isUnclearChoice(part, after: foods) {
                 return nil
             }
             if let food = food(in: part, after: previous) { foods.append(food); continue }
@@ -124,6 +128,22 @@ enum FoodsBesideGarlic {
 
     private static func namesRoot(_ text: String) -> Bool {
         !roots.isDisjoint(with: IngredientWordMatcher.words(in: text.lowercased()))
+    }
+
+    /// A choice that reaches past its own commas, so which foods to buy isn't said.
+    private static func isUnclearChoice(_ part: String, after foods: [Ingredient]) -> Bool {
+        let words = IngredientWordMatcher.words(in: SaltAndPepper.withoutUse(part.lowercased()))
+        guard let or = words.lastIndex(of: "or"), let previous = foods.last else { return false }
+        let isAfterRoot = namesRoot(previous.writtenName)
+        // "1 tsp garlic, powder or granules" isn't the fresh one.
+        if isAfterRoot, !otherKindWords.isDisjoint(with: words) { return true }
+        if opensWithOr(part) {
+            // "200g chicken, 200g tofu, or 200g prawns" is one of three, but garlic is no choice beside parsley: "2 cloves garlic, parsley, or basil".
+            return isAfterRoot || (foods.count > 1 && !namesRoot(foods[foods.count - 2].writtenName))
+        }
+        // "500ml chicken, beef or vegetable stock" is a stock, and the chicken no food of its own.
+        let isOfOneKind = part.first?.isLetter == true && words.count - or > 2 && CategoryClassifier.categorize(words.joined(separator: " ")) != "Other"
+        return isOfOneKind && foods.count > 1 && !isAfterRoot
     }
 
     private static func opensWithOr(_ part: String) -> Bool {
