@@ -494,6 +494,7 @@ struct CategoryClassifierSpecificityTests {
         ("homemade pickled eggs and peppers", "Dairy & Eggs"), ("pickled eggs and peppers", "Dairy & Eggs"),
         ("homemade pickled peppers and eggs", "Dairy & Eggs"),
         // Shop jars, the spice and a dish stay where they are.
+        ("pickled onions with cucumber", "Produce"), ("pickled carrots and cabbage", "Produce"),
         ("pickled peppers and onions", "Canned & Jarred"), ("pickled peppers not opened", "Dried Spices & Seasonings"),
         ("pepper, homemade pickled onions", "Dried Spices & Seasonings"),
         ("black pepper, for the homemade pickled onions", "Dried Spices & Seasonings"),

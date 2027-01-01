@@ -789,10 +789,10 @@ enum CategoryClassifier {
               wordsBeforePickled.isSuperset(of: words[..<pickled]),
               joinsOnlyVegetables(words[(pickled + 1)...]) else { return false }
         if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
-        // The last food joined, or the "pepper" of "pickled peppers and onions" would answer with its spice.
-        let lastFood = Array(words[(pickled + 1)...].split(whereSeparator: foodJoiners.contains).last ?? [])
-        guard let best = mostSpecificMatch(in: lastFood),
-              best.category == "Produce" || namesChilli(best.keyword, in: lastFood) else { return false }
+        // Left in, the "pepper" of "pickled peppers and onions" would answer with its spice.
+        let others = words.filter { !pickledFoods.contains(EnglishPlural.singular($0)) }
+        guard let best = mostSpecificMatch(in: others),
+              best.category == "Produce" || namesChilli(best.keyword, in: others) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
