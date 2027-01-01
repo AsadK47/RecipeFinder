@@ -399,7 +399,7 @@ struct CategoryClassifierSpecificityTests {
         ("pickled onions, make your own", "Produce"), ("pickled onions (see recipe below)", "Produce"), ("pickled onions, opened", "Produce"),
         ("pickled onions, overnight", "Produce"), ("pickled onions, for 30 minutes", "Produce"), ("pickled onions, sliced for 1 hour", "Produce"),
         ("pickled onions, to eat in 2 days", "Produce"), ("pickled onions, such as cockles", "Produce"), ("pickled vegetables, leftover", "Other"),
-        ("pickled gherkins, cockles", "Other"),
+        ("pickled gherkins, cockles", "Other"), ("pickled onions, drained if leftover", "Produce"), ("pickled onions, to keep in the fridge", "Produce"),
     ])
     func aNoteEndsTheJarsYear(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -413,6 +413,7 @@ struct CategoryClassifierSpecificityTests {
         "pickled onions, shop-bought", "pickled onions, from a jar", "pickled vegetables (not homemade)", "pickled onions, red",
         "pickled gherkins, or cornichons", "pickled gherkins (cornichons)", "pickled gherkins, sliced lengthways", "pickled onions, rinsed & drained",
         "pickled vegetables, such as carrots and radishes",
+        "pickled onions, patted dry", "pickled onions, undrained", "pickled jalapeños, divided",
     ])
     func aNoteOnTheJarKeepsIt(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")

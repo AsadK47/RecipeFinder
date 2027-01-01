@@ -395,7 +395,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
-            if (isPickledJar(foodClause(of: normalized)) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
+            if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
@@ -788,6 +788,25 @@ enum CategoryClassifier {
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
+    /// "Pickled onions, sliced" are the jar. "Pickled onions, leftover" and "pickled onions, cockles" aren't, so every note must be one
+    /// that leaves it a jar: a word nobody listed costs a glance at a date that's too short, and a year may cost a stomach.
+    private static func isPickledJarWithItsNotes(_ line: String) -> Bool {
+        guard isPickledJar(foodClause(of: line)) else { return false }
+        return line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
+            .split(omittingEmptySubsequences: false) { ",()".contains($0) }.dropFirst()
+            .map { IngredientWordMatcher.words(in: String($0)) }.allSatisfy(leavesItAJar)
+    }
+
+    /// "Cut into wedges", "plus 2 tbsp brine", "or cornichons" and "sliced for the burgers", but not "sliced for 1 hour".
+    private static func leavesItAJar(_ note: [String]) -> Bool {
+        guard pickleTimes.union(wordsEndingAJar).isDisjoint(with: note.map(EnglishPlural.singular)) else { return false }
+        if note.starts(with: ["such", "as"]) { return joinsOnlyVegetables(note.dropFirst(2)) }
+        return note.prefix { !["to", "for", "if"].contains($0) }.allSatisfy {
+            SoldPickled.noteWords.contains($0) || isAmount($0) || wordsBeforePickled.contains($0) || jarNoteWords.contains(EnglishPlural.singular($0))
+                || IngredientDescriptors.packingDegrees.contains($0)
+        }
+    }
+
     /// "Onions, pickled" is the jar "pickled onions" is. What may stand before the onions and after the "pickled" is closed too:
     /// "raw onions, pickled", "onions, pickled, leftover" and "onions, pickled, cockles" don't keep a year.
     private static func isPickledInItsNote(_ line: String) -> Bool {
@@ -803,6 +822,8 @@ enum CategoryClassifier {
         return ["to", "for"].contains(note.first) || note.allSatisfy { SoldPickled.noteWords.contains($0) || isAmount($0) }
     }
 
+    /// Singular. Anywhere in a note: "drained, if leftover".
+    private static let wordsEndingAJar: Set<String> = ["leftover", "open", "opened", "fresh", "freshly", "fridge", "refrigerate", "refrigerated"]
     private static let pickleTimes: Set<String> = ["minute", "min", "hour", "hr", "day", "night", "overnight", "week", "month"]
 
     private static func isAmount(_ word: String) -> Bool {
@@ -836,6 +857,14 @@ enum CategoryClassifier {
     private static let wordsBeforePickled: Set<String> = [
         "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
         "drained", "japanese", "korean", "mixed", "sweet", "chinese", "indian", "polish", "turkish",
+    ]
+    /// Singular. What a note after "pickled onions" may say of the jar: how it's cut, what it comes in, where it's from. "Homemade" is
+    /// here for "not homemade"; `saysHomemade` reads the rest.
+    private static let jarNoteWords: Set<String> = [
+        "cut", "into", "ring", "strip", "halved", "quartered", "shredded", "lengthway", "lengthwise", "or", "plus", "extra", "more",
+        "with", "in", "from", "a", "the", "their", "brine", "vinegar", "liquid", "juice", "tbsp", "tsp", "tablespoon", "teaspoon",
+        "gherkin", "cornichon", "jarred", "shop", "store", "bought", "not", "homemade",
+        "undrained", "divided", "patted", "dry",
     ]
     /// Singular. What else may stand before "and" in a jar: "olives and onions", "hot and sour cucumbers".
     private static let wordsJoinedInAJar: Set<String> = ["caper", "hot", "olive", "purple", "silverskin", "sour", "spicy"]
