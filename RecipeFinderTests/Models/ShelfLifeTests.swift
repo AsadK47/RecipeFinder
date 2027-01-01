@@ -1212,6 +1212,14 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
     }
 
+    @Test("A food named after an animal keeps the food's days, not the meat's", arguments: [
+        ("goat's cheese", 7), ("goat's cheese log", 7), ("goat's curd", 7), ("goat's butter", 30), ("duck eggs", 21), ("quail's eggs", 21), ("duck egg yolks", 2),
+        ("lamb's lettuce", 3), ("beef tomatoes", 5), ("goat's cheese and lamb", 3), ("goat's cheese tart", 3), ("Goat's Cheese", 7), ("duck eggs and chicken", 1),
+    ] as [(String, Int)])
+    func foodNamedAfterAnAnimalKeepsItsOwnDays(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
     @Test("Food beside yogurt or milk, and food named after them, files and keeps as before", arguments: [
         ("strawberries and yogurt", "Produce", 3), ("strawberry & yogurt", "Produce", 3), ("strawberries and vanilla yogurt", "Produce", 3),
         ("cucumber and mint yogurt", "Herbs & Fresh Spices", 3), ("strawberries in yogurt", "Produce", 3), ("strawberry - yogurt", "Produce", 3),
