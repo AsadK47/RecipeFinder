@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Every food after garlic keeps its place on the list · 0840559a
+- For you: "garlic, 3 eggs, rice, 400g" and "garlic, 1 onion, bacon, 6 rashers" now put each food on Groceries with its own amount.
+- Behind the build: two reviews caught "1 onion, size of an egg, 60g" listing an egg as a food, so the rule was rewritten before it shipped.
+
 ## 2027-01-01 · Long, Italian and Turkish peppers sit with the vegetables · 420dd95d
 - For you: long, Italian, Turkish, pimento and bullhorn peppers now sit under Produce with a use-by date in days, and piquillo and Peppadew peppers sit with the jars.
 - Behind the build: two reviews caught "romano peppers or piquillo peppers" getting a jar's year before it shipped.

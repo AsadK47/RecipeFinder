@@ -6,7 +6,6 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
 - 🚧 builder agent 2027-01-01 (20:35 run) Chillies (s): `agent/corno-peppers`, `CategoryClassifier.swift`. (jj2) is the 19:35 run's, on `agent/garlic-food-after-measured` (its CI was running at 20:35).
-- 🚧 builder agent 2027-01-01 Foods with no aisle (jj2): `agent/garlic-food-after-measured`, `KindOfFood.swift`, in review and CI.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -18,19 +17,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2027-01-01 (19:35 run):** a food and its amount after a measured one beside garlic, landed 0840559a. Check main's Build & Test and TestFlight for it. Next free, once the 20:35 run's Chillies (s) is in: (uu2) of *Foods with no aisle* in `docs/INBOX-EDGES.md` ("garlic, 1 onion, lamb mince, 400g" drops the mince).
+
 **Done 2027-01-01 (18:35 run):** long, Italian, Turkish, pimento, bullhorn, piquillo and Peppadew peppers, landed 420dd95d. Check main's Build & Test and TestFlight for it. Next free: (jj2) of *Foods with no aisle*, below; then (s) of *Chillies* in `docs/INBOX-EDGES.md` (corno di toro, cowhorn, "Peppadew" alone).
 
 **Done 2027-01-01 (17:35 run):** a food counted in rashers, fillets, stalks, heads or knobs after bare garlic, landed 3da5d2c7. Check main's Build & Test and TestFlight for it. Next free: (jj2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic, 1 onion, bacon, 6 rashers" and "garlic, 3 eggs, rice, 400g" drop the last food (the reviewer's largest remaining gap). Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
-**Done 2027-01-01 (16:35 run):** fresh peppers known by their kind, landed 96048538. Check main's Build & Test and TestFlight for it.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Beside garlic, a food after a measured one** (Foods with no aisle (jj2)): `KindOfFood` takes as another food what the catalogue or
-  `everydayFoods` has in full, and no kind of the food before. Rejected: taking anything with an aisle and listing the kinds (first version, 4f69e6fa):
-  164 of the challenger's 1,010 kind and note lines gained a food nobody asked for ("size of an egg", "peeled plum"). The cost: a food neither list
-  has is still dropped, as before. The part before is compared too, as "1 onion, beans, kidney, 400g" dropped the beans and listed kidney.
-  **Pre-mortem:** (1) a kind lists as a second food → `aKindOfAMeasuredFoodIsNoOtherFood`; (2) a food is still dropped →
-  `aFoodWithItsAmountAfterAMeasuredFoodIsAnother`; (3) a bundled recipe's list moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
