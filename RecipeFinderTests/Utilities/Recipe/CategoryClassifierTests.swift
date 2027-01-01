@@ -586,6 +586,9 @@ struct CategoryClassifierSpecificityTests {
         "Shishito Peppers", "Romano Peppers", "Sweet Pointed Peppers", "Sweet Pepper", "Sweet Peppers", "Orange Pepper",
         "Mini Peppers", "Mixed Peppers", "Cherry Peppers", "Cubanelle Pepper", "Fresno Pepper", "Hungarian Wax Pepper",
         "Thai Peppers", "Bird's Eye Peppers", "Friggitelli Peppers", "Carolina Reaper Pepper", "Naga Peppers", "Rainbow Peppers",
+        "Baby Peppers", "Hatch Peppers", "Ramiro Peppers", "Friggitello Pepper", "Snack Peppers", "Snacking Peppers",
+        "Sweet Palermo Peppers", "Assorted Peppers", "Tricolour Peppers", "mixed coloured peppers", "Purple Pepper",
+        "Scorpion Pepper", "red chilli, freshly crushed",
     ])
     func freshPepperKindsAreProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
@@ -594,7 +597,9 @@ struct CategoryClassifierSpecificityTests {
     @Test("A pepper kind sold dried, and a pepper that is the spice, sit with the dried spices", arguments: [
         "Ghost Pepper Powder", "Ghost Pepper Flakes", "Dried Ghost Peppers", "Anaheim Peppers, dried", "Ground Fresno Pepper",
         "Smoked Sweet Pepper", "Orange Pepper Seasoning", "Lemon Pepper", "Long Pepper", "Sichuan Pepper", "Cracked Pepper",
-        "Mixed Peppercorns", "Cayenne Pepper",
+        "Mixed Peppercorns", "Cayenne Pepper", "Hot Pepper", "Mixed Pepper Grinder", "Rainbow Pepper Mill",
+        "mixed pepper, freshly ground", "mixed pepper (freshly cracked)", "freshly milled mixed pepper", "Cracked Mixed Pepper",
+        "Orange Pepper Rub", "Orange Pepper Blend", "Ghost Pepper Spice Mix",
     ])
     func driedPepperKindsAreSpices(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
@@ -604,6 +609,7 @@ struct CategoryClassifierSpecificityTests {
         ("Chicken with Banana Peppers", "Poultry"), ("Ghost Pepper Sauce", "Sauces & Condiments"),
         ("Ghost Pepper Cheddar", "Dairy & Eggs"), ("Sweet Pepper Hummus", "Sauces & Condiments"),
         ("Frozen Mixed Peppers", "Frozen"), ("Pickled Banana Peppers", "Canned & Jarred"), ("Banana", "Produce"),
+        ("Orange and Pepper", "Dried Spices & Seasonings"),
     ])
     func foodsWithPepperKindsKeepTheirAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
