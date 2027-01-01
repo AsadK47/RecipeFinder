@@ -491,9 +491,12 @@ struct CategoryClassifierSpecificityTests {
         ("mum's pickled peppers", "Produce"), ("our pickled peppers", "Produce"), ("2 tbsp homemade pickled peppers", "Produce"),
         ("homemade pickled peppers and cockles", "Seafood"), ("homemade pickled gherkins and cockles", "Seafood"),
         ("homemade pickled peppers and prawns", "Seafood"), ("homemade pickled gherkins and chicken", "Poultry"),
-        ("homemade pickled eggs and peppers", "Dairy & Eggs"), ("pickled eggs and peppers", "Dairy & Eggs"),
-        ("homemade pickled peppers and eggs", "Dairy & Eggs"),
-        // Shop jars, the spice and a dish stay where they are.
+        ("homemade pickled eggs and peppers", "Produce"), ("pickled eggs and peppers", "Produce"),
+        ("homemade pickled peppers and eggs", "Produce"),
+        ("homemade pickled red pepper and halloumi", "Produce"),
+        // Food that isn't a jar, and the spice, keep their own aisle.
+        ("pickled red peppers and roasted potatoes", "Produce"), ("pickled chilli peppers and avocado", "Produce"),
+        ("homemade pickled gherkins and eggs", "Dairy & Eggs"),
         ("pickled onions with cucumber", "Produce"), ("pickled carrots and cabbage", "Produce"),
         ("pickled peppers and onions", "Canned & Jarred"), ("pickled peppers not opened", "Dried Spices & Seasonings"),
         ("pepper, homemade pickled onions", "Dried Spices & Seasonings"),
