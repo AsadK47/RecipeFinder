@@ -654,8 +654,9 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Produce")
     }
 
-    @Test("Peppadew and piquillo named without the word pepper are the jar", arguments: [
+    @Test("Peppadew and piquillo named without the word pepper, and pimientos said to come in a jar, are the jar", arguments: [
         "Peppadew", "Peppadews", "Piquillo", "Piquillos", "sliced Peppadew", "mild Peppadew", "Peppadew, drained", "jar of Peppadew", "jar of Peppadews",
+        "jar of pimientos", "pimientos (jar)", "4 oz jar diced pimientos, drained", "jar of pimento peppers",
     ])
     func jarredPeppersByNameAloneAreJars(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
@@ -668,6 +669,7 @@ struct CategoryClassifierSpecificityTests {
         ("Pimiento Cheese", "Dairy & Eggs"), ("Peppadew and Feta", "Dairy & Eggs"), ("Chicken with Peppadew", "Poultry"),
         ("chicken and corno di toro", "Poultry"), ("Frozen Corno di Toro Peppers", "Frozen"), ("jarred pimientos", "Canned & Jarred"),
         ("Stuffed Pepper Seasoning", "Dried Spices & Seasonings"),
+        ("jar of pimientos, opened", "Produce"), ("jar of corno di toro and pimientos", "Produce"),
     ])
     func peppersByNameAloneGiveWay(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
