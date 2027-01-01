@@ -854,6 +854,8 @@ struct ShelfLifeTests {
         "Padron Peppers", "Anaheim Peppers", "Banana Pepper", "Ghost Pepper", "Mixed Peppers",
         "Long Peppers", "Turkish Peppers", "Italian Peppers", "Pimento Peppers", "Bullhorn Peppers", "mixed sliced peppers",
         "Fresh Piquillo Peppers", "Peppadew Peppers, opened", "Stuffed Peppadew Peppers",
+        "Corno di Toro", "Cowhorn Peppers", "Long Thin Peppers", "Italian Frying Peppers", "Stuffed Peppers", "Peppadew Stuffed Peppers", "Pimiento",
+        "Peppadew, opened",
     ])
     func freshChilliPepperKeepsForDays(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)

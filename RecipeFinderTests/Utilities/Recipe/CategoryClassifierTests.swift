@@ -645,6 +645,34 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A corno di toro, cowhorn or frying pepper, and one that's stuffed, sits with the vegetables", arguments: [
+        "Corno di Toro", "Corno di Toro Peppers", "Corno di Toro Pepper", "red corno di toro peppers, sliced", "Cowhorn Peppers", "Cowhorn Pepper",
+        "Long Thin Peppers", "long thin green peppers", "long red peppers", "Italian Frying Peppers", "Frying Peppers", "Stuffed Peppers", "Peppadew Stuffed Peppers",
+        "Pimiento", "Pimientos", "pimiento verde",
+    ])
+    func moreFreshPepperShapesAreProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("Peppadew and piquillo named without the word pepper are the jar", arguments: [
+        "Peppadew", "Peppadews", "Piquillo", "Piquillos", "sliced Peppadew", "mild Peppadew", "Peppadew, drained", "jar of Peppadew", "jar of Peppadews",
+    ])
+    func jarredPeppersByNameAloneAreJars(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
+    }
+
+    @Test("A pepper named without the word pepper gives way to the food it's in, and to how it's sold", arguments: [
+        ("Peppadew, opened", "Produce"), ("Stuffed Peppadew", "Produce"), ("fresh piquillo", "Produce"), ("leftover Peppadews", "Produce"),
+        ("Dried Piquillo", "Dried Spices & Seasonings"), ("Dried Corno di Toro", "Dried Spices & Seasonings"), ("Long Thin Pepper", "Dried Spices & Seasonings"),
+        ("Peppadew Hummus", "Sauces & Condiments"), ("Peppadew Sauce", "Sauces & Condiments"), ("Peppadew Cheese", "Dairy & Eggs"),
+        ("Pimiento Cheese", "Dairy & Eggs"), ("Peppadew and Feta", "Dairy & Eggs"), ("Chicken with Peppadew", "Poultry"),
+        ("chicken and corno di toro", "Poultry"), ("Frozen Corno di Toro Peppers", "Frozen"), ("jarred pimientos", "Canned & Jarred"),
+        ("Stuffed Pepper Seasoning", "Dried Spices & Seasonings"),
+    ])
+    func peppersByNameAloneGiveWay(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A food made with a kind of pepper keeps its aisle", arguments: [
         ("Chicken with Banana Peppers", "Poultry"), ("Ghost Pepper Sauce", "Sauces & Condiments"),
         ("Ghost Pepper Cheddar", "Dairy & Eggs"), ("Sweet Pepper Hummus", "Sauces & Condiments"),
