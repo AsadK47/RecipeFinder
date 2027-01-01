@@ -383,54 +383,58 @@ enum CategoryClassifier {
             let normalized = spellingVariants.reduce(namingBeanCurdTofu(raw)) { text, pair in
                 text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
             }
-            // Whole-word match so "graham" isn't Meat via "ham"
-            let lineWords = IngredientWordMatcher.words(in: withoutNotes(normalized))
-            let foodWords = IngredientWordMatcher.words(in: foodClause(of: normalized))
-            func matches(_ keywords: [String], in words: [String]) -> Bool {
-                keywords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
-            }
-
-            if matches(equipmentPhrases, in: lineWords) || endsInTin(foodWords) { return "Other" }
-            // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
-            let soldAs = soldAsWords(of: normalized)
-            if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
-            if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
-            if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
-            // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
-            // Meat or fish in the note, unless it's what they're served with, keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
-            if let vegetable = pickledVegetable(in: normalized) {
-                let meat = meatBeside(normalized)
-                if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
-            }
-            if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
-            if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
-            if namesPigsInBlankets(foodWords) { return "Meat" }
-            // Its milk would file it with the dairy.
-            if PlainFoodAisle.namesChocolate(in: normalized) { return "Baking Supplies" }
-            // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli". Fish and poultry keep a day, less than the pasta.
-            if NoLongerDry.namesFreshPasta(normalized), !foodWords.contains(where: { ["Seafood", "Poultry"].contains(mostSpecificCategory(in: [$0])) }) { return "Grains & Pasta" }
-            if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
-            // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
-            let best = mostSpecificMatch(in: foodWords)
-            if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) ?? aisleOfFoodBeforeSweetener(normalized) { return flavoured }
-            if let lastWord = foodWords.last, let best, best.length > 1,
-               IngredientWordMatcher.matches(textWords: [lastWord], keyword: Self.lastWord(of: best.keyword)) {
-                return best.category
-            }
-            if let lastWord = foodWords.last,
-               let last = lastWordRules.first(where: { matches($0.1, in: [lastWord]) }) {
-                return last.0
-            }
-            if let best, namesChilli(best.keyword, in: foodWords) {
-                return flavouredFoodCategory(foodWords)
-                    ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
-            }
-            // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
-            if let best { return best.category }
-            let lineCategory = mostSpecificCategory(in: lineWords)
-            if lineCategory == "Sweeteners", let food = aisleOfDishBeforeSweetener(withoutNotes(normalized)) { return food }
-            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? plainFoodAisle(foodWords, in: normalized) ?? "Other"
+            return firstAisle(of: normalized)
         }
+    }
+
+    private static func firstAisle(of normalized: String) -> String {
+        // Whole-word match so "graham" isn't Meat via "ham"
+        let lineWords = IngredientWordMatcher.words(in: withoutNotes(normalized))
+        let foodWords = IngredientWordMatcher.words(in: foodClause(of: normalized))
+        func matches(_ keywords: [String], in words: [String]) -> Bool {
+            keywords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+        }
+
+        if matches(equipmentPhrases, in: lineWords) || endsInTin(foodWords) { return "Other" }
+        // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
+        let soldAs = soldAsWords(of: normalized)
+        if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
+        if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
+        if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
+        // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
+        // Meat or fish in the note, unless it's what they're served with, keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
+        if let vegetable = pickledVegetable(in: normalized) {
+            let meat = meatBeside(normalized)
+            if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
+        }
+        if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
+        if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
+        if namesPigsInBlankets(foodWords) { return "Meat" }
+        // Its milk would file it with the dairy.
+        if PlainFoodAisle.namesChocolate(in: normalized) { return "Baking Supplies" }
+        // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli". Fish and poultry keep a day, less than the pasta.
+        if NoLongerDry.namesFreshPasta(normalized), !foodWords.contains(where: { ["Seafood", "Poultry"].contains(mostSpecificCategory(in: [$0])) }) { return "Grains & Pasta" }
+        if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
+        // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
+        let best = mostSpecificMatch(in: foodWords)
+        if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) ?? aisleOfFoodBeforeSweetener(normalized) { return flavoured }
+        if let lastWord = foodWords.last, let best, best.length > 1,
+           IngredientWordMatcher.matches(textWords: [lastWord], keyword: Self.lastWord(of: best.keyword)) {
+            return best.category
+        }
+        if let lastWord = foodWords.last,
+           let last = lastWordRules.first(where: { matches($0.1, in: [lastWord]) }) {
+            return last.0
+        }
+        if let best, namesChilli(best.keyword, in: foodWords) {
+            return flavouredFoodCategory(foodWords)
+                ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
+        }
+        // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
+        if let best { return best.category }
+        let lineCategory = mostSpecificCategory(in: lineWords)
+        if lineCategory == "Sweeteners", let food = aisleOfDishBeforeSweetener(withoutNotes(normalized)) { return food }
+        return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? plainFoodAisle(foodWords, in: normalized) ?? "Other"
     }
 
     /// The aisle of the fresh food a sweetener only flavours: "honey glazed ham", "carrots with honey", "milk or maple syrup". nil when
