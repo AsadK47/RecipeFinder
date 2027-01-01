@@ -881,9 +881,10 @@ enum CategoryClassifier {
         return lastWords.first { pickledFoods.contains(EnglishPlural.singular($0)) } ?? lastWords.last
     }
 
-    /// Any line that calls a pickled vegetable homemade or opened, whatever its other words: an unknown one would leave "nan's pickled
-    /// peppers" a spice's year. Other food first ("rice with homemade pickled peppers") and a snack named for one keep their own aisle.
+    /// A line that calls a pickled vegetable homemade or opened. Words nobody listed don't matter, because one would leave "crunchy homemade
+    /// pickled peppers" a spice's year. Other food first ("rice with homemade pickled peppers") and "pickled pepper crisps" keep their own aisle.
     private static func isPickleKeptForDays(_ line: String) -> Bool {
+        let line = line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
         let parts = line.split { ",;()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let part = parts.firstIndex(where: { $0.contains("pickled") }), let pickled = parts[part].firstIndex(of: "pickled") else { return false }
         let after = parts[part][(pickled + 1)...], before = parts[..<part].flatMap(\.self) + parts[part][..<pickled]
@@ -892,26 +893,33 @@ enum CategoryClassifier {
         if pickled == 0, part == 1, let last = before.last, isPicklingVegetable(last), !after.prefix(1).contains(where: namesFood) {
             return !before.dropLast().contains(where: namesOtherFood)
         }
-        return !before.contains(where: namesOtherFood) && after.indices.contains { isPicklingVegetable(after[$0]) && endsAName(at: $0, in: after) }
+        return !before.contains(where: namesOtherFood) && after.indices.contains { endsAName(at: $0, in: after) && isPicklingVegetable(after[$0]) }
     }
 
     private static func saysItsKeptForDays(_ line: String, beforePickled before: [String]) -> Bool {
-        let shopWords = #"\b(?:own[\s-](?:brand|label)|made in|(?:not|never)(?: yet)? \w+)\b"#
-        let said = line.replacingOccurrences(of: shopWords, with: " ", options: [.regularExpression, .caseInsensitive])
-        return saysHomemade(line) || saysItWontKeep(IngredientWordMatcher.words(in: said))
-            || before.contains { ["my", "our", "quick"].contains($0) || familyCooks.contains(EnglishPlural.singular($0)) }
+        // What it's for says nothing of the pickle, unless it's how long it pickles: "for homemade sushi", but "for 2 days".
+        let notes = line.replacingOccurrences(of: shopPhrases, with: " ", options: [.regularExpression, .caseInsensitive])
+            .split { ",;()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+            .filter { !($0.first == "for" || $0.starts(with: ["to", "serve"])) || $0.contains { pickleTimes.contains(EnglishPlural.singular($0)) } }
+        return saysHomemade(notes.joined().joined(separator: " ")) || !notes.joined().contains("unopened") && notes.contains(where: saysItWontKeep)
+            || before.last == "home" || before.contains { ["my", "our", "quick"].contains($0) || familyCooks.contains(EnglishPlural.singular($0)) }
     }
+
+    /// What a shop's jar says with the words of an opened or homemade one: "own brand", "Sainsbury's own", "made in Italy", "never been opened", "refrigerate after opening".
+    private static let shopPhrases = #"\bown[\s-](?:brand|label)\b|['’]s own\b|\bmade (?:in|by)\b|(?:\b(?:not|never)|n['’]t|\byet to)(?: yet| been| be)* \w+|\b(?:keep |refrigerated? )?(?:refrigerated|after opening)\b"#
 
     /// "Pickled peppers already opened" and "pickled pepper in oil", but not "pickled onion crisps".
     private static func endsAName(at index: Int, in words: ArraySlice<String>) -> Bool {
         guard index + 1 < words.endIndex else { return true }
         let next = words[index + 1]
         return EnglishPlural.singular(words[index]) != words[index] || foodJoiners.contains(next) || saysItsTheCooks(next)
-            || next == "already" || SoldPickled.noteWords.contains(next)
+            || next == "already" || SoldPickled.noteWords.contains(next) || isAmount(next)
+            || ["for", "from", "to", "slice", "strip", "ring", "chunk", "piece"].contains(EnglishPlural.singular(next))
     }
 
     private static func isPicklingVegetable(_ word: String) -> Bool {
-        pickledFoods.contains(EnglishPlural.singular(word)) || ["Produce", "Herbs & Fresh Spices"].contains(firstAisle(of: word))
+        // No keyword knows plain ginger.
+        word == "ginger" || pickledFoods.contains(EnglishPlural.singular(word)) || ["Produce", "Herbs & Fresh Spices"].contains(mostSpecificCategory(in: [word]))
     }
 
     private static func namesOtherFood(_ word: String) -> Bool {
@@ -961,9 +969,11 @@ enum CategoryClassifier {
     /// Beside "pickled", with `wordsEndingAJar`: "homemade", "home-made", "my own", "mum's" and "quick".
     private static let wordsOfTheCook: Set<String> = ["home", "homemade", "mum", "my", "our", "quick", "s"]
     /// Singular. "Mom's", "nans". Only these, as "Sainsbury's pickled peppers" are the shop's.
-    private static let familyCooks: Set<String> = ["dad", "gran", "grandma", "granny", "mama", "mom", "mother", "mum", "nan", "nana"]
+    private static let familyCooks: Set<String> = [
+        "auntie", "dad", "gran", "grandad", "grandma", "grandpa", "granny", "mom", "mother", "mum", "mummy", "nan", "nana", "nanna", "nonna",
+    ]
     /// What comes after is for the food before: "rice with homemade pickled peppers".
-    private static let wordsBeforeAnotherFood: Set<String> = ["and", "for", "in", "on", "or", "over", "plus", "to", "with"]
+    private static let wordsBeforeAnotherFood: Set<String> = ["for", "in", "on", "over", "to", "with"]
     /// Aisles whose food has days to go already, or is frozen.
     private static let aislesKeptForDays = freshFoodInPackingAisles.subtracting(["Legumes & Pulses"]).union(["Frozen"])
     /// Singular. Before "pickled" too, once the line says it's the cook's.
