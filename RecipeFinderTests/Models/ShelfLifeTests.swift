@@ -855,10 +855,18 @@ struct ShelfLifeTests {
         "Long Peppers", "Turkish Peppers", "Italian Peppers", "Pimento Peppers", "Bullhorn Peppers", "mixed sliced peppers",
         "Fresh Piquillo Peppers", "Peppadew Peppers, opened", "Stuffed Peppadew Peppers",
         "Corno di Toro", "Cowhorn Peppers", "Long Thin Peppers", "Italian Frying Peppers", "Stuffed Peppers", "Peppadew Stuffed Peppers", "Pimiento",
-        "Peppadew, opened",
+        "Peppadew, opened", "long thin peppers with honey", "romano peppers with maple syrup", "padron peppers and honey",
     ])
     func freshChilliPepperKeepsForDays(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
+    }
+
+    @Test("A vegetable stuffed with meat or fish, said in a note, keeps a day, as the meat does", arguments: [
+        "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken", "red peppers, stuffed with minced beef",
+        "mushrooms, stuffed with crab",
+    ])
+    func vegetableStuffedWithMeatKeepsAsTheMeat(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1)
     }
 
     @Test("Case, spacing and plurals don't change the answer")
