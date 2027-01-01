@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Homemade pickled peppers get a date in days · dff989ad
+- For you: "homemade pickled peppers", "peppers, pickled, opened" and homemade gherkins or pickled vegetables now sit under Produce with a use-by date in days.
+- Behind the build: two reviews caught "homemade pickled gherkins, ready to eat, prawns" getting the gherkins' 3 days instead of the prawns' 1 before it shipped.
+
 ## 2027-01-01 · Opened and leftover pickles get a date in days · c1adda1d
 - For you: "pickled onions, leftover" and "pickled gherkins, opened" now get a use-by date in days, while "pickled gherkins, sliced" keeps a jar's year.
 - Behind the build: a review caught "pickled vegetables, chopped chicken" getting the vegetables' 3 days instead of the chicken's 1 before it shipped.
