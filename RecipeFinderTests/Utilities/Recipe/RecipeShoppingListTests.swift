@@ -2531,6 +2531,45 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("A bare number, a spoonful, a hyphened size or an ampersand in the bracket keeps garlic or ginger beside any food", arguments: [
+        ("200g rice, garlic (2)", "Rice 200g, Garlic 2clove"), ("1 tsp salt, garlic (2)", "Salt 1, Garlic 2clove"), ("200g rice, garlic (1)", "Rice 200g, Garlic 1clove"),
+        ("garlic (2), 200g rice", "Garlic 2clove, Rice 200g"), ("200g rice, garlic (2, crushed), 1 onion", "Rice 200g, Garlic 2clove, Onion 1"),
+        ("200g rice, garlic (2-3)", "Rice 200g, Garlic 3clove"), ("200g rice, garlic (2 to 3)", "Rice 200g, Garlic 3clove"),
+        ("200g strawberry jam (homemade), garlic (2)", "Homemade Strawberry Jam 200g, Garlic 2clove"),
+        ("200g rice, garlic (1 tbsp minced)", "Rice 200g, Garlic 1"), ("200g rice, garlic (1 tbsp, minced), 1 onion", "Rice 200g, Garlic 1, Onion 1"),
+        ("garlic (2 tsp, crushed), 200g rice", "Garlic 1, Rice 200g"), ("200g rice, garlic (1 tbsp, about 3 cloves)", "Rice 200g, Garlic 3clove"),
+        ("200g rice, garlic (2 cloves, peeled & crushed)", "Rice 200g, Garlic 2clove"), ("1 tsp salt, garlic (peeled & crushed, 2 cloves)", "Salt 1, Garlic 2clove"),
+        ("200g rice, ginger (1-inch knob)", "Rice 200g, Ginger 1"), ("ginger (1-inch knob), 200g rice", "Ginger 1, Rice 200g"),
+        ("200g rice, 1-inch piece of ginger, grated", "Rice 200g, Ginger 1"), ("200g rice, a 2-inch piece of fresh ginger, 1 lime", "Rice 200g, Ginger 1, Lime 1"),
+        ("200g rice, 1 1/2-inch piece ginger", "Rice 200g, Ginger 1"), ("200g rice, ginger (2-cm piece, peeled & grated)", "Rice 200g, Ginger 1"),
+        ("200g rice, garlic (2 cloves) and basil", "Rice 200g, Garlic 2clove, Basil 1"), ("200g rice, 2 cloves garlic & parsley, chopped", "Rice 200g, Garlic 2clove, Parsley 1"),
+        ("garlic (2 cloves) and basil, 200g rice", "Garlic 2clove, Basil 1, Rice 200g"), ("200g rice, 2 cloves garlic and ginger", "Rice 200g, Garlic 2clove, Ginger 1"),
+        ("200g rice, 15g ginger plus spring onions", "Rice 200g, Ginger 15g, Spring Onions 1"),
+    ] as [(String, String)])
+    func aShorterBracketKeepsGarlicBesideAnyFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Garlic said of another food, or a bracket that isn't how much, splits nothing off", arguments: [
+        ("200g rice, 100g garlic and herb butter, 2 cloves garlic", "Rice 200g, Garlic And Herb Butter 100g, Garlic 2clove"),
+        ("1 garlic and coriander naan, 2 cloves garlic", "Garlic And Coriander Naan 1"),
+        ("200g rice, 1 tbsp garlic and ginger paste", "Rice 200g"), ("200g rice, 1 tsp garlic and onion powder", "Rice 200g"),
+        ("200g rice, garlic (1 tsp powder)", "Rice 200g"), ("200g rice, garlic (1 tbsp paste)", "Rice 200g"), ("200g rice, garlic (1 tbsp minced or 1 tsp powder)", "Rice 200g"),
+        ("200g rice, garlic (note 2)", "Rice 200g"), ("200g rice, garlic (2 tins)", "Rice 200g"), ("garlic (2)", "Garlic 1"),
+        ("200g rice, garlic bread (2)", "Rice 200g"), ("200g rice, garlic (2 each)", "Rice 200g"),
+    ] as [(String, String)])
+    func garlicOfAnotherFoodIsNotSplitOff(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("One clove in a bracket is saved as one clove")
+    func oneBareCloveIsSavedInTheSingular() {
+        #expect(IngredientLineParser.parse("200g rice, garlic (1)").name == "rice, 1 clove garlic")
+        #expect(IngredientLineParser.parse("200g rice, garlic (2)").name == "rice, 2 cloves garlic")
+    }
+
     @Test("Garlic's or ginger's amount in a bracket lists beside food the cook makes", arguments: [
         ("200g strawberry jam (homemade), garlic (2 cloves)", "Homemade Strawberry Jam 200g, Garlic 2clove"),
         ("200g (homemade) strawberry jam, garlic (2 cloves)", "Homemade Strawberry Jam 200g, Garlic 2clove"),
