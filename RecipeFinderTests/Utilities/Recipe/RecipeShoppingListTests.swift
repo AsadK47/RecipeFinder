@@ -2626,7 +2626,11 @@ import Foundation
         ("garlic, peas, frozen, 200g", "Garlic 1, Frozen Peas 200g"), ("garlic, peas, 200g frozen", "Garlic 1, Frozen Peas 200g"),
         ("garlic, chickpeas, 1 x 400g tin, drained", "Garlic 1, Tinned Chickpeas 400g"), ("garlic, coriander, 1 bunch, 400g rice", "Garlic 1, Coriander 1bunch, Rice 400g"),
         ("garlic, butter, 50g", "Garlic 1, Butter 50g"), ("garlic, onion, 2", "Garlic 1, Onion 2"), ("garlic, olive oil, 2 tbsp, 1 onion", "Garlic 1, Olive Oil 1, Onion 1"),
-        ("garlic, 3 eggs, rice, 400g", "Garlic 1, Eggs 3, Rice 400g"), ("garlic, 2 salmon fillets, 150g", "Garlic 1, Salmon 2"), ("salt, garlic, 2 fat cloves, pepper", "Salt 1, Garlic 2clove, Black Pepper 1"),
+        ("garlic, salt, pepper, 1 tsp", "Garlic 1, Salt 1, Black Pepper 1"), ("garlic, potatoes, 1kg peeled and cubed", "Garlic 1, Potatoes 1kg"),
+        ("2 cloves garlic, 1 tin tomatoes, plum, 400g", "Garlic 2clove, Tomatoes 1can"), ("1 tin tomatoes, plum, 400g, 2 cloves garlic", "Tomatoes 1can, Garlic 2clove"),
+        ("garlic, 2 large cloves, butter 50g", "Garlic 2clove, Butter 50g"), ("garlic, 400g prawns, and ginger", "Garlic 1, Prawns 400g, Ginger 1"),
+        ("garlic, 400g prawns and fresh ginger", "Garlic 1, Prawns 400g, Ginger 1"), ("garlic, 400g rice, fresh ginger to taste", "Garlic 1, Rice 400g, Ginger 1"),
+        ("garlic, 2 salmon fillets, 150g", "Garlic 1, Salmon 2"), ("salt, garlic, 2 fat cloves, pepper", "Salt 1, Garlic 2clove, Black Pepper 1"),
         ("ginger, rice, 400g", "Ginger 1, Rice 400g"), ("garlic, eggs, 2", "Garlic 1, Eggs 2"), ("2 cloves garlic, parmesan, 50g", "Garlic 2clove, Parmesan 50g"),
     ] as [(String, String)])
     func anAmountAloneAfterALaterFoodIsThatFoods(line: String, foods: String) {

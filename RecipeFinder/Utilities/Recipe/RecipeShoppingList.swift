@@ -6,7 +6,7 @@ enum RecipeShoppingList {
     /// Cupboard measures: you buy a jar or bottle, not "⅛ tsp". Grocery quantities are whole numbers, so these
     /// used to round up to "1 tsp" and then sum across recipes into nonsense like "Salt 2 tsp".
     /// Canonical tokens (`UnitConversion.canonicalUnit`), so "Tbs", "cucharadita" and "大さじ" count too.
-    private static let cupboardUnits: Set<String> = [
+    static let cupboardUnits: Set<String> = [
         "tsp", "tbsp", "pinch", "dash", "splash", "drizzle", "sprinkle", "to taste",
     ]
 
