@@ -15,6 +15,8 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Smell Batch H (5) waits for `agent/recently-deleted-v2`. Owner #31 also needs the press page (website session) and the owner's look; owner #43 waits for pictures drawn on the owner's Mac.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
+- 🚧 builder agent 2027-01-01 (04:35 run) Inbox 🟡 Foods with no aisle (dr2), garlic's bracketed amount lost after a food with a note: `agent/garlic-after-noted-food`.
+
 ## Next action
 **Done 2027-01-01 (03:35 run):** "onions, pickled" and "vegetables, pickled" typed file as a jar, landed c2138719. Check main's Build & Test and TestFlight for it. Next free: (dr2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g strawberry jam (homemade), garlic (2 cloves)" loses the 2 cloves, or (k) of *Pickled food*, "pickled onions, leftover" keeps a jar's year. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
