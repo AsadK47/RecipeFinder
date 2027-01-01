@@ -494,6 +494,8 @@ struct CategoryClassifierSpecificityTests {
         ("homemade pickled eggs and peppers", "Produce"), ("pickled eggs and peppers", "Produce"),
         ("homemade pickled peppers and eggs", "Produce"),
         ("homemade pickled red pepper and halloumi", "Produce"),
+        ("spicy pickled peppers, opened", "Produce"), ("2 cups homemade pickled peppers", "Produce"),
+        ("homemade pickled peppers and onions and cockles", "Seafood"), ("spicy pickled peppers", "Dried Spices & Seasonings"),
         // Food that isn't a jar, and the spice, keep their own aisle.
         ("pickled red peppers and roasted potatoes", "Produce"), ("pickled chilli peppers and avocado", "Produce"),
         ("homemade pickled gherkins and eggs", "Dairy & Eggs"),
