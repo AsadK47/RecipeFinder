@@ -2557,7 +2557,14 @@ import Foundation
         ("200g strawberry jam (homemade), 200g peas (rinsed), 2 cloves garlic", "Homemade Strawberry Jam 200g, Peas 200g, Garlic 2clove"),
         ("200g strawberry jam (homemade), 200g tuna (canned)", "Homemade Strawberry Jam 200g"),
         ("mango chutney (see recipe), 2 cloves garlic, ginger (pickled)", "Homemade Mango Chutney 1, Garlic 2clove, Pickled Ginger 1"),
-        // Kept, this bracket would take the thyme off the list.
+        // Opens with a bracket, so a saved "peas" stays "peas".
+        ("200g (frozen) peas, 200g strawberry jam (homemade), 200g tuna (canned), 2 cloves garlic", "Peas 200g, Homemade Strawberry Jam 200g, Canned Tuna 200g, Garlic 2clove"),
+        // The list parses a name that opens with "about" again, which once went round for good.
+        ("about 70% dark chocolate, strawberry jam (homemade), tuna (canned), 2 cloves garlic", "About 70% Dark Chocolate 1, Garlic 2clove"),
+        ("200g strawberry jam ((homemade))", "Homemade Strawberry Jam 200g"), ("200g \u{E000} strawberry jam (homemade)", "\u{E000} Strawberry Jam 200g"),
+        // Kept, these brackets would take the jam or the thyme off the list.
+        ("200g strawberry jam (homemade), 200g peas (frozen), 2 cloves garlic (frozen)", "Homemade Strawberry Jam 200g, Peas 200g, Garlic 2clove"),
+        ("1 tsp ginger (ground), 15g ginger, 200g strawberry jam (homemade)", "Ginger 1, Homemade Strawberry Jam 200g"),
         ("200g strawberry jam (homemade), thyme (dried), 2 cloves garlic", "Homemade Strawberry Jam 200g, Thyme 1, Garlic 2clove"),
     ] as [(String, String)])
     func foodBesideHomemadeJamKeepsItsKind(line: String, foods: String) {
