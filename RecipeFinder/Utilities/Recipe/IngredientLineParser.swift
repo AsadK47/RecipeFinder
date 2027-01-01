@@ -207,6 +207,8 @@ enum IngredientLineParser {
             let opensWithGinger = saying.range(of: #"^\s*(?:\p{L}+\s+){0,2}ginger\b"#, options: options) != nil
             guard SeasoningLine.seasonings(in: line) == nil,
                   opensWithGinger || SeasoningLine.seasonings(in: line, splittingMeasured: true) == nil else { return line }
+            // Its other brackets are read as ever: "200g peas (frozen), garlic (10g)".
+            if FoodsBesideGarlic.foodsApart(inLine: line) != nil { return droppingAsides(from: measured) }
         }
         return isSplit ? withoutBrackets(saying) : kept
     }
@@ -418,6 +420,8 @@ enum IngredientLineParser {
             // "Salt, 1.3-2kg onions" lists its onions only once the range is one amount.
             return text != line && SeasoningLine.seasonings(in: line) == nil ? ("", "", text) : nil
         }
+        // "Rice, 2 cloves garlic" isn't 2 cloves of rice.
+        if foodFollows, !before.trimmed.isEmpty, FoodsBesideGarlic.measuresGarlic(after, in: text) { return text != line ? ("", "", text) : nil }
         // "Salt and scant 1/2 tsp pepper" ends in its word, as "1 scant tsp pepper" does.
         let heaped = heapedUnits.contains(unit) ? before.range(of: heapedBeforeNumber, options: [.regularExpression, .caseInsensitive]) : nil
         let word = heaped.flatMap { opening in heapWords.first { before[opening].lowercased().contains($0) } }

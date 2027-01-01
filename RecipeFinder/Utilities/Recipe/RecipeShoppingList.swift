@@ -64,10 +64,11 @@ enum RecipeShoppingList {
                 return item(from: Ingredient(baseQuantity: amount.0, unit: amount.1, name: food.name), scaleFactor: scaleFactor)
             }
         }
-        // Last: the seasonings read "ground coriander and 1 tsp ginger" better, passing "ground" on.
-        return SoldDried.foodsApart(in: written.renamed(unheaped), withPlainNamed: true).map { foods in
-            SoldDried.namedApart(foods.compactMap { food in item(from: food, scaleFactor: scaleFactor).map { (food, $0) } })
+        // After them: the seasonings read "ground coriander and 1 tsp ginger" better, passing "ground" on.
+        if let foods = SoldDried.foodsApart(in: written.renamed(unheaped), withPlainNamed: true) {
+            return SoldDried.namedApart(foods.compactMap { food in item(from: food, scaleFactor: scaleFactor).map { (food, $0) } })
         }
+        return FoodsBesideGarlic.foodsApart(in: written.renamed(unheaped))?.flatMap { items(from: $0, scaleFactor: scaleFactor) }
     }
 
     /// `saved` read as something to buy: without the "about" of its amount, a heaped spoon or the size of a piece, "canned" or "tinned" for the
@@ -601,7 +602,7 @@ enum SoldDried {
     }
 
     /// "Dried mushrooms, porcini" are one food, where "dried apricots, strawberries" are two.
-    private static func isKind(_ note: [String], of food: [String]) -> Bool {
+    static func isKind(_ note: [String], of food: [String]) -> Bool {
         let kinds = food.last.map(EnglishPlural.singular) == "fruit" ? fruit.union(driedByName).union(["date"]) : food.contains { EnglishPlural.singular($0) == "mushroom" } ? mushrooms : []
         let named = note.filter { !["and", "or"].contains($0) }.map(EnglishPlural.singular)
         return !named.isEmpty && kinds.isSuperset(of: named)
@@ -733,7 +734,7 @@ enum SoldDried {
     private static let numberWords = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6]
 
     /// "2 tbsp fresh" for "two tbsp fresh" and "walnuts" for "a few walnuts", as the parser reads an amount.
-    private static func withPlainAmount(_ food: String) -> String {
+    static func withPlainAmount(_ food: String) -> String {
         let said = food.replacingOccurrences(of: #"^(?:(?:about|some|extra|a few)\s+)+"#, with: "", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: #"^half\s+(?:of\s+)?an?\s+"#, with: "½ ", options: [.regularExpression, .caseInsensitive])
         let words = said.split(separator: " ", maxSplits: 1)
@@ -745,7 +746,7 @@ enum SoldDried {
 
     /// Whether a note is more to buy: "and 2 tbsp fresh", "50 g walnuts and honey", "plus 1 tbsp fresh to serve". Any word it can't place
     /// makes it a note.
-    private static func namesAnotherFood(_ note: String) -> Bool {
+    static func namesAnotherFood(_ note: String) -> Bool {
         guard insteadWords.isDisjoint(with: IngredientWordMatcher.words(in: note)) else { return false }
         let foods = chunks(of: note).map { chunk -> [String] in
             let words = IngredientWordMatcher.words(in: chunk).filter { !$0.contains(where: \.isNumber) && !besideFoodWords.contains($0) && !sameFoodWords.contains($0) }

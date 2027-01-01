@@ -362,10 +362,18 @@ enum SeasoningLine {
     /// "2 cloves garlic" for "garlic, 2 cloves" and "garlic (2 cloves)". `isShared` as in `withMeasuredRootAsFresh`.
     static func sayingMeasureBeforeGarlic(_ line: String, isShared: Bool = false) -> String {
         guard line.localizedCaseInsensitiveContains(garlic), !isShared, !sharesAmount(line) else { return line }
-        let mayBeSpice = line.localizedCaseInsensitiveContains("clove") && wholeSpices.contains(where: line.localizedCaseInsensitiveContains)
+        let mayBeSpice = line.localizedCaseInsensitiveContains("clove") && namesWholeSpice(line)
         return (mayBeSpice ? [garlicThenMeasure.inBrackets] : [garlicThenMeasure.inBrackets, garlicThenMeasure.inClause]).reduce(line) {
             $0.replacingOccurrences(of: $1, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
         }
+    }
+
+    /// Beside one, "cloves" may be the spice.
+    static func namesWholeSpice(_ line: String) -> Bool { wholeSpices.contains(where: line.localizedCaseInsensitiveContains) }
+
+    /// Whether a part of a line is one food of the closed list: "1 tsp salt", "garlic", "2 onions".
+    static func isSeasoning(_ part: String) -> Bool {
+        food(in: IngredientWordMatcher.words(in: withAmountsAsOneWord(part.lowercased())), after: nil) != nil
     }
 
     /// "15g ginger ground" for "ginger 15g (ground)", so the line can lose its brackets and not list the root.

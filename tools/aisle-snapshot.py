@@ -56,6 +56,7 @@ APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
     "Utilities/Recipe/DryStock",
     "Utilities/Recipe/EnglishPlural",
     "Utilities/Recipe/JarredPreserve",
+    "Utilities/Recipe/FoodsBesideGarlic",
     "Utilities/Recipe/IngredientAutocompleteEngine",
     "Utilities/Recipe/IngredientLineParser",
     "Utilities/Recipe/IngredientNormalizer",
