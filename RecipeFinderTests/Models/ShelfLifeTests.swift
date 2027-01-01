@@ -820,10 +820,19 @@ struct ShelfLifeTests {
         "Homemade Pickled Onions", "Pickled Peppers (Homemade, Drained)",
         "Homemade Pickled Peppers And Onions", "Homemade Pickled Peppers And Cockles", "Homemade Pickled Eggs And Peppers",
         "Pickled Peppers Opened", "Pickled Gherkins Homemade", "Mum's Pickled Peppers", "Spicy Homemade Pickled Peppers",
+        "Mom's Pickled Peppers", "A Few Homemade Pickled Peppers", "Pickled Peppers Already Opened", "Pickled Gherkins Opened Last Week",
+        "Homemade Pickled Peppers And Olives", "Homemade Pickled Peppers And Rice", "Homemade Pickled Peppers And Ginger", "Homemade Pickled Ginger",
     ])
     func pickledAtHomeKeepsForDays(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
         #expect(days <= 7)
+    }
+
+    @Test("Cooked rice beside homemade pickles keeps its day", arguments: [
+        "Homemade Pickled Gherkins And Rice", "Homemade Pickled Vegetables And Rice", "Crunchy Homemade Pickled Jalapeños And Rice",
+    ])
+    func riceBesideHomemadePicklesKeepsItsDay(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1)
     }
 
     @Test("Meat or fish beside pickled vegetables never borrows the jar's year", arguments: [

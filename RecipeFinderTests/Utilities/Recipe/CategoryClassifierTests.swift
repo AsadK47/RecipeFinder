@@ -509,6 +509,28 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Pickles a line calls homemade or opened are vegetables, whatever other words are on it", arguments: [
+        ("mom's pickled peppers", "Produce"), ("nan's pickled peppers", "Produce"), ("mums pickled gherkins", "Produce"),
+        ("a few homemade pickled peppers", "Produce"), ("1 heaped tbsp homemade pickled peppers", "Produce"),
+        ("homemade pickled peppers drained", "Produce"), ("homemade pickled peppers in the fridge", "Produce"),
+        ("pickled peppers already opened", "Produce"), ("pickled gherkins opened last week", "Produce"),
+        ("homemade pickled peppers and olives", "Produce"), ("homemade pickled peppers and rice", "Produce"),
+        ("homemade pickled peppers and ginger", "Produce"), ("crunchy homemade pickled vegetables", "Produce"),
+        ("a few peppers, pickled, homemade", "Produce"), ("garlicky, homemade pickled peppers", "Produce"),
+        ("homemade pickled ginger", "Produce"), ("homemade pickled pepper in olive oil", "Produce"),
+        ("pickled samphire already opened", "Produce"), ("mum's pickled ginger drained", "Produce"),
+        ("homemade pickled peppers and rice and cockles", "Seafood"), ("crunchy homemade pickled peppers and prawns", "Seafood"),
+        // A shop's jar, another food first, and a snack named for a pickle keep their own aisle.
+        ("own brand pickled peppers", "Dried Spices & Seasonings"), ("pickled peppers made in Italy", "Dried Spices & Seasonings"),
+        ("crunchy pickled peppers, never opened", "Dried Spices & Seasonings"), ("crunchy pickled peppers", "Dried Spices & Seasonings"),
+        ("rice with homemade pickled peppers", "Dried Spices & Seasonings"), ("salt for homemade pickled peppers", "Dried Spices & Seasonings"),
+        ("pickled ginger", "Sauces & Condiments"), ("crunchy homemade pickled peppers, frozen", "Frozen"),
+        ("pickled pepper crisps, opened", "Dried Spices & Seasonings"),
+    ])
+    func homemadeOrOpenedPicklesAreVegetablesByDefault(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("Meat, fish, a dish and the spice keep their own aisle beside homemade pickles", arguments: [
         ("homemade pickled peppers, chopped chicken", "Poultry"), ("homemade pickled herring", "Seafood"), ("homemade pickled pork", "Meat"),
         ("homemade pickled eggs", "Dairy & Eggs"), ("homemade pickled pepper steak", "Meat"), ("homemade pickled cockles", "Other"),
