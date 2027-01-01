@@ -585,7 +585,7 @@ struct CategoryClassifierSpecificityTests {
         "Padron Peppers", "Padrón Peppers", "padron peppers, rinsed and dried", "Anaheim Peppers", "Banana Pepper", "Ghost Pepper",
         "Shishito Peppers", "Romano Peppers", "Sweet Pointed Peppers", "Sweet Pepper", "Sweet Peppers", "Orange Pepper",
         "Mini Peppers", "Mixed Peppers", "Cherry Peppers", "Cubanelle Pepper", "Fresno Pepper", "Hungarian Wax Pepper",
-        "Thai Peppers", "Salt and Padron Peppers",
+        "Thai Peppers", "Bird's Eye Peppers", "Friggitelli Peppers", "Carolina Reaper Pepper", "Naga Peppers", "Rainbow Peppers",
     ])
     func freshPepperKindsAreProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
