@@ -849,8 +849,10 @@ enum PieceSize {
         let name = ingredient.writtenName.trimmed
         if let size = name.range(of: ofGinger, options: [.regularExpression, .caseInsensitive]) {
             let ginger = ingredient.renamed(String(name[size.upperBound...]))
-            // "1-inch piece ginger, 200g rice" is saved with no amount; the piece is one, which tells it from ginger that flavours something.
-            return ingredient.baseQuantity == 0 ? ginger.withAmount(1, unit: "") : ginger
+            // "1-inch piece ginger, 200g rice" is saved with no amount: one piece, which lists beside the rice. Alone it stays as it was.
+            guard ingredient.baseQuantity == 0, name[size].contains(where: \.isNumber) else { return ginger }
+            let piece = ginger.withAmount(1, unit: "")
+            return FoodsBesideGarlic.foodsApart(in: piece) == nil ? ginger : piece
         }
         guard let size = name.range(of: ofCutFood, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
         return ingredient.renamed("piece of " + name[size.upperBound...])

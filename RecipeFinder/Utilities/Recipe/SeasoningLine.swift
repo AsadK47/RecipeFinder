@@ -145,7 +145,7 @@ enum SeasoningLine {
         return (opening + measureBeforeCloves + lowerInBracket + measure(weightWords + "|" + spoonWords) + secondMeasureInBracket + closing,
                 named + #"\s*+"# + spice + #"(?:[,:–—-]\s*+)?"# + measure(weightWords) + end,
                 opening + "(1)" + closing,
-                opening + lowerInBracket + #"(\d{1,2}(?:\s?[–-]\s?\d{1,2})?)"# + closing)
+                opening + lowerInBracket + #"(1?\d(?:\s?[–-]\s?1?\d)?)"# + closing)
     }()
     /// The "15 to " of "(15 to 20g)".
     private static let lowerInBracket = #"(?:\d[\d.\#(NumberText.fractionGlyphString)]*+\s*+(?:to|or)\s+(?=\d))?"#

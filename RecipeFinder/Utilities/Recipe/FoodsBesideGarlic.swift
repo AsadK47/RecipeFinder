@@ -37,8 +37,11 @@ enum FoodsBesideGarlic {
     /// "1-inch piece of ginger" is one piece of that size, as "2cm piece ginger" is.
     private static let sizedRoot: String = {
         let number = #"(?:\d{1,2}(?:\s\d/\d|[\#(NumberText.fractionGlyphString)]|\.\d+)?|\d/\d|[\#(NumberText.fractionGlyphString)])"#
-        return #"^(?:(?:an?|1)\s+)?"# + number + #"\s*-\s*(?:inch(?:es)?|[cm]m)\b[\s-]*(?:(?:piece|knob|thumb|chunk)\b\s*)?(?:of\s+)?(?=[^,;]*\bginger\b)"#
+        return #"^(?:(?:an?|1)\s+)?"# + number + #"\s*-\s*(?:inch(?:es)?|[cm]m)\b[\s-]*(?:(?:piece|knob|thumb|chunk)\b\s*)?(?:of\s+)?(?=(?:(?:fresh|root|\#(SeasoningLine.cutsOfFresh))\s+)*ginger\b)"#
     }()
+    /// An amount saved in one of these is the opening garlic's. A weight may be another food's, which the import lifts to the front of the
+    /// line: "garlic and ginger, 500g chicken".
+    private static let rootUnits: Set<String> = Set(["clove", "head", "inch", "tbsp", "tsp"].map(RecipeShoppingList.canonicalUnitKey))
     /// "2 cloves garlic and basil": the garlic has its amount, so the food after "and" is another.
     private static let joinedAfterRoot = #"^([^,;(]*\b(?:garlic|ginger))\s*(?:\b(?:and|plus)\b|[&+])\s*(\p{L}[^,;(&+]*)$"#
     /// With an amount, these still say something of the food before: "crushed with 1/2 tsp salt", "2 cloves reserved", "50g oil if vegan".
@@ -65,7 +68,7 @@ enum FoodsBesideGarlic {
         let line = SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(
             name.replacingOccurrences(of: orMore, with: "", options: [.regularExpression, .caseInsensitive])))
         let clauses = parts(of: line).enumerated().flatMap { index, clause in
-            splittingFoodAfterRoot(clause, hasAmount: index == 0 && written.baseQuantity > 0)
+            splittingFoodAfterRoot(clause, hasAmount: index == 0 && written.baseQuantity > 0 && rootUnits.contains(RecipeShoppingList.canonicalUnitKey(written.unit)))
         }
         let joined = clauses.enumerated().flatMap { index, clause in
             index > 0 && saysHowItsMade(clause) ? [clause]
@@ -94,14 +97,14 @@ enum FoodsBesideGarlic {
     }
 
     /// "2 cloves garlic" and "basil" for "2 cloves garlic and basil". A seasoning alone: "garlic and herb butter" is one food, and "garlic and
-    /// onion powder" two powders. `hasAmount` when the clause's amount has been read off it.
+    /// onion powder" two powders; "ginger and cloves" stays whole, as cloves alone would read as garlic's. `hasAmount` when the line's saved amount is this clause's.
     private static func splittingFoodAfterRoot(_ clause: String, hasAmount: Bool) -> [String] {
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         guard clause.range(of: joinedAfterRoot, options: options) != nil else { return [clause] }
         let two = clause.replacingOccurrences(of: joinedAfterRoot, with: "$1\n$2", options: options).components(separatedBy: "\n")
         let root = ingredient(from: two[0]), words = IngredientWordMatcher.words(in: two[1].lowercased())
         guard hasAmount ? namesFreshRoot(IngredientWordMatcher.words(in: two[0].lowercased())) : isMeasuredRoot(root),
-              otherKindWords.isDisjoint(with: words), roots.contains(two[1].lowercased()) || SeasoningLine.isSeasoning(two[1]) else { return [clause] }
+              otherKindWords.union(GarlicClove.cloveWords).isDisjoint(with: words), roots.contains(two[1].lowercased()) || SeasoningLine.isSeasoning(two[1]) else { return [clause] }
         return two
     }
 

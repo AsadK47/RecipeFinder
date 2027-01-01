@@ -2544,6 +2544,7 @@ import Foundation
         ("200g rice, 1 1/2-inch piece ginger", "Rice 200g, Ginger 1"), ("200g rice, ginger (2-cm piece, peeled & grated)", "Rice 200g, Ginger 1"),
         ("200g rice, garlic (2 cloves) and basil", "Rice 200g, Garlic 2clove, Basil 1"), ("200g rice, 2 cloves garlic & parsley, chopped", "Rice 200g, Garlic 2clove, Parsley 1"),
         ("garlic (2 cloves) and basil, 200g rice", "Garlic 2clove, Basil 1, Rice 200g"), ("200g rice, 2 cloves garlic and ginger", "Rice 200g, Garlic 2clove, Ginger 1"),
+        ("200g rice, 1.5-inch piece ginger", "Rice 200g, Ginger 1"), ("200g rice, 2 cloves garlic + basil", "Rice 200g, Garlic 2clove, Basil 1"),
         ("200g rice, 15g ginger plus spring onions", "Rice 200g, Ginger 15g, Spring Onions 1"),
     ] as [(String, String)])
     func aShorterBracketKeepsGarlicBesideAnyFood(line: String, foods: String) {
@@ -2558,10 +2559,24 @@ import Foundation
         ("200g rice, garlic (1 tsp powder)", "Rice 200g"), ("200g rice, garlic (1 tbsp paste)", "Rice 200g"), ("200g rice, garlic (1 tbsp minced or 1 tsp powder)", "Rice 200g"),
         ("200g rice, garlic (note 2)", "Rice 200g"), ("200g rice, garlic (2 tins)", "Rice 200g"), ("garlic (2)", "Garlic 1"),
         ("200g rice, garlic bread (2)", "Rice 200g"), ("200g rice, garlic (2 each)", "Rice 200g"),
+        // The weight may be the next food's, so it isn't given to the garlic.
+        ("garlic and ginger, 500g chicken", "Garlic And Ginger 500g"), ("garlic and butter 50g, 200g pasta", "Garlic And Butter 50g"),
+        ("1-inch slice ginger, 500g chicken, 1 onion", "Ginger 500g, Chicken 1, Onion 1"),
+        ("300g flour, 1/2 tsp ginger & cloves, 2 cloves garlic", "Flour 300g, Ginger & Cloves 1, Garlic 2clove"),
+        ("1-inch piece ginger, ground", "Ground Ginger 1"), ("1-inch piece ginger 15g", "Ginger 15g"), ("200g rice, garlic (99)", "Rice 200g"),
     ] as [(String, String)])
     func garlicOfAnotherFoodIsNotSplitOff(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A piece of ginger on a line of its own doesn't scale, and beside other food it does", arguments: [
+        ("1-inch piece ginger", "Ginger 1"), ("medium ginger, garlic, soy sauce", "Ginger 1, Garlic 1, Soy Sauce 1"), ("1-inch piece ginger, 200g rice", "Ginger 4, Rice 800g"),
+    ] as [(String, String)])
+    func aPieceOfGingerScalesBesideOtherFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        let lines = RecipeShoppingList.items(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit), scaleFactor: 4)
+        #expect(lines.map { "\($0.name) \($0.quantity)\($0.unit)" }.joined(separator: ", ") == foods)
     }
 
     @Test("One clove in a bracket is saved as one clove")
