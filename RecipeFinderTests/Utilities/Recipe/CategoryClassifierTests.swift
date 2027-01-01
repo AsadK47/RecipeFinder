@@ -686,6 +686,9 @@ struct CategoryClassifierSpecificityTests {
         ("jalapeños, filled with prawns", "Seafood"), ("stuffed peppers, chicken and rice", "Poultry"),
         ("mushrooms, stems removed, stuffed with crab", "Seafood"), ("courgettes, stuffed with sausage", "Meat"),
         ("romano peppers, stuffed with ham & prawns", "Seafood"), ("romano peppers - stuffed with chicken", "Poultry"),
+        ("peppers, stuffed with chicken", "Poultry"), ("4 peppers (stuffed with cod)", "Seafood"), ("romano peppers, chicken-stuffed", "Poultry"),
+        ("romano peppers, stuffed with chicken and vegetables", "Poultry"), ("romano peppers, stuffed with chicken and prawns", "Seafood"),
+        ("romano peppers, stuffed with meat", "Meat"), ("romano peppers, stuffed with tuna in oil", "Seafood"),
     ])
     func vegetableStuffedWithMeatInItsNoteIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -696,7 +699,9 @@ struct CategoryClassifierSpecificityTests {
         "romano peppers, ready to be filled with chicken", "romano peppers, stuffed with spinach", "stuffed peppers, to serve with chicken",
         "stuffed peppers, for the chicken", "romano peppers, sliced", "romano peppers, stuffed",
         "romano peppers, stuffed with goat's cheese", "romano peppers, stuffed with oyster mushrooms", "romano peppers, stuffed with vegan mince",
-        "romano peppers, stuffed with rice, served with chicken",
+        "romano peppers, stuffed with rice, served with chicken", "romano peppers, stuffed with rice, serve with chicken",
+        "romano peppers, stuffed with rice - to serve with chicken", "romano peppers, not stuffed, chicken", "romano peppers, will be stuffed with chicken",
+        "romano peppers, stuffed with rice, no chicken", "romano peppers, stuffed with soya mince", "romano peppers, stuffed with vegetable mince",
     ])
     func vegetableNotYetStuffedWithMeatIsProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")

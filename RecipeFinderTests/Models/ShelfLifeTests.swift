@@ -862,8 +862,8 @@ struct ShelfLifeTests {
     }
 
     @Test("A vegetable stuffed with meat or fish, said in a note, keeps a day, as the meat does", arguments: [
-        "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken",
-        "mushrooms, stuffed with crab",
+        "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken", "peppers, stuffed with chicken",
+        "romano peppers, stuffed with chicken and vegetables", "mushrooms, stuffed with crab",
     ])
     func vegetableStuffedWithMeatKeepsAsTheMeat(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1)
