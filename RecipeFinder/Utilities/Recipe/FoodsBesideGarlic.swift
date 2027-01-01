@@ -288,7 +288,7 @@ enum FoodsBesideGarlic {
         for (index, part) in parts.enumerated().dropFirst() {
             let previous = foods[foods.count - 1]
             // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g".
-            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || !mayBeKind(part, of: previous)) && index + 1 < parts.count && parts[index + 1].contains(where: \.isNumber) && !part.contains(where: \.isNumber)
+            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOtherFood(part, after: previous, parts[index - 1])) && index + 1 < parts.count && parts[index + 1].contains(where: \.isNumber) && !part.contains(where: \.isNumber)
                 && measured(ingredient(from: part), by: parts[index + 1]) != nil
             if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
@@ -314,8 +314,11 @@ enum FoodsBesideGarlic {
         return (foods, hasAmountAlone)
     }
 
-    private static func mayBeKind(_ part: String, of food: Ingredient) -> Bool {
-        KindOfFood.mayBeKind(IngredientWordMatcher.words(in: part), of: IngredientWordMatcher.words(in: String(food.writtenName.prefix { !",;(".contains($0) })))
+    /// Whether `part` is no kind of `food`, nor of `partBefore`, which may be a food dropped for want of an amount: "1 onion, beans, kidney, 400g".
+    private static func isOtherFood(_ part: String, after food: Ingredient, _ partBefore: String) -> Bool {
+        [food.writtenName, partBefore].allSatisfy { said in
+            !KindOfFood.mayBeKind(IngredientWordMatcher.words(in: part), of: IngredientWordMatcher.words(in: String(said.prefix { !",;(".contains($0) })))
+        }
     }
 
     /// `first` by the name its clause gives it; "1-inch piece ginger" is one, as the import reads no amount there.

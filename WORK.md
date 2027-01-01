@@ -24,11 +24,12 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2027-01-01 (16:35 run):** fresh peppers known by their kind, landed 96048538. Check main's Build & Test and TestFlight for it.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Beside garlic, a food after a measured one** (Foods with no aisle (jj2)): `KindOfFood.mayBeKind` holds closed lists of kinds, cuts and
-  flavours; anything else with an aisle and its amount after it is another food. Rejected: telling a kind by the aisle alone, which made the peas in
-  "1 red pepper, peas, 100g" and the carrots in "2 cod fillets, carrots, 200g" kinds. **Pre-mortem:** (1) a kind lists as a second food →
-  `aKindOfAMeasuredFoodIsNoOtherFood`; (2) a food is still dropped → `aFoodWithItsAmountAfterAMeasuredFoodIsAnother`; (3) a bundled recipe's list moves →
-  `BundledAisleSnapshotTests`.
+- **Beside garlic, a food after a measured one** (Foods with no aisle (jj2)): `KindOfFood` takes as another food what the catalogue or
+  `everydayFoods` has in full, and no kind of the food before. Rejected: taking anything with an aisle and listing the kinds (first version, 4f69e6fa):
+  164 of the challenger's 1,010 kind and note lines gained a food nobody asked for ("size of an egg", "peeled plum"). The cost: a food neither list
+  has is still dropped, as before. The part before is compared too, as "1 onion, beans, kidney, 400g" dropped the beans and listed kidney.
+  **Pre-mortem:** (1) a kind lists as a second food → `aKindOfAMeasuredFoodIsNoOtherFood`; (2) a food is still dropped →
+  `aFoodWithItsAmountAfterAMeasuredFoodIsAnother`; (3) a bundled recipe's list moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

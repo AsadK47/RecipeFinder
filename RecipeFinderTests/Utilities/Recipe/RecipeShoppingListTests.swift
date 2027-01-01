@@ -2698,6 +2698,9 @@ import Foundation
         ("garlic, 500ml stock, rice, 400g", "Garlic 1, Stock 500ml, Rice 400g"), ("garlic, 1 tin tomatoes, spaghetti, 400g", "Garlic 1, Tomatoes 1can, Spaghetti 400g"),
         ("garlic, 2 cod fillets, carrots, 200g", "Garlic 1, Cod 2, Carrots 200g"), ("garlic, 1 red pepper, peas, 100g", "Garlic 1, Red Pepper 1, Peas 100g"),
         ("garlic, 500ml stock, bacon, 6 rashers", "Garlic 1, Stock 500ml, Bacon Rashers 6"), ("garlic, 200g cheddar cheese, parmesan, 50g", "Garlic 1, Cheddar Cheese 200g, Parmesan 50g"),
+        ("garlic, 1 onion, brisket, 1kg", "Garlic 1, Onion 1, Brisket 1kg"), ("garlic, 1 red onion, red pepper, 100g", "Garlic 1, Red Onion 1, Red Pepper 100g"),
+        ("garlic, 500g chicken, chicken stock, 500ml", "Garlic 1, Chicken 500g, Chicken Stock 500ml"), ("garlic, 200g pasta, rice, 200g", "Garlic 1, Pasta 200g, Rice 200g"),
+        ("garlic, 200g cheese, eggs, 6", "Garlic 1, Cheese 200g, Eggs 6"), ("garlic, 200g fish, prawns, 200g", "Garlic 1, Fish 200g, Prawns 200g"),
     ] as [(String, String)])
     func aFoodWithItsAmountAfterAMeasuredFoodIsAnother(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2714,6 +2717,27 @@ import Foundation
         ("garlic, 2 steaks, tuna, 300g", "Garlic 1, Steaks 2"), ("garlic, 200g chocolate, milk, 200g", "Garlic 1, Chocolate 200g"), ("garlic, 500g beef, mince, 500g", "Garlic 1, Beef 500g"),
         ("garlic, 1 stock cube, chicken, 10g", "Garlic 1, Stock Cube 1"), ("garlic, 1 pack ravioli, spinach and ricotta, 300g", "Garlic 1, Ravioli 1pack"),
         ("garlic, 200g ice cream, vanilla, 200g", "Garlic 1, Ice Cream 200g"), ("garlic, 1 lemon, zest and juice, 30ml", "Garlic 1, Lemon 1"),
+        ("garlic, 2 fish fillets, cod, 400g", "Garlic 1, Fish Fillets 2"),
+        ("garlic, 1 tin tomatoes, chopped plum, 400g", "Garlic 1, Tomatoes 1can"),
+        ("garlic, 1 tin tomatoes, peeled plum, 400g", "Garlic 1, Tomatoes 1can"),
+        ("garlic, 500ml stock, chicken or vegetable, 500ml", "Garlic 1, Stock 500ml"),
+        ("garlic, 4 sausages, pork and apple, 400g", "Garlic 1, Sausages 4"),
+        ("garlic, 500g beef, braising steak, 500g", "Garlic 1, Beef 500g"),
+        ("garlic, 500g beef, sirloin steak, 500g", "Garlic 1, Beef 500g"),
+        ("garlic, 1 onion, beans, kidney, 400g", "Garlic 1, Onion 1"),
+        ("garlic, 1 onion, tomatoes, plum, 400g", "Garlic 1, Onion 1"),
+        ("garlic, 1 onion, size of an egg, 60g", "Garlic 1, Onion 1"),
+        ("garlic, 400g prawns, shells removed, 300g", "Garlic 1, Prawns 400g"),
+        ("garlic, 200g mushrooms, such as oyster, 200g", "Garlic 1, Mushrooms 200g"),
+        ("garlic, 2 courgettes, zucchini, 300g", "Garlic 1, Courgettes 2"),
+        ("garlic, 500g pasta (dried), penne, 500g", "Garlic 1, Pasta 500g"),
+        ("garlic, 1 bag seafood, squid, 200g", "Garlic 1, Seafood 1bag"),
+        ("garlic, 500g chicken, drumsticks, 500g", "Garlic 1, Chicken 500g"),
+        ("garlic, 1 tbsp oil, chilli, 15ml", "Garlic 1, Oil 1"),
+        ("garlic, 200g ravioli, beef, 200g", "Garlic 1, Ravioli 200g"),
+        ("garlic, 200g yogurt, raspberry, 200g", "Garlic 1, Yogurt 200g"),
+        ("garlic, 1 tin tomatoes in juice, plum, 400g", "Garlic 1, Tomatoes In Juice 1can"),
+        ("garlic, 1 tin coconut, milk, 400ml", "Garlic 1, Coconut 1can"), ("garlic, 1 bag prawns, shrimp, 200g", "Garlic 1, Prawns 1bag"), ("garlic, 4 kebabs, chicken, 300g", "Garlic 1, Kebabs 4"),
     ] as [(String, String)])
     func aKindOfAMeasuredFoodIsNoOtherFood(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
