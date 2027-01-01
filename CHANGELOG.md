@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic lists beside a size or a choice · 7688d37c
+- For you: "2 salmon fillets, 150g each, 1 garlic clove" now puts both on Groceries, and "200g rice, 1 tbsp butter or oil, 2 cloves garlic" lists all three.
+- Behind the build: a review caught "1 tsp garlic, powder or granules" listing fresh garlic before it shipped.
+
 ## 2027-01-01 · Every kind of pickle is filed as a jar · 0fd4c36a
 - For you: pickled vegetables, pickled samphire and sweet, Japanese or Korean pickles now sit under Canned & Jarred with a jar's use-by date, while homemade pickles and pickled fish get a date in days.
 - Behind the build: two reviews ran thousands of made-up names through the code and caught pickled herring getting a jar's year before it shipped.
