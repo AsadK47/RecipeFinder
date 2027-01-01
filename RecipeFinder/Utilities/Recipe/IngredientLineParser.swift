@@ -31,9 +31,12 @@ enum IngredientLineParser {
         working = addingLeadingZeros(working)
 
         // 2. Drop parenthetical asides: "1 (14 oz) can ..." → "1  can ...".
-        working = droppingAsides(from: working)
+        return parseKeepingAsides(droppingAsides(from: working))
+    }
 
-        working = working.trimmingCharacters(in: .whitespaces)
+    /// The rest of `parse`, for a line whose brackets have been read.
+    private static func parseKeepingAsides(_ line: String) -> Parsed {
+        var working = line.trimmingCharacters(in: .whitespaces)
 
         // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy, and "about 5cm piece ginger" its size.
         working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!"# + sizeOrPercentage + ")", with: "", options: [.regularExpression, .caseInsensitive])
@@ -175,9 +178,31 @@ enum IngredientLineParser {
             // The jam's bracket stays and the garlic's amount with it: "200g strawberry jam (homemade), garlic (2 cloves)". "Garlic, 2 cloves"
             // has lost none, and another order of its words would make a saved recipe look changed.
             if measured != saying, IngredientWordMatcher.words(in: withoutBrackets(measured)).count > IngredientWordMatcher.words(in: bare).count,
-               case let apart = droppingAsides(from: measured), FoodsBesideGarlic.foodsApart(inLine: apart) != nil { return apart }
-            return SeasoningLine.seasonings(in: bare) == nil ? made : bare
+               case let apart = droppingAsides(from: measured), FoodsBesideGarlic.foodsApart(in: readKeepingAsides(apart)) != nil { return apart }
+            return SeasoningLine.seasonings(in: bare) == nil ? keepingKindsBesideMade(line, made: made, bare: bare) ?? made : bare
         }
+        let kept = keepingKinds(line, bare: bare)
+        // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
+        guard bare.contains(where: \.isLetter) else { return bare }
+        let (saying, measured) = sayingRootsMeasure(line)
+        // "10g salt and 5g garlic (powder)" splits later, on the name alone.
+        let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
+        // Measured, the ginger is the root, and a food of its own beside the others; the garlic keeps how much.
+        if measured != saying {
+            let line = withoutBrackets(measured)
+            // First, a piece of ginger loses its size to the line's amount: "ginger (2cm piece) and 1 onion".
+            let opensWithGinger = saying.range(of: #"^\s*(?:\p{L}+\s+){0,2}ginger\b"#, options: options) != nil
+            guard SeasoningLine.seasonings(in: line) == nil,
+                  opensWithGinger || SeasoningLine.seasonings(in: line, splittingMeasured: true) == nil else { return line }
+            // Its other brackets are read as ever: "200g peas (frozen), garlic (10g)".
+            if FoodsBesideGarlic.foodsApart(inLine: line) != nil { return droppingAsides(from: measured) }
+        }
+        return isSplit ? withoutBrackets(saying) : kept
+    }
+
+    /// `line` without its brackets, except those that say how a food is sold.
+    private static func keepingKinds(_ line: String, bare: String) -> String {
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         let words = Set(IngredientWordMatcher.words(in: bare))
         // Any other food is minced by the cook.
         let minced = words.isDisjoint(with: SoldMinced.meats) ? [] : ["minced"]
@@ -197,27 +222,11 @@ enum IngredientLineParser {
         let beforeFood = #"^(\s*(?:\d[\d\s.,/–-]*(?:(?:"# + unitAlternatives + #")\.?\s+)?)?(?:of\s+)?)\(\s*("# + form + #")\s*\)\s+"#
             + #"(?=\p{L})(?!(?:of|"# + unitAlternatives + #")\b)"#
         let told = fresh.isEmpty ? line : line.replacingOccurrences(of: freshNotDry, with: "(fresh)", options: options)
-        let kept = told
+        return told
             .replacingOccurrences(of: #"\((?!"# + note + #"\))[^)]*\)"#, with: " ", options: options)
             .replacingOccurrences(of: beforeFood, with: "$1$2 ", options: options)
             // In the middle of a name it would cut the food short: "chicken (frozen) breasts".
             .replacingOccurrences(of: #"\([^)]*\)(?!\s*(?:[,;]|[-–—:]?\s*\d|$))"#, with: " ", options: options)
-        // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
-        guard bare.contains(where: \.isLetter) else { return bare }
-        let (saying, measured) = sayingRootsMeasure(line)
-        // "10g salt and 5g garlic (powder)" splits later, on the name alone.
-        let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
-        // Measured, the ginger is the root, and a food of its own beside the others; the garlic keeps how much.
-        if measured != saying {
-            let line = withoutBrackets(measured)
-            // First, a piece of ginger loses its size to the line's amount: "ginger (2cm piece) and 1 onion".
-            let opensWithGinger = saying.range(of: #"^\s*(?:\p{L}+\s+){0,2}ginger\b"#, options: options) != nil
-            guard SeasoningLine.seasonings(in: line) == nil,
-                  opensWithGinger || SeasoningLine.seasonings(in: line, splittingMeasured: true) == nil else { return line }
-            // Its other brackets are read as ever: "200g peas (frozen), garlic (10g)".
-            if FoodsBesideGarlic.foodsApart(inLine: line) != nil { return droppingAsides(from: measured) }
-        }
-        return isSplit ? withoutBrackets(saying) : kept
     }
 
     /// `line` with a bracket that says which garlic or ginger to buy as plain words, and the same with a bracket's amount before their name.
@@ -229,16 +238,48 @@ enum IngredientLineParser {
     /// The line with only the brackets that say the cook makes its jam: "lemon curd (homemade)" keeps for days, where the shop's jar
     /// keeps for months. Before the food the words stay without theirs. nil when none does.
     private static func keepingMade(_ line: String, bare: String) -> String? {
+        markingMade(line, bare: bare).map { unmarked(withoutBrackets($0)) }
+    }
+
+    /// The same where the line lists several foods, with each other food's bracket that says how it's sold: "200g strawberry jam (homemade),
+    /// 200g peas (frozen), 2 cloves garlic". nil for any other line, whose brackets would be the jam's, and where a bracket would change
+    /// which foods are listed: garlic that's frozen doesn't split a line.
+    private static func keepingKindsBesideMade(_ line: String, made: String, bare: String) -> String? {
+        guard line.count <= FoodsBesideGarlic.longestLine, let marked = markingMade(line, bare: bare), marked.contains("(") else { return nil }
+        let kept = unmarked(keepingKinds(marked, bare: bare))
+        guard kept.filter({ $0 == "(" }).count > made.filter({ $0 == "(" }).count,
+              case let foods = RecipeShoppingList.items(from: readKeepingAsides(made)), foods.count > 1 else { return nil }
+        let kinds = RecipeShoppingList.items(from: readKeepingAsides(kept))
+        // "Peas" and "Frozen Peas".
+        return kinds.count == foods.count && zip(kinds, foods).allSatisfy { $0.name.hasSuffix($1.name) } ? kept : nil
+    }
+
+    /// Not `parse`, which would read the brackets again and come back here for good.
+    private static func readKeepingAsides(_ line: String) -> Ingredient {
+        let read = parseKeepingAsides(line)
+        return Ingredient(baseQuantity: read.quantity, unit: read.unit, name: read.name)
+    }
+
+    /// Stand in for the brackets of "(homemade)" while the others are read. Private-use characters, so no line has them.
+    private static let madeMarks = (open: "\u{E000}", close: "\u{E001}")
+
+    private static func unmarked(_ text: String) -> String {
+        text.replacingOccurrences(of: madeMarks.open, with: "(").replacingOccurrences(of: madeMarks.close, with: ")")
+    }
+
+    /// `line` with `madeMarks` around the words that say the cook makes its jam, and its other brackets as they were. nil when none does.
+    private static func markingMade(_ line: String, bare: String) -> String? {
         var kept = line
         var isMade = false
         var searched = kept.startIndex..<kept.endIndex
         while let bracket = kept.range(of: #"\([^)]*\)"#, options: .regularExpression, range: searched) {
             let aside = String(kept[bracket])
-            let opens = !JarredPreserve.isMade(String(kept[..<bracket.lowerBound]), saidBy: aside)
+            let opens = !JarredPreserve.isMade(unmarked(withoutBrackets(String(kept[..<bracket.lowerBound]))), saidBy: aside)
             // "Basil (fresh), for the pesto" is about the basil.
             let startsAnother = kept[bracket.upperBound...].range(of: #"^\s*(?:[,;&/+|]|(?:and|as|for|if|in|or|to|with)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
             let says = !(opens && startsAnother) && JarredPreserve.isMade(bare, saidBy: aside)
-            let replacement = !says ? " " : opens ? String(aside.dropFirst().dropLast()) : aside
+            let said = String(aside.dropFirst().dropLast())
+            let replacement = !says ? aside : opens ? said : madeMarks.open + said + madeMarks.close
             isMade = isMade || says
             let done = kept.distance(from: kept.startIndex, to: bracket.lowerBound) + replacement.count
             kept.replaceSubrange(bracket, with: replacement)
