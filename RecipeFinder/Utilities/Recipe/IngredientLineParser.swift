@@ -421,7 +421,7 @@ enum IngredientLineParser {
             return text != line && SeasoningLine.seasonings(in: line) == nil ? ("", "", text) : nil
         }
         // "Rice, 2 cloves garlic" isn't 2 cloves of rice.
-        if foodFollows, !before.trimmed.isEmpty, FoodsBesideGarlic.measuresGarlic(after, in: text) { return text != line ? ("", "", text) : nil }
+        if FoodsBesideGarlic.measuresGarlic(in: text, after: before, before: after) { return text != line ? ("", "", text) : nil }
         // "Salt and scant 1/2 tsp pepper" ends in its word, as "1 scant tsp pepper" does.
         let heaped = heapedUnits.contains(unit) ? before.range(of: heapedBeforeNumber, options: [.regularExpression, .caseInsensitive]) : nil
         let word = heaped.flatMap { opening in heapWords.first { before[opening].lowercased().contains($0) } }
