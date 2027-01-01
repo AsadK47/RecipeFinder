@@ -390,6 +390,34 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A note after a pickled food that says it isn't the shop's jar, or names more food, ends the jar's year", arguments: [
+        ("pickled onions, leftover", "Produce"), ("Pickled Onions (leftover)", "Produce"), ("pickled onions, leftovers from Sunday", "Produce"),
+        ("pickled onions, left over", "Produce"), ("pickled onions, drained, leftover", "Produce"), ("pickled onions, leftover, drained", "Produce"),
+        ("pickled onions, cockles", "Produce"), ("pickled onions, and cockles", "Produce"), ("pickled onions & cockles", "Produce"),
+        ("pickled onions, plus cockles", "Produce"), ("pickled onions, with herring", "Produce"), ("pickled onions (chopped eel)", "Produce"),
+        ("pickled onions, or cockles", "Produce"), ("pickled onions, or fresh", "Produce"), ("pickled onions, freshly made", "Produce"),
+        ("pickled onions, make your own", "Produce"), ("pickled onions (see recipe below)", "Produce"), ("pickled onions, opened", "Produce"),
+        ("pickled onions, overnight", "Produce"), ("pickled onions, for 30 minutes", "Produce"), ("pickled onions, sliced for 1 hour", "Produce"),
+        ("pickled onions, to eat in 2 days", "Produce"), ("pickled onions, such as cockles", "Produce"), ("pickled vegetables, leftover", "Other"),
+        ("pickled gherkins, cockles", "Other"),
+    ])
+    func aNoteEndsTheJarsYear(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A note on how to prepare, serve or buy the jar keeps it a jar", arguments: [
+        "Arabic pickled onions, to serve", "pickled gherkins, finely chopped, optional", "pickled onions (200g), drained", "pickled onions (1 jar)",
+        "pickled onions, sliced, for the burgers", "pickled onions, sliced for the burgers", "pickled onions, to serve with chicken",
+        "pickled beetroot, cut into wedges", "pickled beetroot, halved or quartered", "pickled jalapeños, well drained", "pickled onions, drained if you like",
+        "pickled jalapeños, plus extra to serve", "pickled jalapeños, plus 2 tbsp brine", "pickled gherkins, with their vinegar",
+        "pickled onions, shop-bought", "pickled onions, from a jar", "pickled vegetables (not homemade)", "pickled onions, red",
+        "pickled gherkins, or cornichons", "pickled gherkins (cornichons)", "pickled gherkins, sliced lengthways", "pickled onions, rinsed & drained",
+        "pickled vegetables, such as carrots and radishes",
+    ])
+    func aNoteOnTheJarKeepsIt(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
+    }
+
     @Test("Food typed with \"pickled\" after it is the jar too", arguments: [
         "vegetables, pickled", "Vegetables (pickled)", "samphire, pickled, drained", "gherkins, pickled", "mixed vegetables, pickled",
         "Onions, Pickled", "onions (pickled)", "200g onions, pickled", "jalapeños, pickled and sliced", "chillies, pickled",
