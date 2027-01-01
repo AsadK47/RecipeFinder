@@ -398,8 +398,18 @@ struct CategoryClassifierSpecificityTests {
         ("pickled onions, or cockles", "Produce"), ("pickled onions, or fresh", "Produce"), ("pickled onions, freshly made", "Produce"),
         ("pickled onions, make your own", "Produce"), ("pickled onions (see recipe below)", "Produce"), ("pickled onions, opened", "Produce"),
         ("pickled onions, overnight", "Produce"), ("pickled onions, for 30 minutes", "Produce"), ("pickled onions, sliced for 1 hour", "Produce"),
-        ("pickled onions, to eat in 2 days", "Produce"), ("pickled onions, such as cockles", "Produce"), ("pickled vegetables, leftover", "Other"),
-        ("pickled gherkins, cockles", "Other"), ("pickled onions, drained if leftover", "Produce"), ("pickled onions, to keep in the fridge", "Produce"),
+        ("pickled onions, to eat in 2 days", "Produce"), ("pickled onions, such as cockles", "Produce"), ("pickled vegetables, leftover", "Produce"),
+        ("pickled gherkins, cockles", "Produce"), ("pickled samphire, opened", "Produce"), ("pickled peppers, leftover", "Produce"),
+        ("pickled peppers, cockles", "Produce"), ("pickled onions for 30 minutes", "Produce"), ("pickled onions if leftover", "Produce"),
+        ("pickled onions, drained if left over", "Produce"), ("pickled onions, for 30min", "Produce"), ("pickled onions, 24h", "Produce"),
+        ("pickled onions, for 2 hrs", "Produce"), ("pickled onions, 2days", "Produce"), ("pickled onions, not shop-bought", "Produce"),
+        ("pickled onions, not from a jar", "Produce"), ("pickled onions, if you make your own", "Produce"),
+        ("pickled onions, to make ahead", "Produce"), ("pickled onions, to be made the evening before", "Produce"),
+        ("pickled onions, to keep chilled", "Produce"), ("pickled onions, to serve; cockles", "Produce"), ("pickled onions, such as eggs", "Produce"),
+        ("pickled onions, such as prepared yesterday", "Produce"), ("pickled onions, to serve fresh", "Produce"),
+        ("pickled onions, to refrigerate", "Produce"), ("pickled onions, to serve once opened", "Produce"), ("pickled onions, reserved", "Produce"),
+        ("onions, pickled, to serve leftover", "Produce"), ("onions, pickled, to keep in the fridge", "Produce"),
+        ("pickled onions, drained if leftover", "Produce"), ("pickled onions, to keep in the fridge", "Produce"),
     ])
     func aNoteEndsTheJarsYear(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -414,6 +424,10 @@ struct CategoryClassifierSpecificityTests {
         "pickled gherkins, or cornichons", "pickled gherkins (cornichons)", "pickled gherkins, sliced lengthways", "pickled onions, rinsed & drained",
         "pickled vegetables, such as carrots and radishes",
         "pickled onions, patted dry", "pickled onions, undrained", "pickled jalapeños, divided",
+        "pickled gherkins, sliced into rounds", "pickled gherkins, thickly sliced", "pickled gherkins, very finely chopped", "pickled gherkins, cut in half",
+        "pickled carrots, julienned", "pickled garlic, minced", "pickled onions, sliced thin", "pickled peppers, deseeded and sliced",
+        "pickled onions, as needed", "pickled onions, as garnish", "pickled jalapeños, brine reserved", "pickled gherkins, or capers",
+        "pickled onions, unopened", "pickled gherkins, about 6", "pickled beetroot, cut into strips", "pickled cabbage, shredded",
     ])
     func aNoteOnTheJarKeepsIt(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
