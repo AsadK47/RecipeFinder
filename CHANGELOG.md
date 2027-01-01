@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic leaves the next food its amount, wherever you write it · 2910d613
+- For you: "garlic, spaghetti 400g", "garlic and chilli, 400g prawns" and "garlic, 1 head, 400g spaghetti" now put each food on Groceries with its own amount.
+- Behind the build: two reviews caught "garlic, crushed to a paste 15g" listing the paste as a food before it shipped.
+
 ## 2027-01-01 · Food after garlic keeps its own amount · 7ff35fb6
 - For you: "garlic, 400g spaghetti" and "garlic and basil, 400g spaghetti" now put 400 g of spaghetti on Groceries, with the garlic and basil beside it.
 - Behind the build: two reviews caught "garlic, ginger and chilli" listing garlic on one launch and ginger on the next before it shipped.
