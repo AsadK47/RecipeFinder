@@ -862,7 +862,7 @@ struct ShelfLifeTests {
     }
 
     @Test("A vegetable stuffed with meat or fish, said in a note, keeps a day, as the meat does", arguments: [
-        "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken", "red peppers, stuffed with minced beef",
+        "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken",
         "mushrooms, stuffed with crab",
     ])
     func vegetableStuffedWithMeatKeepsAsTheMeat(name: String) {

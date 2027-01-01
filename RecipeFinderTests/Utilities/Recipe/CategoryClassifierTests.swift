@@ -685,6 +685,7 @@ struct CategoryClassifierSpecificityTests {
         ("Romano Peppers (stuffed with lamb)", "Meat"), ("red peppers, halved and stuffed with beef", "Meat"),
         ("jalapeños, filled with prawns", "Seafood"), ("stuffed peppers, chicken and rice", "Poultry"),
         ("mushrooms, stems removed, stuffed with crab", "Seafood"), ("courgettes, stuffed with sausage", "Meat"),
+        ("romano peppers, stuffed with ham & prawns", "Seafood"), ("romano peppers - stuffed with chicken", "Poultry"),
     ])
     func vegetableStuffedWithMeatInItsNoteIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -694,6 +695,8 @@ struct CategoryClassifierSpecificityTests {
         "romano peppers, to be stuffed with chicken", "romano peppers, to stuff with cod", "romano peppers, halved, for stuffing with lamb",
         "romano peppers, ready to be filled with chicken", "romano peppers, stuffed with spinach", "stuffed peppers, to serve with chicken",
         "stuffed peppers, for the chicken", "romano peppers, sliced", "romano peppers, stuffed",
+        "romano peppers, stuffed with goat's cheese", "romano peppers, stuffed with oyster mushrooms", "romano peppers, stuffed with vegan mince",
+        "romano peppers, stuffed with rice, served with chicken",
     ])
     func vegetableNotYetStuffedWithMeatIsProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
