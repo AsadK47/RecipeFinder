@@ -374,7 +374,7 @@ struct CategoryClassifierSpecificityTests {
         ("Pickled Cocktail Gherkins", "Canned & Jarred"), ("Pickled Onions and Gherkins", "Canned & Jarred"),
         ("Pickled Pork and Vegetables", "Meat"), ("Pickled Herring and Gherkins", "Seafood"),
         ("Korean Pickled Beef with Vegetables", "Meat"), ("Pickled Cockles and Samphire", "Other"),
-        ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Produce"), ("Quick Pickled Vegetables", "Other"),
+        ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Produce"), ("Quick Pickled Vegetables", "Produce"),
         ("Pickled Dill Gherkins", "Canned & Jarred"), ("Pickled Sandwich Gherkins", "Canned & Jarred"),
         ("Pickled Onions or Gherkins", "Canned & Jarred"), ("Pickled Silverskin Onions and Gherkins", "Canned & Jarred"),
         ("Pickled Red and Green Peppers", "Canned & Jarred"), ("Pickled Jalapeños and Onions", "Canned & Jarred"),
@@ -476,6 +476,7 @@ struct CategoryClassifierSpecificityTests {
         "peppers, pickled, opened", "peppers, pickled, leftover", "gherkins, pickled, homemade", "vegetables, pickled (homemade)",
         "homemade peppers, pickled", "homemade vegetables, pickled", "peppers, pickled or fresh", "peppers, pickled in vinegar",
         "red peppers, pickled for 30 minutes", "gherkins, pickled, opened yesterday",
+        "homemade pickled peppers, to serve with chicken", "pickled gherkins, opened, for the beef burgers",
     ])
     func pickledAtHomeOrOpenedIsAVegetable(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")

@@ -397,9 +397,9 @@ enum CategoryClassifier {
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
             if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
-            // Meat or fish in the note keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
+            // Meat or fish in the note, unless it's what they're served with, keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
             if let vegetable = pickledVegetable(in: normalized) {
-                let meat = lineWords.lazy.compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
+                let meat = lineWords.prefix { !["to", "for"].contains($0) }.lazy.compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
                 if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
             }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
