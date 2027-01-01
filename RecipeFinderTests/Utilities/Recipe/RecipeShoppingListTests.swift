@@ -2625,7 +2625,7 @@ import Foundation
         ("garlic, prawns, 400g shelled weight", "Garlic 1, Prawns 400g"), ("garlic, basil, 15g, 400g spaghetti", "Garlic 1, Basil 15g, Spaghetti 400g"),
         ("garlic, peas, frozen, 200g", "Garlic 1, Frozen Peas 200g"), ("garlic, peas, 200g frozen", "Garlic 1, Frozen Peas 200g"),
         ("garlic, chickpeas, 1 x 400g tin, drained", "Garlic 1, Tinned Chickpeas 400g"), ("garlic, coriander, 1 bunch, 400g rice", "Garlic 1, Coriander 1bunch, Rice 400g"),
-        ("garlic, butter, 50g", "Garlic 1, Butter 50g"), ("garlic, onion, 2", "Garlic 1, Onion 2"), ("garlic, olive oil, 2 tbsp, 1 onion", "Garlic 1, Olive Oil 1, Onion 1"),
+        ("garlic, butter, 50g", "Garlic 1, Butter 50g"), ("garlic, onion, 2", "Garlic 1, Onion 2"), ("garlic, onion, red, 200g", "Garlic 1, Onion 200g"), ("garlic, olive oil, 2 tbsp, 1 onion", "Garlic 1, Olive Oil 1, Onion 1"),
         ("garlic, salt, pepper, 1 tsp", "Garlic 1, Salt 1, Black Pepper 1"), ("garlic, potatoes, 1kg peeled and cubed", "Garlic 1, Potatoes 1kg"),
         ("2 cloves garlic, 1 tin tomatoes, plum, 400g", "Garlic 2clove, Tomatoes 1can"), ("1 tin tomatoes, plum, 400g, 2 cloves garlic", "Tomatoes 1can, Garlic 2clove"),
         ("garlic, 2 large cloves, butter 50g", "Garlic 2clove, Butter 50g"), ("garlic, 400g prawns, and ginger", "Garlic 1, Prawns 400g, Ginger 1"),

@@ -125,7 +125,7 @@ enum FoodsBesideGarlic {
     static func measuresFoodAfterBareRoot(in line: String, after opening: String, from rest: String) -> Bool {
         guard let comma = opening.lastIndex(where: { ",;".contains($0) }), let first = parts(of: opening).first, namesRoot(first),
               let following = parts(of: rest).first else { return false }
-        let clause = splittingRootAfterFood((String(opening[opening.index(after: comma)...]) + following).trimmed)[0]
+        let clause = (String(opening[opening.index(after: comma)...]) + following).trimmed
         guard food(in: clause, after: Ingredient(baseQuantity: 0, unit: "", name: root(in: first))) != nil
                 || measuresFoodBefore(clause, in: parts(of: String(opening[..<comma]))) else { return false }
         return foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) != nil
@@ -135,7 +135,7 @@ enum FoodsBesideGarlic {
     private static func measuresFoodBefore(_ clause: String, in before: [String]) -> Bool {
         // With the clause, as the amount may be what makes the last part a food: "garlic, 3 eggs, rice, 400g".
         guard let opening = before.first, let foods = eachFood(of: before + [clause], first: Ingredient(baseQuantity: 0, unit: "", name: opening))?.foods,
-              foods.count > 1, let last = foods.last, last.baseQuantity > 0 else { return false }
+              let last = foods.last else { return false }
         return measured(last.withAmount(0, unit: ""), by: clause) != nil
     }
 
@@ -171,9 +171,8 @@ enum FoodsBesideGarlic {
         guard clause.range(of: rootAfterFood, options: options) != nil else { return [clause] }
         let two = clause.replacingOccurrences(of: rootAfterFood, with: "$1\n$2", options: options).components(separatedBy: "\n")
         let food = ingredient(from: two[0]), words = IngredientWordMatcher.words(in: two[0].lowercased())
-        guard food.baseQuantity > 0, weightUnits.contains(RecipeShoppingList.canonicalUnitKey(food.unit)), !namesRoot(two[0]),
-              Set(["and", "or", "with", "in", "plus"]).isDisjoint(with: words), !two[0].contains(where: { "&+".contains($0) }),
-              CategoryClassifier.categorize(food.writtenName) != "Other" else { return [clause] }
+        guard food.baseQuantity > 0, weightUnits.contains(RecipeShoppingList.canonicalUnitKey(food.unit)),
+              Set(["and", "or", "with", "in", "plus"]).isDisjoint(with: words), !two[0].contains(where: { "&+".contains($0) }) else { return [clause] }
         return two
     }
 
