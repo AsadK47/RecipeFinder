@@ -2551,6 +2551,10 @@ import Foundation
     @Test("Garlic's amount isn't the unmeasured food's before it", arguments: [
         ("basmati rice, 2 cloves garlic", "Basmati Rice 1, Garlic 2clove"), ("rice, garlic (10g)", "Rice 1, Garlic 2clove"),
         ("rice and 2 cloves garlic", "Rice 1, Garlic 2clove"), ("tomatoes, garlic, 2 cloves, basil", "Tomatoes 1, Garlic 2clove, Basil 1"),
+        ("mango chutney, garlic (2 cloves) and ginger (10g)", "Mango Chutney 1, Garlic 2clove, Ginger 10g"),
+        ("rice, 10g ginger plus 2 cloves garlic", "Rice 1, Ginger 10g, Garlic 2clove"),
+        ("mango chutney (homemade), garlic (2 cloves) and ginger (10g)", "Homemade Mango Chutney 1, Garlic 2clove, Ginger 10g"),
+        ("pesto (homemade), 1 onion, ginger (10g) and garlic (2 cloves)", "Homemade Pesto 1, Onion 1, Ginger 10g, Garlic 2clove"),
     ] as [(String, String)])
     func garlicsAmountIsNotTheFoodsBeforeIt(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
