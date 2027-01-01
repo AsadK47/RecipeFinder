@@ -2548,6 +2548,11 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Garlic that keeps its amount after a comma is saved in the recipe's own words, so a web refresh sees no change")
+    func garlicsAmountAfterACommaIsSavedAsWritten() {
+        #expect(IngredientLineParser.parse("200g strawberry jam (homemade), garlic, 2 cloves").name == "strawberry jam (homemade), garlic, 2 cloves")
+    }
+
     @Test("Garlic's amount isn't the unmeasured food's before it", arguments: [
         ("basmati rice, 2 cloves garlic", "Basmati Rice 1, Garlic 2clove"), ("rice, garlic (10g)", "Rice 1, Garlic 2clove"),
         ("rice and 2 cloves garlic", "Rice 1, Garlic 2clove"), ("tomatoes, garlic, 2 cloves, basil", "Tomatoes 1, Garlic 2clove, Basil 1"),
