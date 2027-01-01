@@ -398,9 +398,9 @@ enum CategoryClassifier {
             if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
             // Meat or fish in the note, unless it's what they're served with, keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
-            if let vegetable = pickledVegetable(in: normalized) {
-                let meat = meatBeside(normalized)
-                if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
+            if let pickles = pickledVegetable(in: normalized) {
+                let beside = meatBeside(normalized) ?? pickles.aisleBeside
+                if beside == nil || pickledFoods.contains(EnglishPlural.singular(pickles.vegetable)) { return beside ?? "Produce" }
             }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
@@ -789,8 +789,10 @@ enum CategoryClassifier {
               wordsBeforePickled.isSuperset(of: words[..<pickled]),
               joinsOnlyVegetables(words[(pickled + 1)...]) else { return false }
         if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
-        guard let best = mostSpecificMatch(in: words),
-              best.category == "Produce" || namesChilli(best.keyword, in: words) else { return false }
+        // The last food joined, or the "pepper" of "pickled peppers and onions" would answer with its spice.
+        let lastFood = Array(words[(pickled + 1)...].split(whereSeparator: foodJoiners.contains).last ?? [])
+        guard let best = mostSpecificMatch(in: lastFood),
+              best.category == "Produce" || namesChilli(best.keyword, in: lastFood) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
@@ -837,18 +839,21 @@ enum CategoryClassifier {
         return isPickledJar((["pickled"] + vegetable).joined(separator: " "))
     }
 
-    /// The last word of the vegetable in "homemade pickled peppers", "pickled peppers, opened" and "peppers, pickled, leftover", jar or not;
-    /// nil for meat, fish and a dish. What may stand before it is closed, as it is for the jar.
-    private static func pickledVegetable(in line: String) -> String? {
+    /// The last word of the vegetable in "homemade pickled peppers", "pickled peppers opened" and "peppers, pickled, leftover", jar or not,
+    /// with the aisle of meat, fish, eggs or cheese joined to it: "homemade pickled eggs and peppers". Nil for those alone and a dish.
+    /// What may stand before it is closed, as it is for the jar.
+    private static func pickledVegetable(in line: String) -> (vegetable: String, aisleBeside: String?)? {
         let line = line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
         let food = IngredientWordMatcher.words(in: foodClause(of: line))
+        // Said of a shop's jar, these would cut its year to days.
+        let isTheCooks = saysHomemade(line) || saysItWontKeep(IngredientWordMatcher.words(in: line))
         func describesIt(_ word: String) -> Bool {
-            wordsBeforePickled.contains(word) || isAmount(word) || wordsEndingAJar.contains(word) || wordsOfTheCook.contains(word)
+            wordsBeforePickled.contains(word) || isAmount(word) || saysItsTheCooks(word) || isTheCooks && wordsBeforeTheCooks.contains(EnglishPlural.singular(word))
         }
         let vegetable: [String]
         if let pickled = food.firstIndex(of: "pickled") {
             guard food[..<pickled].allSatisfy(describesIt) else { return nil }
-            vegetable = Array(food[(pickled + 1)...])
+            vegetable = Array(food[(pickled + 1)...].drop(while: describesIt).reversed().drop { saysItsTheCooks($0) || ["at", "over"].contains($0) }.reversed())
         } else {
             let parts = line.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
             // "Pepper, pickled onions" is two foods.
@@ -856,8 +861,23 @@ enum CategoryClassifier {
             vegetable = Array(parts[0].drop(while: describesIt))
             guard vegetable.count == 1 || mostSpecificMatch(in: vegetable)?.length == vegetable.count else { return nil }
         }
-        return isPickledJar((["pickled"] + vegetable).joined(separator: " ")) ? vegetable.last : nil
+        let foods = vegetable.split(whereSeparator: foodJoiners.contains)
+        let besides = foods.map { aisleOfFoodKeptForDays(Array($0)) }
+        let pickles = zip(foods, besides).filter { $1 == nil }.map { Array($0.0) }
+        guard isPickledJar("pickled " + pickles.map { $0.joined(separator: " ") }.joined(separator: " and ")) else { return nil }
+        let lastWords = pickles.compactMap(\.last)
+        return (lastWords.first { pickledFoods.contains(EnglishPlural.singular($0)) } ?? lastWords.last)
+            .map { ($0, besides.compactMap(\.self).first) }
     }
+
+    /// "Cockles", "sea bass", "eggs" and "goat's cheese", but not "cheese sandwich".
+    private static func aisleOfFoodKeptForDays(_ food: [String]) -> String? {
+        guard let last = food.last else { return nil }
+        return [aisleOfMeat(last), matchNamedLast(in: food)?.category].compactMap(\.self)
+            .first { freshMeatAndFishAisles.contains($0) || $0 == "Dairy & Eggs" }
+    }
+
+    private static func saysItsTheCooks(_ word: String) -> Bool { wordsEndingAJar.contains(word) || wordsOfTheCook.contains(word) }
 
     private static func namesFood(_ word: String) -> Bool {
         let singular = EnglishPlural.singular(word)
@@ -889,8 +909,10 @@ enum CategoryClassifier {
     private static let wordsEndingAJar: Set<String> = [
         "ahead", "chilled", "fresh", "freshly", "fridge", "left", "leftover", "made", "open", "opened", "own", "refrigerate", "refrigerated", "yesterday",
     ]
-    /// Before "pickled", beside `wordsEndingAJar`: "homemade", "home-made", "my own" and "quick".
-    private static let wordsOfTheCook: Set<String> = ["home", "homemade", "my", "quick"]
+    /// Beside "pickled", with `wordsEndingAJar`: "homemade", "home-made", "my own", "mum's" and "quick".
+    private static let wordsOfTheCook: Set<String> = ["home", "homemade", "mum", "my", "our", "quick", "s"]
+    /// Singular. Before "pickled" too, once the line says it's the cook's.
+    private static let wordsBeforeTheCooks: Set<String> = ["cup", "spicy", "tablespoon", "tbsp", "teaspoon", "tsp"]
     private static let pickleTimes: Set<String> = ["minute", "min", "mins", "hour", "h", "hr", "hrs", "day", "night", "overnight", "week", "month"]
 
     private static func isAmount(_ word: String) -> Bool {
