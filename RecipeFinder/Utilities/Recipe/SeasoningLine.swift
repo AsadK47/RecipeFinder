@@ -139,7 +139,8 @@ enum SeasoningLine {
         // A cut may be the next food's: "garlic, 10g chopped parsley".
         let end = #"(?="# + cutsInBracket + #"\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         // "Salt, garlic, 2 cloves, pepper" may mean the spice: between commas they're the garlic's when a cut, an amount or nothing follows.
-        let spice = #"(?![,;][^,;]*\bcloves?\s*[,;&+]\s*(?!\s|$|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
+        // Nobody says how big the spice is: "garlic, 2 fat cloves, butter 50g".
+        let spice = #"(?![,;][^,;]*(?<!\b(?:\#(cloveSizes.sorted().joined(separator: "|")))\s)\bcloves?\s*[,;&+]\s*(?!\s|$|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
         let opening = named + #"\s*+\(\s*+\#(cutsOpeningBracket)(?:\#(NumberText.about)\s*+)?"#
         let closing = cutsInBracket + #"\s*+\)"# + end
         return (opening + measureBeforeCloves + lowerInBracket + measure(weightWords + "|" + spoonWords) + secondMeasureInBracket + closing,
