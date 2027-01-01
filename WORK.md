@@ -24,9 +24,9 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2027-01-01 (17:35 run):** a food counted in rashers, fillets, stalks, heads or knobs after bare garlic, landed 3da5d2c7. Check main's Build & Test and TestFlight for it. Next free: (jj2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic, 1 onion, bacon, 6 rashers" and "garlic, 3 eggs, rice, 400g" drop the last food (the reviewer's largest remaining gap). Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Peppers by name alone** (Chillies (s)): "corno", "peppadew", "pimiento" and "piquillo" are keywords behind every other food, so "chicken with
+- **Peppers by name alone** (Chillies (s)): "corno di toro", "peppadew", "pimiento" and "piquillo" are keywords behind every other food, so "chicken with
   Peppadew" stays chicken. "Peppadew" and "piquillo" are the jar; "pimiento" is fresh, as in a Spanish recipe, unless the line says jar. "Pimento" alone
-  stays under Other: it's also allspice. "Toro" is no keyword: it's also tuna belly. **Pre-mortem:** (1) food that keeps days gets a jar's year →
+  stays under Other: it's also allspice. "Corno di toro" counts as one word, so it doesn't outweigh the chicken beside it. **Pre-mortem:** (1) food that keeps days gets a jar's year →
   `peppersByNameAloneGiveWay`, `freshChilliPepperKeepsForDays`; (2) a dish moves to the vegetables → `peppersByNameAloneGiveWay`; (3) a bundled
   line moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over

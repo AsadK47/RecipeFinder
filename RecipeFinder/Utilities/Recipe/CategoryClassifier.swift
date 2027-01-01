@@ -324,14 +324,14 @@ enum CategoryClassifier {
     /// What a pepper sold fresh may be called before the word "pepper", which alone is the spice. Not "hot", which may be either.
     private static let freshPepperKinds: Set<String> = [
         "anaheim", "assorted", "baby", "banana", "bullhorn", "cherry", "coloured", "cowhorn", "cubanelle", "eye", "fresno", "friggitelli",
-        "friggitello", "frying", "ghost", "hatch", "horn", "italian", "mini", "mixed", "naga", "orange", "padrón", "padron", "palermo",
+        "friggitello", "frying", "ghost", "hatch", "horn", "italian", "mini", "mixed", "naga", "orange", "padron", "padrón", "palermo",
         "pimento", "pimiento", "pointed", "purple", "rainbow", "ramiro", "reaper", "romano", "scorpion", "shishito", "snack", "snacking",
-        "stuffed", "sweet", "thai", "toro", "tricolour", "wax",
+        "stuffed", "sweet", "thai", "thin", "toro", "tricolour", "wax",
     ]
     /// Fresh by the plural alone: "long pepper" and "Turkish pepper" are spices too.
     private static let freshInThePlural: Set<String> = ["long", "turkish"]
     /// Peppers named without the word "pepper": "corno di toro", "pimientos", and "Peppadew" or "piquillo", sold in a jar.
-    private static let peppersByNameAlone = ["corno", "peppadew", "pimiento", "piquillo"]
+    private static let peppersByNameAlone = ["corno di toro", "peppadew", "pimiento", "piquillo"]
     /// Sold in a jar.
     private static let jarredPepperKinds: Set<String> = ["peppadew", "piquante", "piquanté", "piquillo"]
     /// Sold in a jar when the line says so, and fresh otherwise.
@@ -453,6 +453,9 @@ enum CategoryClassifier {
         }
         if let best, namesChilli(best.keyword, in: foodWords) {
             if let flavoured = flavouredFoodCategory(foodWords) { return flavoured }
+            // "Piquillos, stuffed with cod" keep a day, as cod does, and a "Peppadew burger" is meat.
+            if peppersByNameAlone.contains(best.keyword), let meat = meatNamedLastAisle(foodWords, in: lineWords)
+                ?? meatBeside(normalized) { return meat }
             if saysDriedChilli(foodWords, in: normalized) { return "Dried Spices & Seasonings" }
             return isJarOfPeppers(foodWords, in: normalized) ? "Canned & Jarred" : "Produce"
         }
@@ -789,8 +792,8 @@ enum CategoryClassifier {
     /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper" or "padron pepper".
     private static func namesChilli(_ keyword: String, in words: [String], peppers: [String] = freshPeppers) -> Bool {
         guard keyword == "pepper" else { return freshChillies.contains(keyword) || peppersByNameAlone.contains(keyword) }
-        // "Mixed sliced peppers" are mixed peppers, and "long thin peppers" long ones.
-        let uncut = words.filter { $0 != "thin" && !IngredientDescriptors.cuts.contains($0) }
+        // "Mixed sliced peppers" are mixed peppers.
+        let uncut = words.filter { !IngredientDescriptors.cuts.contains($0) }
         return peppers.contains { IngredientWordMatcher.matches(textWords: uncut, keyword: $0) }
             || peppers.count > chilliPeppers.count && zip(uncut, uncut.dropFirst()).contains { freshInThePlural.contains($0) && $1 == "peppers" }
     }
@@ -799,7 +802,8 @@ enum CategoryClassifier {
     /// keep for days.
     private static func isJarOfPeppers(_ words: [String], in line: String) -> Bool {
         let singular = words.map(EnglishPlural.singular)
-        let isInAJar = IngredientWordMatcher.words(in: line).contains { EnglishPlural.singular($0) == "jar" }
+        // Not "6 pimientos, to fill 2 jars".
+        let isInAJar = IngredientWordMatcher.words(in: line).prefix { !["for", "into", "to"].contains($0) }.contains { EnglishPlural.singular($0) == "jar" }
         let kinds = isInAJar ? jarredPepperKinds.union(peppersJarredOrFresh) : jarredPepperKinds
         let isNamed = singular.contains(where: kinds.contains)
         let describing = zip(words, singular).filter { !kinds.contains($1) && !wordsOfAPepperJar.contains($1) }.map(\.0)
@@ -834,13 +838,22 @@ enum CategoryClassifier {
         guard let pickled = words.firstIndex(of: "pickled"), let last = words.last,
               !food.contains(where: { "&+/".contains($0) }),
               wordsBeforePickled.isSuperset(of: words[..<pickled]),
-              joinsOnlyVegetables(words[(pickled + 1)...]) else { return false }
+              joinsOnlyVegetables(words[(pickled + 1)...]), !isPepperByNameBesideFreshFood(words[(pickled + 1)...]) else { return false }
         if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
         // "Pickled peppers and onions" would answer with the pepper's spice, which keeps a year too. "Red peppers" and "chilli peppers" have days, so they stay in.
         let named = answersWithTheSpice(words) ? words.filter { !pickledFoods.contains(EnglishPlural.singular($0)) } : words
         guard let best = mostSpecificMatch(in: named),
               best.category == "Produce" || namesChilli(best.keyword, in: named) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
+    }
+
+    /// "Pickled Peppadew and spinach" and "pickled stuffed Peppadew" keep for days, where "pickled sliced Peppadew and onions" are the jar.
+    private static func isPepperByNameBesideFreshFood(_ words: ArraySlice<String>) -> Bool {
+        let singular = words.map(EnglishPlural.singular)
+        guard peppersByNameAlone.contains(where: { IngredientWordMatcher.matches(textWords: singular, keyword: $0) }) else { return false }
+        let ofTheJar = pickledFoods.union(foodJoiners).union(wordsBeforePickled).union(wordsOfAPepperJar).union(IngredientDescriptors.cuts)
+            .union(peppersByNameAlone.flatMap(IngredientWordMatcher.words)).union(["onion"])
+        return !ofTheJar.isSuperset(of: singular)
     }
 
     /// "Peppers and onions" and "banana peppers and feta", but not "chilli peppers and onions".
@@ -1572,7 +1585,7 @@ enum CategoryClassifier {
         driedChillies.contains(keyword) || driedHerbs.contains(keyword)
             // "Turkey meat balls" are turkey, as "turkey meatballs" are.
             || keyword == "meat ball"
-            || ["golden syrup", "yeast extract"].contains(keyword)
+            || ["corno di toro", "golden syrup", "yeast extract"].contains(keyword)
     }
 
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
