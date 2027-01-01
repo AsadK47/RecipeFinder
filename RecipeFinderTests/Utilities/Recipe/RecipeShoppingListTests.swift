@@ -2562,6 +2562,31 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("A size for each piece, or a choice in a note or beside another food, doesn't keep garlic off the list", arguments: [
+        ("2 salmon fillets, 150g each, 1 garlic clove", "Salmon 2, Garlic 1clove"), ("2 salmon fillets, each about 150g, 1 garlic clove", "Salmon 2, Garlic 1clove"),
+        ("4 chicken thighs, about 100g/3½oz each, 15g ginger, 1 lime", "Chicken Thighs 4, Ginger 15g, Lime 1"), ("2 carrots, each cut into 4, 2 cloves garlic", "Carrots 2, Garlic 2clove"),
+        ("4 chicken breasts, about 200g each, skin on, 3 cloves garlic, 1 onion", "Chicken Breasts 4, Garlic 3clove, Onion 1"),
+        ("200g rice, cooked or raw, 2 cloves garlic", "Rice 200g, Garlic 2clove"), ("200g rice, 2 cloves garlic, crushed or grated, 1 onion", "Rice 200g, Garlic 2clove, Onion 1"),
+        ("1 onion, finely or roughly chopped, 15g ginger", "Onion 1, Ginger 15g"), ("1 onion, or 2 shallots, 2 cloves garlic", "Onion 1, Garlic 2clove"),
+        ("200g rice, 1 tbsp butter or oil, 2 cloves garlic", "Rice 200g, Butter Or Oil 1, Garlic 2clove"),
+        ("1 onion, leek or shallot, 2 cloves garlic", "Onion 1, Garlic 2clove"), ("200g rice, 2 cloves garlic, or more to taste, 1 onion", "Rice 200g, Garlic 2clove, Onion 1"),
+        ("200g rice, 100ml hot or cold water, 2 cloves garlic", "Rice 200g, Garlic 2clove"), ("1 chicken, 1.5kg or 3lb, 2 cloves garlic", "Chicken 1, Garlic 2clove"),
+        ("rice or quinoa, 2 cloves garlic", "Rice Or Quinoa 1, Garlic 2clove"),
+    ] as [(String, String)])
+    func aSizeOrAChoiceElsewhereKeepsGarlic(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A choice of garlic or another food, or one amount for several foods, keeps the line whole", arguments: [
+        "200g rice, 2 cloves garlic or 1 tsp garlic powder", "200g rice, 2 cloves garlic, or 1 tsp garlic powder", "200g rice, 1 tsp garlic powder or 2 cloves garlic",
+        "200g rice, garlic, ginger, 15g each", "200g rice, 15g each garlic and ginger", "200g rice, 1 tsp each cumin and coriander, 2 cloves garlic",
+    ])
+    func aChoiceOfGarlicKeepsTheLineWhole(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == ["Rice 200g"])
+    }
+
     @Test("A bracket that names a jar, or gives an amount to each food, keeps the line as it was", arguments: [
         ("1 tsp salt, garlic (2 cloves, or 1 tsp powder)", "Salt 1, Garlic 1"), ("1 tsp salt, garlic (2 cloves, 10g each)", "Salt 1, Garlic 1"),
         ("1 tsp salt, garlic (crushed)", "Salt 1, Garlic 1"), ("1 tsp salt, ginger (15g, chopped or ground)", "Salt 1"), ("1 tsp salt, ginger (ground, 5g)", "Salt 1"),
