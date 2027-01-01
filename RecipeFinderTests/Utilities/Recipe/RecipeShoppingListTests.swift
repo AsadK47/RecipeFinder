@@ -2507,6 +2507,47 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Garlic or ginger with its own amount lists beside any food, and so does each food after it", arguments: [
+        ("200g rice, garlic (10g)", "Rice 200g, Garlic 2clove"), ("2 carrots, 1 onion, garlic (2 cloves)", "Carrots 2, Onion 1, Garlic 2clove"),
+        ("400g tin tomatoes, garlic, 2 cloves, basil", "Canned Tomatoes 400g, Garlic 2clove, Basil 1"),
+        ("200g rice, 2 cloves garlic", "Rice 200g, Garlic 2clove"), ("200g rice and 2 cloves garlic", "Rice 200g, Garlic 2clove"),
+        ("garlic (2 cloves), 200g rice", "Garlic 2clove, Rice 200g"), ("2 cloves garlic, 200g rice", "Garlic 2clove, Rice 200g"),
+        ("200g rice; 2 cloves garlic; 1 onion", "Rice 200g, Garlic 2clove, Onion 1"), ("200g rice, 2 or 3 cloves garlic", "Rice 200g, Garlic 3clove"),
+        ("200g rice, 15g ginger", "Rice 200g, Ginger 15g"), ("ginger (2cm piece), 200g rice", "Ginger 1, Rice 200g"), ("200g rice, a thumb of ginger", "Rice 200g, Ginger 1"),
+        ("400g can chickpeas, drained, ginger (2cm piece), 1 lime", "Tinned Chickpeas 400g, Ginger 1, Lime 1"),
+        ("200g peas (frozen), garlic (10g)", "Frozen Peas 200g, Garlic 2clove"),
+        ("200g chicken thighs, skin on, garlic (2 cloves), salt and pepper", "Chicken Thighs 200g, Garlic 2clove, Salt 1, Black Pepper 1"),
+        ("200g rice, juice of 1 lemon, 2 cloves garlic", "Rice 200g, Lemon 1, Garlic 2clove"),
+        ("200g rice, 1 garlic clove, a handful of parsley, salt to taste", "Rice 200g, Garlic 1clove, Parsley 1bunch, Salt 1"),
+        ("200G RICE, GARLIC (2 CLOVES)", "Rice 200g, Garlic 2clove"),
+    ] as [(String, String)])
+    func measuredGarlicListsBesideAnyFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Garlic's amount isn't the unmeasured food's before it", arguments: [
+        ("basmati rice, 2 cloves garlic", "Basmati Rice 1, Garlic 2clove"), ("rice, garlic (10g)", "Rice 1, Garlic 2clove"),
+    ] as [(String, String)])
+    func garlicsAmountIsNotTheFoodsBeforeIt(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == 0)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A note beside garlic is no food to buy, and garlic that may be a flavour or a choice isn't split off", arguments: [
+        ("200g rice, rinsed until the water runs clear, 2 cloves garlic", "Rice 200g, Garlic 2clove"), ("1 chicken, 1.5kg, 2 cloves garlic", "Chicken 1, Garlic 2clove"),
+        ("400g chickpeas, 240g drained weight, 2 cloves garlic", "Chickpeas 400g, Garlic 2clove"), ("200g mushrooms, shiitake, 2 cloves garlic", "Mushrooms 200g, Garlic 2clove"),
+        ("1 cup rice, 2 cups water, 1 clove garlic", "Rice 1cup, Garlic 1clove"), ("200g flour, plus 1 tbsp for dusting, 2 cloves garlic", "Flour 200g, Garlic 2clove"),
+        ("2 garlic cloves, crushed with 1/2 tsp salt", "Garlic Cloves 2"), ("2 cloves garlic, 1 minced and 1 for rubbing the bread", "Garlic 2clove"),
+        ("200g rice, garlic (10g) or ginger", "Rice 200g"), ("200g rice, 15g ginger biscuits", "Rice 200g"), ("200g garlic bread, 1 tbsp oil", "Garlic Bread 200g"),
+        ("1 pack naan, garlic and coriander, 200g", "Naan 1pack"), ("1 cup rice, garlic, 2 cloves, 1 cinnamon stick", "Rice 1cup"),
+    ] as [(String, String)])
+    func aNoteOrAFlavourIsNotSplitOff(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("A bracket that names a jar, or gives an amount to each food, keeps the line as it was", arguments: [
         ("1 tsp salt, garlic (2 cloves, or 1 tsp powder)", "Salt 1, Garlic 1"), ("1 tsp salt, garlic (2 cloves, 10g each)", "Salt 1, Garlic 1"),
         ("1 tsp salt, garlic (crushed)", "Salt 1, Garlic 1"), ("1 tsp salt, ginger (15g, chopped or ground)", "Salt 1"), ("1 tsp salt, ginger (ground, 5g)", "Salt 1"),
