@@ -797,10 +797,13 @@ enum CategoryClassifier {
         return isPickledJar((["pickled"] + vegetable).joined(separator: " "))
     }
 
-    /// "To serve with chicken", "drained" and "1 jar".
+    /// "To serve with chicken", "drained" and "1 jar", but not "for 1 hour", which is the cook pickling it.
     private static func keepsItAJar(_ note: [String]) -> Bool {
-        ["to", "for"].contains(note.first) || note.allSatisfy { SoldPickled.noteWords.contains($0) || isAmount($0) }
+        guard pickleTimes.isDisjoint(with: note.map(EnglishPlural.singular)) else { return false }
+        return ["to", "for"].contains(note.first) || note.allSatisfy { SoldPickled.noteWords.contains($0) || isAmount($0) }
     }
+
+    private static let pickleTimes: Set<String> = ["minute", "min", "hour", "hr", "day", "night", "overnight", "week", "month"]
 
     private static func isAmount(_ word: String) -> Bool {
         let unit = EnglishPlural.singular(word)
