@@ -323,18 +323,22 @@ enum CategoryClassifier {
     ]
     /// What a pepper sold fresh may be called before the word "pepper", which alone is the spice. Not "long", a spice too, nor "hot", which may be either.
     private static let freshPepperKinds: Set<String> = [
-        "anaheim", "baby", "banana", "cherry", "cubanelle", "eye", "fresno", "friggitelli", "friggitello", "ghost", "hatch", "mini",
-        "mixed", "naga", "orange", "padron", "padrón", "pointed", "rainbow", "ramiro", "reaper", "romano", "shishito", "sweet", "thai", "wax",
+        "anaheim", "assorted", "baby", "banana", "cherry", "coloured", "cubanelle", "eye", "fresno", "friggitelli", "friggitello",
+        "ghost", "hatch", "mini", "mixed", "naga", "orange", "padron", "padrón", "palermo", "pointed", "purple", "rainbow", "ramiro",
+        "reaper", "romano", "scorpion", "shishito", "snack", "snacking", "sweet", "thai", "tricolour", "wax",
     ]
-    private static let freshPeppers = freshChillies.union(freshPepperKinds).map { $0 + " pepper" }
+    private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
+    private static let freshPeppers = chilliPeppers + freshPepperKinds.map { $0 + " pepper" }
     /// Words in a chilli's name that say it's dried: how it's sold, or a chilli known only that way.
     private static let driedWords: Set<String> = [
         "dried", "dry", "dehydrated", "ground", "powder", "powdered", "flake", "flaked", "granule", "thread", "seasoning",
         "smoked", "aleppo", "arbol", "pasilla",
+        // Peppercorns from a grinder, and blends: "mixed pepper grinder", "orange pepper rub".
+        "blend", "cracked", "grinder", "mill", "milled", "rub", "spice",
     ]
     /// What a note after the name may say of a dried chilli ("dried and crushed"). "Washed and dried" is a fresh one.
-    private static let driedNoteOpeners: Set<String> = ["dried", "ground"]
-    private static let driedNoteWords: Set<String> = ["dried", "ground", "and", "crushed", "whole"]
+    private static let driedNoteOpeners: Set<String> = ["dried", "ground", "cracked", "milled"]
+    private static let driedNoteWords: Set<String> = driedNoteOpeners.union(["and", "crushed", "whole"])
 
     /// Herbs sold dried, one word like `driedChillies`: the jar isn't with the fresh leaf, "chicken with dried thyme" is chicken.
     private static let driedHerbs: Set<String> = [
@@ -769,9 +773,9 @@ enum CategoryClassifier {
                                        "vegetable", "falafel", "fruit", "chard", "red kidney"]
 
     /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper" or "padron pepper".
-    private static func namesChilli(_ keyword: String, in words: [String]) -> Bool {
+    private static func namesChilli(_ keyword: String, in words: [String], peppers: [String] = freshPeppers) -> Bool {
         if keyword == "pepper" {
-            return freshPeppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+            return peppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
         }
         return freshChillies.contains(keyword)
     }
@@ -788,7 +792,9 @@ enum CategoryClassifier {
         return words.contains { driedWords.contains(EnglishPlural.singular($0)) }
             || driedChillies.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
             || notes.contains { note in
-                note.first.map(driedNoteOpeners.contains) == true && driedNoteWords.isSuperset(of: note)
+                // "Freshly ground" is, but "freshly crushed" may be a fresh one.
+                let said = note.drop { $0 == "freshly" }
+                return said.first.map(driedNoteOpeners.contains) == true && driedNoteWords.isSuperset(of: said)
             }
     }
 
@@ -808,10 +814,10 @@ enum CategoryClassifier {
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
-    /// "Peppers and onions", but not "chilli peppers and onions".
+    /// "Peppers and onions" and "banana peppers and feta", but not "chilli peppers and onions".
     private static func answersWithTheSpice(_ words: [String]) -> Bool {
         guard let best = mostSpecificMatch(in: words) else { return false }
-        return best.category == "Dried Spices & Seasonings" && !namesChilli(best.keyword, in: words)
+        return best.category == "Dried Spices & Seasonings" && !namesChilli(best.keyword, in: words, peppers: chilliPeppers)
     }
 
     /// "Pickled onions, sliced" are the jar. "Pickled onions, leftover" and "pickled onions, cockles" aren't, so every note must be one
