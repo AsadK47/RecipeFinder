@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · "Onions, pickled" is a jar only when nothing else is on the line (Pickled food (g), c2138719)
+`CategoryClassifier.isPickledInItsNote` takes closed lists on both sides: before the vegetable only `wordsBeforePickled` and amounts, after "pickled" only `SoldPickled.noteWords`, amounts, or a use ("to serve", "for the burgers") that names no time. An unknown word keeps the fresh date, because a wrong 3 days costs a glance and a wrong year may cost a stomach. Rejected: lists of words to refuse ("fresh", "leftover"), the first version, which both reviewers got past.
+
 ## 2027-01-01 · "Or" keeps a line whole only where the choice is unclear (Foods with no aisle (dp2), 7688d37c)
 `FoodsBesideGarlic` reads "each" and "or" one comma part at a time. "Each" passes only as a size or cut of a measured food before it (`noteOnEach`); any other shares one amount, so the line stays whole. "Or" stays whole when its part names garlic or ginger, says powder or paste right after them, or reaches past its commas ("tofu, or prawns", "chicken, beef or vegetable stock"); elsewhere the food lists as it does alone ("Butter Or Oil"). Rejected: picking one side of a choice, since the line doesn't say which to buy.
 
