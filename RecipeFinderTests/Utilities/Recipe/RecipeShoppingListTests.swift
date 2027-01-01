@@ -2562,6 +2562,8 @@ import Foundation
         ("garlic, about 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, 400-500g spaghetti", "Garlic 1, Spaghetti 500g"), ("garlic, 1,000g spaghetti", "Garlic 1, Spaghetti 1000g"),
         ("garlic, 1kg mussels", "Garlic 1, Mussels 1kg"), ("garlic, 200ml double cream", "Garlic 1, Double Cream 200ml"), ("garlic, 100g parmesan, grated", "Garlic 1, Parmesan 100g"),
         ("garlic, 400g tin tomatoes", "Garlic 1, Canned Tomatoes 400g"), ("garlic, 2 x 400g tins tomatoes", "Garlic 1, Canned Tomatoes 800g"),
+        ("garlic, and 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, plus 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, 400g frozen peas", "Garlic 1, Frozen Peas 400g"),
+        ("garlic, ginger and chilli, 400g rice", "Garlic 1, Rice 400g"), ("ginger, garlic and chilli, 400g rice", "Ginger 1, Rice 400g"),
         ("garlic, 2 carrots", "Garlic 1, Carrots 2"), ("garlic, 1 tbsp butter, 400g spaghetti", "Garlic 1, Butter 1, Spaghetti 400g"),
         ("ginger, 400g rice", "Ginger 1, Rice 400g"), ("garlic, ginger, 400g rice", "Garlic 1, Ginger 1, Rice 400g"), ("garlic, basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"),
         ("garlic and basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"), ("garlic & ginger, 500g chicken", "Garlic 1, Ginger 1, Chicken 500g"),
@@ -2575,6 +2577,11 @@ import Foundation
     @Test("An amount after garlic that names no other food stays the garlic's", arguments: [
         ("garlic, 15g", "Garlic 3clove"), ("garlic, 15g minced", "Garlic 3clove"), ("garlic, 15g, 400g spaghetti", "Garlic 3clove, Spaghetti 400g"),
         ("garlic, 20g, crushed, 400g spaghetti", "Garlic 4clove, Spaghetti 400g"), ("garlic, 2 cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"),
+        ("garlic, 20g or 4 cloves", "Garlic 4clove"), ("garlic, 20g about 4 cloves", "Garlic 4clove"), ("garlic, 10g / 2 cloves", "Garlic 2clove"),
+        ("garlic, 20g ~4 cloves, 400g spaghetti", "Garlic 4clove, Spaghetti 400g"), ("garlic, 2 tiny cloves", "Garlic 1"), ("garlic, 2 frozen cubes", "Garlic 1"),
+        ("garlic, 15g garlic, 400g spaghetti", "Garlic 3clove, Spaghetti 400g"), ("garlic, minced, 2 cloves garlic, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"),
+        ("garlic and basil, 2 cloves, 400g rice", "Garlic 2clove, Basil 1, Rice 400g"), ("ginger, 1 inch, 400g rice", "Ginger 1inch, Rice 400g"),
+        ("garlic, 20g/0.7oz, 400g rice", "Garlic 4clove, Rice 400g"), ("garlic, 00 flour", "Garlic 1"),
         ("garlic, 1 tbsp minced", "Garlic 1"), ("garlic, 100g peeled weight", "Garlic 100g"), ("garlic, 20g (about 4 cloves)", "Garlic 4clove"),
         ("garlic bread, 400g spaghetti", "Garlic Bread 400g"), ("garlic or ginger, 400g spaghetti", "Garlic Or Ginger 400g"),
     ] as [(String, String)])
