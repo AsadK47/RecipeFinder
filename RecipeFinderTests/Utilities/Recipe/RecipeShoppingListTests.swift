@@ -2649,8 +2649,27 @@ import Foundation
         ("2 cloves garlic, bacon, 6 rashers", "Garlic 2clove, Bacon Rashers 6"), ("garlic, 4 cod fillets, 150g each", "Garlic 1, Cod 4"),
         ("garlic, chicken, boneless, 4 thighs", "Garlic 1, Chicken Thighs 4"), ("garlic, bacon rashers, 6 rashers", "Garlic 1, Bacon Rashers 6"),
         ("garlic, chicken, 4 breast fillets", "Garlic 1, Chicken Breast Fillets 4"), ("garlic, cod, 4 fillets skin on", "Garlic 1, Cod 4"), ("garlic, cod, 4 x 150g fillets", "Garlic 1, Cod 600g"),
+        ("garlic, beef, 400g lean minced", "Garlic 1, Ground Beef 400g"), ("garlic, turkey, 500g minced", "Garlic 1, Ground Turkey 500g"), ("garlic, smoked salmon, 200g smoked", "Garlic 1, Smoked Salmon 200g"),
     ] as [(String, String)])
     func aCountOfPiecesAfterALaterFoodIsThatFoods(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("After bare garlic, a food is counted in any piece it comes in", arguments: [
+        ("garlic, pork, 4 fillets", "Garlic 1, Pork Fillets 4"), ("garlic, lamb, 8 chops", "Garlic 1, Lamb Chops 8"), ("garlic, veal, 4 cutlets", "Garlic 1, Veal Cutlets 4"),
+        ("garlic, lamb, 2 legs", "Garlic 1, Lamb Legs 2"), ("garlic, lamb, 4 shanks", "Garlic 1, Lamb Shanks 4"), ("garlic, lamb, 2 racks", "Garlic 1, Lamb Racks 2"),
+        ("garlic, duck, 2 legs", "Garlic 1, Duck Legs 2"), ("garlic, chicken, 8 drumsticks", "Garlic 1, Chicken Drumsticks 8"), ("garlic, chicken, 12 wings", "Garlic 1, Chicken Wings 12"),
+        ("garlic, turkey, 4 fillets", "Garlic 1, Turkey Fillets 4"), ("garlic, monkfish, 2 tails", "Garlic 1, Monkfish Tails 2"), ("garlic, squid, 4 tubes", "Garlic 1, Squid Tubes 4"),
+        ("garlic, kale, 6 leaves", "Garlic 1, Kale Leaves 6"), ("garlic, corn, 2 cobs", "Garlic 1, Corn Cobs 2"), ("garlic, corn, 2 ears", "Garlic 1, Corn Ears 2"),
+        ("garlic, lemongrass, 2 stalks", "Garlic 1, Lemongrass Stalks 2"), ("garlic, noodles, 4 nests", "Garlic 1, Noodle Nests 4"), ("garlic, cauliflower, 1 head", "Garlic 1, Cauliflower 1"),
+        ("garlic, cabbage, 2 heads", "Garlic 1, Cabbage 2"), ("garlic, steak, 400g lean", "Garlic 1, Lean Steak 400g"), ("garlic, lettuce, 1 head", "Garlic 1, Lettuce 1"),
+        ("garlic, celery, 1 head", "Garlic 1, Celery 1"), ("garlic, pak choi, 2 heads", "Garlic 1, Pak Choi 2"), ("garlic, bok choy, 2 heads", "Garlic 1, Bok Choy 2"),
+        ("garlic, fennel, 2 heads", "Garlic 1, Fennel 2"), ("garlic, bacon, 6 unsmoked rashers", "Garlic 1, Unsmoked Bacon Rashers 6"), ("garlic, bacon, 6 streaky rashers", "Garlic 1, Streaky Bacon Rashers 6"),
+        ("garlic, bacon, 6 thick rashers", "Garlic 1, Bacon Rashers 6"), ("garlic, bacon, 6 thin rashers", "Garlic 1, Bacon Rashers 6"), ("garlic, chicken, 4 boneless thighs", "Garlic 1, Chicken Thighs 4"),
+        ("garlic, chicken, 4 thighs bone in", "Garlic 1, Chicken Thighs 4"),
+    ] as [(String, String)])
+    func aFoodIsCountedInThePiecesItComesIn(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
@@ -2659,6 +2678,9 @@ import Foundation
         ("garlic and basil, 2 heads, 400g rice", "Garlic 1, Basil 1, Rice 400g"),
         ("2 cloves garlic, rice, 4 fillets", "Garlic 2clove, Rice 1"), ("2 cloves garlic, onion, 1 head", "Garlic 2clove, Onion 1"),
         ("2 cloves garlic, 200g salmon, 2 fillets", "Garlic 2clove, Salmon 200g"), ("garlic, beef mince, 400g steak", "Garlic 1, Ground Beef 1, Steak 400g"),
+        ("garlic, 1 lemon, parsley and mint, 10g each", "Garlic 2clove, Lemon 1, Parsley 1, Mint 1"), ("garlic, 4 cod fillets, skinless, 150g each", "Garlic 1, Cod 4"),
+        ("2 cloves garlic, onion and celery, 2 stalks", "Garlic 2clove, Onion And Celery 1"), ("2 cloves garlic, leek and bacon, 200g smoked", "Garlic 2clove, Leek And Bacon 1"),
+        ("2 cloves garlic, chicken thighs, 4 drumsticks", "Garlic 2clove, Chicken Thighs 1, Drumsticks 4"), ("ginger, sesame oil, 1 knob", "Ginger 1"),
     ] as [(String, String)])
     func aCountOfOtherPiecesMovesNowhere(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
