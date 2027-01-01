@@ -2520,6 +2520,11 @@ import Foundation
         ("200g rice, juice of 1 lemon, 2 cloves garlic", "Rice 200g, Lemon 1, Garlic 2clove"),
         ("200g rice, 1 garlic clove, a handful of parsley, salt to taste", "Rice 200g, Garlic 1clove, Parsley 1bunch, Salt 1"),
         ("200G RICE, GARLIC (2 CLOVES)", "Rice 200g, Garlic 2clove"),
+        ("1 onion, 2 spring onions, 200g rice, 2 cloves garlic", "Onion 1, Spring Onions 2, Rice 200g, Garlic 2clove"),
+        ("200g rice, 2 cloves garlic, 1 tbsp extra virgin olive oil", "Rice 200g, Garlic 2clove, Olive Oil 1"),
+        ("200g rice, 2 cloves garlic, 1 tin tuna in oil", "Rice 200g, Garlic 2clove, Tuna In Oil 1can"),
+        ("200g gnocchi, 1 garlic clove, parmesan", "Gnocchi 200g, Garlic 1clove, Parmesan 1"), ("2 carrots, onion, garlic (2 cloves)", "Carrots 2, Onion 1, Garlic 2clove"),
+        ("200g rice, 2 cloves garlic, 200ml coconut water", "Rice 200g, Garlic 2clove, Coconut Water 200ml"),
     ] as [(String, String)])
     func measuredGarlicListsBesideAnyFood(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2528,6 +2533,7 @@ import Foundation
 
     @Test("Garlic's amount isn't the unmeasured food's before it", arguments: [
         ("basmati rice, 2 cloves garlic", "Basmati Rice 1, Garlic 2clove"), ("rice, garlic (10g)", "Rice 1, Garlic 2clove"),
+        ("rice and 2 cloves garlic", "Rice 1, Garlic 2clove"), ("tomatoes, garlic, 2 cloves, basil", "Tomatoes 1, Garlic 2clove, Basil 1"),
     ] as [(String, String)])
     func garlicsAmountIsNotTheFoodsBeforeIt(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2542,6 +2548,14 @@ import Foundation
         ("2 garlic cloves, crushed with 1/2 tsp salt", "Garlic Cloves 2"), ("2 cloves garlic, 1 minced and 1 for rubbing the bread", "Garlic 2clove"),
         ("200g rice, garlic (10g) or ginger", "Rice 200g"), ("200g rice, 15g ginger biscuits", "Rice 200g"), ("200g garlic bread, 1 tbsp oil", "Garlic Bread 200g"),
         ("1 pack naan, garlic and coriander, 200g", "Naan 1pack"), ("1 cup rice, garlic, 2 cloves, 1 cinnamon stick", "Rice 1cup"),
+        ("1 chicken, 1.5kg chicken, 2 cloves garlic", "Chicken 1, Garlic 2clove"), ("800g potatoes, 4 medium potatoes, 2 cloves garlic", "Potatoes 800g, Garlic 2clove"),
+        ("200g rice, 200ml boiling water, 2 cloves garlic", "Rice 200g, Garlic 2clove"),
+        ("200g prawns, 20g garlic, about 4 cloves", "Prawns 200g, Garlic 4clove"), ("500g pasta, penne, 2 cloves garlic", "Pasta 500g, Garlic 2clove"),
+        ("250g noodles, egg, 2 cloves garlic", "Noodles 250g, Garlic 2clove"), ("500g carrots, about 4 carrots, 20g ginger", "Carrots 500g, Ginger 20g"),
+        ("200g salmon, 2 salmon fillets, 2 cloves garlic", "Salmon 200g, Garlic 2clove"), ("1 lemon, 2 tbsp juice, 2 cloves garlic", "Lemon 1, Garlic 2clove"),
+        ("500g chicken, tossed in 2 tbsp flour and 1 tsp paprika, 2 garlic cloves", "Chicken 500g, Garlic 2clove"),
+        ("250g butter, 50g oil if vegan, 1 garlic clove", "Butter 250g, Garlic 1clove"), ("200g rice, 2 cloves garlic, not butter", "Rice 200g, Garlic 2clove"),
+        ("200g rice, 1 tsp garlic, dried", "Rice 200g"), ("200g rice, 15g ginger, ground", "Rice 200g"),
     ] as [(String, String)])
     func aNoteOrAFlavourIsNotSplitOff(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
