@@ -2687,6 +2687,39 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Beside garlic, a food and its amount after one with an amount of its own is another food", arguments: [
+        ("garlic, 3 eggs, rice, 400g", "Garlic 1, Eggs 3, Rice 400g"), ("GARLIC, 3 EGGS, RICE, 400G", "Garlic 1, Eggs 3, Rice 400g"),
+        ("2 cloves garlic, 1 onion, rice, 400g", "Garlic 2clove, Onion 1, Rice 400g"), ("garlic, 1 onion, bacon, 6 rashers", "Garlic 1, Onion 1, Bacon Rashers 6"),
+        ("1 onion, rice, 400g, 2 cloves garlic", "Onion 1, Rice 400g, Garlic 2clove"), ("garlic, 1 onion, chopped, rice, 400g", "Garlic 1, Onion 1, Rice 400g"),
+        ("garlic, 1 onion, carrots, 200g", "Garlic 1, Onion 1, Carrots 200g"), ("garlic, 500g beef, bacon, 6 rashers", "Garlic 1, Beef 500g, Bacon Rashers 6"),
+        ("garlic, 200g pasta, prawns, 200g", "Garlic 1, Pasta 200g, Prawns 200g"), ("garlic, 4 chicken thighs, rice, 300g", "Garlic 1, Chicken Thighs 4, Rice 300g"),
+        ("garlic, 1 onion, rice, 400g, prawns, 200g", "Garlic 1, Onion 1, Rice 400g, Prawns 200g"), ("garlic, 1 onion, butter, 50g, 200g peas", "Garlic 1, Onion 1, Butter 50g, Peas 200g"),
+        ("ginger, 1 onion, rice, 400g", "Ginger 1, Onion 1, Rice 400g"), ("garlic, 1 onion, steak, 400g", "Garlic 1, Onion 1, Steak 400g"),
+        ("garlic, 500ml stock, rice, 400g", "Garlic 1, Stock 500ml, Rice 400g"), ("garlic, 1 tin tomatoes, spaghetti, 400g", "Garlic 1, Tomatoes 1can, Spaghetti 400g"),
+        ("garlic, 2 cod fillets, carrots, 200g", "Garlic 1, Cod 2, Carrots 200g"), ("garlic, 1 red pepper, peas, 100g", "Garlic 1, Red Pepper 1, Peas 100g"),
+        ("garlic, 500ml stock, bacon, 6 rashers", "Garlic 1, Stock 500ml, Bacon Rashers 6"), ("garlic, 200g cheddar cheese, parmesan, 50g", "Garlic 1, Cheddar Cheese 200g, Parmesan 50g"),
+    ] as [(String, String)])
+    func aFoodWithItsAmountAfterAMeasuredFoodIsAnother(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Beside garlic, the kind or part of a food with an amount, and a second amount, stay a note on it", arguments: [
+        ("garlic, 1 tin tomatoes, plum, 400g", "Garlic 1, Tomatoes 1can"), ("garlic, 500g pasta, penne, 500g", "Garlic 1, Pasta 500g"),
+        ("garlic, 200g cheese, cheddar, 200g", "Garlic 1, Cheese 200g"), ("garlic, 4 sausages, pork, 400g", "Garlic 1, Sausages 4"),
+        ("garlic, 500ml stock, chicken, 500ml", "Garlic 1, Stock 500ml"), ("garlic, 1 tin milk, coconut, 400ml", "Garlic 1, Milk 1can"),
+        ("garlic, 200g noodles, egg, 200g", "Garlic 1, Noodles 200g"), ("garlic, 500g beef, brisket, 500g", "Garlic 1, Beef 500g"),
+        ("garlic, 4 chicken thighs, chicken, 600g", "Garlic 1, Chicken Thighs 4"), ("garlic, 1 pomegranate, seeds, 50g", "Garlic 1, Pomegranate 1"),
+        ("garlic, 1 tin beans, kidney, 400g", "Garlic 1, Beans 1can"), ("garlic, 200g fish, cod, 200g", "Garlic 1, Fish 200g"),
+        ("garlic, 2 steaks, tuna, 300g", "Garlic 1, Steaks 2"), ("garlic, 200g chocolate, milk, 200g", "Garlic 1, Chocolate 200g"), ("garlic, 500g beef, mince, 500g", "Garlic 1, Beef 500g"),
+        ("garlic, 1 stock cube, chicken, 10g", "Garlic 1, Stock Cube 1"), ("garlic, 1 pack ravioli, spinach and ricotta, 300g", "Garlic 1, Ravioli 1pack"),
+        ("garlic, 200g ice cream, vanilla, 200g", "Garlic 1, Ice Cream 200g"), ("garlic, 1 lemon, zest and juice, 30ml", "Garlic 1, Lemon 1"),
+    ] as [(String, String)])
+    func aKindOfAMeasuredFoodIsNoOtherFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Garlic keeps its own count, and garlic or ginger joined to a measured food lists apart", arguments: [
         ("garlic, one head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"), ("garlic, a head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"),
         ("garlic, two cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"), ("garlic, 2 fat cloves, butter 50g", "Garlic 2clove, Butter 50g"),
