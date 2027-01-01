@@ -270,8 +270,11 @@ enum IngredientLineParser {
         // A name that still opens with "about" ("about 70% dark chocolate") is parsed again by the list, which would come back here for good.
         let opensWithAbout = parseKeepingAsides(made).name.range(of: #"^\s*"# + NumberText.about, options: [.regularExpression, .caseInsensitive]) != nil
         guard !opensWithAbout, kept.filter({ $0 == "(" }).count > made.filter({ $0 == "(" }).count,
-              case let foods = RecipeShoppingList.items(from: readKeepingAsides(made)), foods.count > 1 else { return nil }
-        let kinds = RecipeShoppingList.items(from: readKeepingAsides(kept))
+              case let (plain, telling) = (readKeepingAsides(made), readKeepingAsides(kept)),
+              // A kept bracket can lift a later food's amount onto the jam: "mango chutney (homemade), butter, 5g garlic (dried), 2 cloves garlic".
+              plain.baseQuantity == telling.baseQuantity, plain.unit == telling.unit,
+              case let foods = RecipeShoppingList.items(from: plain), foods.count > 1 else { return nil }
+        let kinds = RecipeShoppingList.items(from: telling)
         // "Peas" and "Frozen Peas".
         return kinds.count == foods.count && zip(kinds, foods).allSatisfy { $0.name.hasSuffix($1.name) } ? kept : nil
     }
