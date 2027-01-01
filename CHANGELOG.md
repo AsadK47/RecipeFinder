@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Long, Italian and Turkish peppers sit with the vegetables · 420dd95d
+- For you: long, Italian, Turkish, pimento and bullhorn peppers now sit under Produce with a use-by date in days, and piquillo and Peppadew peppers sit with the jars.
+- Behind the build: two reviews caught "romano peppers or piquillo peppers" getting a jar's year before it shipped.
+
 ## 2027-01-01 · Rashers, fillets and stalks count for their own food · 3da5d2c7
 - For you: "garlic, bacon, 6 rashers", "garlic, celery, 2 stalks" and "garlic, beef, 400g lean" now put each food on Groceries with its own amount.
 - Behind the build: two reviews caught "onion and celery, 2 stalks" being counted as one food before it shipped.
