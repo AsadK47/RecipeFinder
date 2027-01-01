@@ -375,6 +375,9 @@ struct CategoryClassifierSpecificityTests {
         ("Pickled Pork and Vegetables", "Meat"), ("Pickled Herring and Gherkins", "Seafood"),
         ("Korean Pickled Beef with Vegetables", "Meat"), ("Pickled Cockles and Samphire", "Other"),
         ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Other"), ("Quick Pickled Vegetables", "Other"),
+        ("Pickled Dill Gherkins", "Canned & Jarred"), ("Pickled Sandwich Gherkins", "Canned & Jarred"),
+        ("Pickled Onions or Gherkins", "Canned & Jarred"), ("Pickled Silverskin Onions and Gherkins", "Canned & Jarred"),
+        ("Pickled Red and Green Peppers", "Canned & Jarred"), ("Pickled Jalapeños and Onions", "Canned & Jarred"),
     ])
     func pickledFoodIsAJar(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
