@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-01 Pickled food (k), a note after "pickled onions" that ends the jar's year: `agent/pickled-with-a-note`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-01 (04:35 run):** garlic's or ginger's bracketed amount beside homemade jam, pesto or passata, landed bfd70ba5. Check main's Build & Test and TestFlight for it. Next free: (ec2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g tuna (canned)" beside homemade jam lists plain Tuna, or (k) of *Pickled food*, "pickled onions, leftover" keeps a jar's year. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (05:35 run):** a note after "pickled onions" that ends the jar's year, landed c1adda1d. Check main's Build & Test and TestFlight for it. Next free: (ec2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g tuna (canned)" beside homemade jam lists plain Tuna, or (o) of *Pickled food*, "homemade pickled peppers" date 360 days. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2027-01-01 (04:35 run):** garlic's or ginger's bracketed amount beside homemade jam, pesto or passata, landed bfd70ba5.
 
 **Done 2027-01-01 (03:35 run):** "onions, pickled" and "vegetables, pickled" typed file as a jar, landed c2138719.
-
-**Done 2027-01-01 (02:35 run):** garlic or ginger lists beside a size for each or a choice elsewhere, landed 7688d37c.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over

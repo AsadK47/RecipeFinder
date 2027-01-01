@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Opened and leftover pickles get a date in days · c1adda1d
+- For you: "pickled onions, leftover" and "pickled gherkins, opened" now get a use-by date in days, while "pickled gherkins, sliced" keeps a jar's year.
+- Behind the build: a review caught "pickled vegetables, chopped chicken" getting the vegetables' 3 days instead of the chicken's 1 before it shipped.
+
 ## 2027-01-01 · Garlic lists beside homemade jam and pesto · bfd70ba5
 - For you: "200g strawberry jam (homemade), garlic (2 cloves)" now puts both on Groceries, each with its own amount, and so do lines with homemade pesto, passata or chutney.
 - Behind the build: a review caught "mango chutney (homemade), garlic (2 cloves) and ginger (10g)" giving the chutney the garlic's 2 cloves before it shipped.

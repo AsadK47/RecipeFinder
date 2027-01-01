@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · Every note after "pickled onions" must be one a jar can have (Pickled food (k), c1adda1d)
+`CategoryClassifier.isPickledJarWithItsNotes` reads the notes the food clause leaves out. Each word must be in a closed list (cuts, amounts, brine, "shop-bought"), and the whole line may hold no time and no word for opened, chilled or the cook's own. After "to", "for" or "if" any other word passes, because what it's served with doesn't matter. A pickled vegetable whose note ends the jar is Produce, 3 days: gherkins alone have no aisle, so no date, and peppers are a spice with a year. Meat or fish in the note skips that and files as it did. Accepted: a brand in brackets gives 3 days. Rejected: refusing "leftover" and "cockles" by name, which the next word gets past; sharing the list with "onions, pickled", where "in vinegar" is the cook's work.
+
 ## 2027-01-01 · Garlic's bracket is read beside homemade jam, but words already kept aren't reordered (Foods with no aisle (dr2), bfd70ba5)
 `IngredientLineParser.droppingAsides` returned early for "(homemade)", dropping every other bracket. It now puts a bracketed garlic or ginger amount before the name first, only when the amount would be lost with its bracket and the line then splits. "Garlic, 2 cloves" keeps its order, because a new order makes a saved recipe look changed (AGENT_LESSONS 124). A recipe saved without the cloves does look changed once; accepted, as the refresh brings the garlic back. Lines over `FoodsBesideGarlic.longestLine` skip it. Rejected: keeping every kind of bracket there too ("peas (frozen)"), a separate change, queued as (ec2).
 
