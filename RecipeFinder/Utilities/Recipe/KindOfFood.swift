@@ -4,12 +4,12 @@ import Foundation
 /// one the catalogue or `everydayFoods` has in full, and no kind of the food before. Words neither knows ("peeled plum", "shells removed",
 /// "size of an egg") stay a note, as a note lost costs less than a food nobody asked for.
 enum KindOfFood {
-    /// What the catalogue has under a longer name alone, or not at all. Singular.
+    /// Foods the catalogue lacks under the plain name a cook writes. Singular.
     private static let everydayFoods: Set<String> = meats.union(stocks).union([
-        "rice", "noodle", "bread", "flour", "sugar", "couscous", "gnocchi", "steak", "mince", "sausage", "white fish", "smoked salmon",
-        "pea", "bean", "red pepper", "green pepper", "yellow pepper", "chilli", "red chilli", "green chilli", "spring onion", "plum tomato", "cherry tomato",
-        "parmesan", "cheddar", "feta", "mozzarella", "halloumi", "ricotta", "cream", "double cream", "single cream", "creme fraiche", "yogurt", "yoghurt",
-        "stock", "tomato puree", "passata", "lemon juice", "lime juice", "oil", "raisin", "olive", "caper", "mangetout", "sweetcorn", "chocolate",
+        "rice", "noodle", "bread", "flour", "sugar", "gnocchi", "steak", "mince", "sausage", "white fish", "smoked salmon",
+        "pea", "bean", "red pepper", "green pepper", "yellow pepper", "chilli", "red chilli", "green chilli", "plum tomato", "cherry tomato",
+        "parmesan", "cheddar", "feta", "mozzarella", "halloumi", "ricotta", "cream", "yogurt", "yoghurt",
+        "stock", "tomato puree", "passata", "lemon juice", "lime juice", "oil", "olive", "caper", "chocolate",
     ])
     private static let stocks: Set<String> = ["chicken stock", "beef stock", "vegetable stock", "veg stock", "fish stock", "lamb stock"]
     private static let meats: Set<String> = ["beef", "pork", "lamb", "veal", "venison", "chicken", "turkey", "duck"]
@@ -34,7 +34,7 @@ enum KindOfFood {
         "paste": "Produce", "herb": "Herbs & Fresh Spices",
     ]
     private static let flavours: Set<String> = ["vanilla", "chocolate", "strawberry", "raspberry", "blueberry", "cherry", "mango", "lemon", "coconut", "peach"]
-    /// Kinds that are foods of their own elsewhere, where the catalogue hasn't the two together as it has "coconut milk".
+    /// Kinds by the food they follow. "Coconut milk" needs no entry, as the catalogue has the two together; some here are in it too, listed with the rest of their food.
     private static let namedKinds: [String: Set<String>] = {
         let fillings: Set<String> = ["mushroom", "pumpkin", "crab", "lobster", "cheese", "ricotta"], chillies: Set<String> = ["jalapeño", "jalapeno", "habanero"]
         return [
@@ -44,16 +44,16 @@ enum KindOfFood {
             "pulse": ["lentil", "chickpea", "red lentil", "green lentil"], "bread": ["ciabatta", "focaccia", "baguette", "brioche", "naan", "garlic"],
             "berry": ["strawberry", "raspberry", "blueberry", "blackberry", "cranberry"], "tomato": ["plum", "cherry", "beef"], "onion": ["shallot"],
             "mushroom": ["oyster"], "pepper": chillies, "chilli": chillies, "chili": chillies, "chile": chillies, "bean": ["butter", "edamame", "chickpea", "lentil"],
-            "noodle": ["egg", "rice", "chicken", "mung bean"], "flour": ["rice", "coconut", "oat", "potato", "polenta"], "sugar": ["coconut"], "milk": ["rice"], "melon": ["cantaloupe", "watermelon"],
+            "noodle": ["egg", "rice", "chicken", "mung bean"], "flour": ["chickpea", "rice", "coconut", "oat", "potato", "polenta"], "sugar": ["coconut"], "milk": ["rice"], "melon": ["cantaloupe", "watermelon"],
             "vinegar": ["wine", "red wine", "white wine", "rice"], "oil": ["chilli", "garlic"], "chocolate": ["milk"], "ham": ["prosciutto"], "sausage": ["chorizo", "bratwurst"],
-            "sauce": ["tomato", "oyster", "chilli", "apple", "cranberry", "bread", "cheese"], "chutney": ["mango", "tomato", "apple"], "gnocchi": ["potato", "sweet potato", "pumpkin"],
-            "stock": ["vegetable", "mushroom", "prawn", "bone broth"], "stock cube": ["vegetable"], "soup": ["tomato", "mushroom", "lentil"], "pie": ["steak", "apple"], "cabbage": ["bok choy"],
+            "sauce": ["sriracha", "tamari", "tomato", "oyster", "chilli", "apple", "cranberry", "bread", "cheese"], "chutney": ["mango", "tomato", "apple"], "gnocchi": ["potato", "sweet potato", "pumpkin"],
+            "stock": ["ham", "vegetable", "mushroom", "prawn", "bone broth"], "stock cube": ["vegetable"], "soup": ["tomato", "mushroom", "lentil"], "pie": ["steak", "apple"], "cabbage": ["bok choy"],
             "ravioli": fillings, "tortellini": fillings, "pesto": ["tomato", "red pepper", "basil", "rocket", "arugula"], "salsa": ["tomato", "mango"], "hummus": ["red pepper", "beet"],
             "yogurt": flavours, "yoghurt": flavours, "ice cream": flavours.union(["pistachio"]), "sorbet": flavours, "cake": flavours.union(["carrot"]), "tortilla": ["corn"], "wrap": ["corn"],
-            "coconut": ["milk", "cream"], "prawn": ["shrimp"], "shrimp": ["prawn"], "squid": ["calamari"], "coriander": ["cilantro"], "choi": ["bok choy"],
+            "flatbread": ["naan", "tortilla"], "cornflour": ["cornstarch"], "hot dog": ["beef", "pork"], "coconut": ["milk", "cream"], "prawn": ["shrimp"], "shrimp": ["prawn"], "squid": ["calamari"], "coriander": ["cilantro"], "choi": ["bok choy"],
         ]
     }()
-    private static let twoWordHeads: Set<String> = ["ice cream", "stock cube", "stock pot"]
+    private static let twoWordHeads: Set<String> = ["ice cream", "stock cube", "stock pot", "hot dog"]
 
     /// Whether `part`, said after `food` and before an amount, may be its kind, a cut of it or a note on it, so no food of its own.
     static func mayBeKind(_ part: [String], of food: [String]) -> Bool {
