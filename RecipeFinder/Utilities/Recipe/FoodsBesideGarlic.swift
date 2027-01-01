@@ -58,9 +58,9 @@ enum FoodsBesideGarlic {
                 "cubed", "melted", "toasted", "beaten", "ripe", "hot", "cold", "and",
                 "small", "medium", "large", "big", "whole", "total", "net", "weight"])
     /// These say which to buy, and stay with the food: "peas, 200g frozen".
-    private static let soldAs: Set<String> = ["fresh", "frozen", "dried", "canned", "tinned"]
+    static let soldAs: Set<String> = ["fresh", "frozen", "dried", "canned", "tinned"]
     /// Which to buy too, said before the food: "beef, 400g lean" is lean beef, and "beef, 400g minced" mince.
-    private static let kindsBeforeFood: Set<String> = ["lean", "smoked", "unsmoked", "streaky", "minced"]
+    static let kindsBeforeFood: Set<String> = ["lean", "smoked", "unsmoked", "streaky", "minced"]
     /// The pieces a food is counted in, by its aisle: "bacon, 6 rashers" is 6 bacon rashers; the count in "rice, 4 fillets" is no rice's, and left out.
     /// Steak and ribs are foods alone: "beef mince, 400g steak".
     private static let piecesByAisle: [String: Set<String>] = [
@@ -288,8 +288,8 @@ enum FoodsBesideGarlic {
         for (index, part) in parts.enumerated().dropFirst() {
             let previous = foods[foods.count - 1]
             // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g".
-            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOtherFood(part, after: previous, parts[index - 1])) && index + 1 < parts.count && parts[index + 1].contains(where: \.isNumber) && !part.contains(where: \.isNumber)
-                && measured(ingredient(from: part), by: parts[index + 1]) != nil
+            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOtherFood(part, after: previous, parts[index - 1])) && !part.contains(where: \.isNumber)
+                && parts[(index + 1)...].first { !isPreparation($0) }.map { measured(ingredient(from: part), by: $0) != nil } == true
             if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
                 guard previous.baseQuantity > 0, isNoteOnEach(part) else { return nil }
@@ -312,6 +312,12 @@ enum FoodsBesideGarlic {
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
         return (foods, hasAmountAlone)
+    }
+
+    /// "Rinsed" and "peeled and diced", which may come between a food and its amount: "rice, rinsed, 400g".
+    private static func isPreparation(_ part: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: part.lowercased())
+        return !words.isEmpty && wordsWithAmount.union(["and", "soaked"]).isSuperset(of: words)
     }
 
     /// Whether `part` is no kind of `food`, nor of `partBefore`, which may be a food dropped for want of an amount: "1 onion, beans, kidney, 400g".

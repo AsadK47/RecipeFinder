@@ -10,12 +10,17 @@ enum KindOfFood {
         "pea", "bean", "red pepper", "green pepper", "yellow pepper", "chilli", "red chilli", "green chilli", "plum tomato", "cherry tomato",
         "parmesan", "cheddar", "feta", "mozzarella", "halloumi", "ricotta", "cream", "yogurt", "yoghurt",
         "stock", "tomato puree", "passata", "lemon juice", "lime juice", "oil", "olive", "caper", "chocolate",
+        "creme fraiche", "baked bean", "butter bean", "broad bean", "runner bean", "chestnut mushroom", "red cabbage", "savoy cabbage", "goat cheese", "goat s cheese", "gruyere",
+        "puff pastry", "filo pastry", "shortcrust pastry", "self raising flour", "long grain rice", "risotto rice", "tomato ketchup", "gravy",
     ])
     private static let stocks: Set<String> = ["chicken stock", "beef stock", "vegetable stock", "veg stock", "fish stock", "lamb stock"]
     private static let meats: Set<String> = ["beef", "pork", "lamb", "veal", "venison", "chicken", "turkey", "duck"]
     /// Said with a food, these leave it the same one: "1 onion, large carrots, 2".
     private static let plainWords: Set<String> = IngredientDescriptors.cuts.union(IngredientDescriptors.degrees)
         .union(["fresh", "frozen", "large", "medium", "small", "boneless", "skinless"])
+    /// Said before a food, how it's sold: "king prawns" and "tinned tomatoes" are foods where "peeled plum" is a note.
+    private static let soldAs: Set<String> = FoodsBesideGarlic.soldAs.union(FoodsBesideGarlic.kindsBeforeFood)
+        .union(["king", "tiger", "cooked", "raw", "baby", "new", "stewing", "braising"])
     /// Cuts of the meat before them, and of no other food: "500g beef, brisket", but not "1 onion, brisket".
     private static let meatCuts: Set<String> = [
         "steak", "mince", "ground", "breast", "thigh", "leg", "drumstick", "wing", "tender", "fillet", "chop", "cutlet", "shank", "rack", "loin", "tenderloin",
@@ -57,7 +62,7 @@ enum KindOfFood {
 
     /// Whether `part`, said after `food` and before an amount, may be its kind, a cut of it or a note on it, so no food of its own.
     static func mayBeKind(_ part: [String], of food: [String]) -> Bool {
-        let named = singular(part).filter { !plainWords.contains($0) }
+        let named = withoutSoldAs(singular(part).filter { !plainWords.contains($0) })
         // "Tomatoes in juice" are tomatoes.
         let before = singular(food).prefix { !["in", "with"].contains($0) }.filter { !plainWords.contains($0) }
         guard isFood(named) else { return true }
@@ -75,8 +80,18 @@ enum KindOfFood {
         return aisleOfKinds[head] == CategoryClassifier.categorize(named.joined(separator: " "))
     }
 
+    /// "Prawn" for "king prawn", and "king crab" whole, as the catalogue has it.
+    private static func withoutSoldAs(_ words: [String]) -> [String] {
+        isFood(words) ? words : Array(words.drop(while: soldAs.contains))
+    }
+
     private static func isFood(_ words: [String]) -> Bool {
-        !words.isEmpty && (everydayFoods.contains(words.joined(separator: " ")) || SoldDried.isKnownFood(words))
+        guard let last = words.last else { return false }
+        let name = words.joined(separator: " ").folding(options: .diacriticInsensitive, locale: nil)
+        if everydayFoods.contains(name) || SoldDried.isKnownFood(words) { return true }
+        // "Lamb mince" and "cod fillet", which the catalogue has as "Ground Lamb" and "Cod".
+        guard words.count == 2, let first = words.first else { return false }
+        return (meats.contains(first) && meatCuts.contains(last)) || (last == "fillet" && SoldDried.isKnownFood([first]) && CategoryClassifier.categorize(first) == "Seafood")
     }
 
     private static func key(_ words: [String]) -> String { IngredientNormalizer.strictFoodKey(words.joined(separator: " ")) }
