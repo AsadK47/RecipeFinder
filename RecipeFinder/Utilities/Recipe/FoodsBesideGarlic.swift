@@ -49,11 +49,11 @@ enum FoodsBesideGarlic {
     /// Each food of `written`, with its own amount; nil when it names one food, or no garlic or ginger of a said amount.
     static func foodsApart(in written: Ingredient) -> [Ingredient]? {
         let name = written.writtenName.replacingOccurrences(of: orBetweenNumbers, with: " to ", options: [.regularExpression, .caseInsensitive])
-            .replacingOccurrences(of: orMore, with: "", options: [.regularExpression, .caseInsensitive])
         // First, because every food comes through here and few have garlic beside them.
         guard name.count <= longestLine, roots.contains(where: name.localizedCaseInsensitiveContains),
               choiceWords.isDisjoint(with: IngredientWordMatcher.words(in: name)) else { return nil }
-        let line = SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(name))
+        let line = SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(
+            name.replacingOccurrences(of: orMore, with: "", options: [.regularExpression, .caseInsensitive])))
         let clauses = parts(of: line)
         let joined = clauses.enumerated().flatMap { index, clause in
             index > 0 && saysHowItsMade(clause) ? [clause]
@@ -100,13 +100,13 @@ enum FoodsBesideGarlic {
         guard !isChoiceWithRoot(opening), !sharesAmount(opening) else { return nil }
         for part in parts.dropFirst() {
             let previous = foods[foods.count - 1]
-            if part.range(of: noteOnEach, options: [.regularExpression, .caseInsensitive]) != nil {
+            if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
-                guard previous.baseQuantity > 0 else { return nil }
-            } else if isChoiceWithRoot(part) || sharesAmount(part) || (opensWithOr(part) && namesRoot(previous.writtenName)) {
+                guard previous.baseQuantity > 0, part.range(of: noteOnEach, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
+            } else if isChoiceWithRoot(part) || (opensWithOr(part) && namesRoot(previous.writtenName)) {
                 return nil
             }
-            if let food = food(in: part, after: foods[foods.count - 1]) { foods.append(food); continue }
+            if let food = food(in: part, after: previous) { foods.append(food); continue }
             let last = foods.removeLast()
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
