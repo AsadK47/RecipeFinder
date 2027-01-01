@@ -781,10 +781,17 @@ enum CategoryClassifier {
         guard let pickled = words.firstIndex(of: "pickled"), let last = words.last,
               !food.contains(where: { "&+/".contains($0) }),
               wordsBeforePickled.isSuperset(of: words[..<pickled]) else { return false }
-        if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
+        if pickledFoods.contains(EnglishPlural.singular(last)) {
+            // "Pickled herring and gherkins" and "pickled cockles and samphire" spoil as the fish does.
+            return words[pickled...].dropFirst().dropLast().allSatisfy(mayStandBesidePickled)
+        }
         guard let best = mostSpecificMatch(in: words),
               best.category == "Produce" || namesChilli(best.keyword, in: words) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
+    }
+
+    private static func mayStandBesidePickled(_ word: String) -> Bool {
+        wordsBeforePickled.contains(word) || ["and", "cocktail"].contains(word) || mostSpecificCategory(in: [word]) == "Produce"
     }
 
     private static func lastWord(of keyword: String) -> String {
@@ -793,9 +800,10 @@ enum CategoryClassifier {
 
     private static let wordsBeforePickled: Set<String> = [
         "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
+        "drained", "japanese", "korean", "mixed", "sweet",
     ]
     /// Vegetables sold pickled that no fresh keyword knows.
-    private static let pickledFoods: Set<String> = ["gherkin", "cornichon"]
+    private static let pickledFoods: Set<String> = ["gherkin", "cornichon", "samphire", "vegetable"]
 
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
