@@ -2638,6 +2638,33 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("After bare garlic, a count of rashers, fillets, stalks, heads or knobs measures the food before it", arguments: [
+        ("garlic, bacon, 6 rashers", "Garlic 1, Bacon Rashers 6"), ("GARLIC, BACON, 6 RASHERS", "Garlic 1, Bacon Rashers 6"), ("garlic, celery, 2 stalks", "Garlic 1, Celery Stalks 2"),
+        ("garlic, broccoli, 1 head", "Garlic 1, Broccoli 1"), ("garlic, cod, 4 fillets", "Garlic 1, Cod 4"), ("garlic, butter, 1 knob", "Garlic 1, Butter 1"),
+        ("garlic, beef, 400g lean", "Garlic 1, Lean Beef 400g"), ("garlic, chicken, 4 breasts", "Garlic 1, Chicken Breasts 4"), ("garlic, chicken, 4 skinless thighs", "Garlic 1, Chicken Thighs 4"),
+        ("garlic, chicken, 500g thighs", "Garlic 1, Chicken Thighs 500g"), ("garlic, bacon, 6 smoked rashers", "Garlic 1, Smoked Bacon Rashers 6"),
+        ("garlic, salmon, 200g smoked", "Garlic 1, Smoked Salmon 200g"), ("garlic, asparagus, 12 spears", "Garlic 1, Asparagus Spears 12"), ("garlic, basil, 6 leaves", "Garlic 1, Basil Leaves 6"),
+        ("garlic, sausages, 6 links", "Garlic 1, Sausage Links 6"), ("garlic, salmon, 2 fillets, 400g rice", "Garlic 1, Salmon 2, Rice 400g"),
+        ("garlic, bacon, 6 rashers, chopped", "Garlic 1, Bacon Rashers 6"), ("garlic, cod, 4 fillets, 150g each", "Garlic 1, Cod 4"), ("ginger, cod, 4 fillets", "Ginger 1, Cod 4"),
+        ("2 cloves garlic, bacon, 6 rashers", "Garlic 2clove, Bacon Rashers 6"), ("garlic, 4 cod fillets, 150g each", "Garlic 1, Cod 4"),
+        ("garlic, chicken, boneless, 4 thighs", "Garlic 1, Chicken Thighs 4"), ("garlic, bacon rashers, 6 rashers", "Garlic 1, Bacon Rashers 6"),
+        ("garlic, chicken, 4 breast fillets", "Garlic 1, Chicken Breast Fillets 4"), ("garlic, cod, 4 fillets skin on", "Garlic 1, Cod 4"), ("garlic, cod, 4 x 150g fillets", "Garlic 1, Cod 600g"),
+    ] as [(String, String)])
+    func aCountOfPiecesAfterALaterFoodIsThatFoods(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A count of pieces the food before it doesn't come in moves nowhere", arguments: [
+        ("garlic and basil, 2 heads, 400g rice", "Garlic 1, Basil 1, Rice 400g"),
+        ("2 cloves garlic, rice, 4 fillets", "Garlic 2clove, Rice 1"), ("2 cloves garlic, onion, 1 head", "Garlic 2clove, Onion 1"),
+        ("2 cloves garlic, 200g salmon, 2 fillets", "Garlic 2clove, Salmon 200g"), ("garlic, beef mince, 400g steak", "Garlic 1, Ground Beef 1, Steak 400g"),
+    ] as [(String, String)])
+    func aCountOfOtherPiecesMovesNowhere(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Garlic keeps its own count, and garlic or ginger joined to a measured food lists apart", arguments: [
         ("garlic, one head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"), ("garlic, a head, 400g spaghetti", "Garlic 1head, Spaghetti 400g"),
         ("garlic, two cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"), ("garlic, 2 fat cloves, butter 50g", "Garlic 2clove, Butter 50g"),
