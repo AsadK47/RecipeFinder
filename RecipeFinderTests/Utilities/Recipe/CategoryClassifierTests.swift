@@ -605,6 +605,42 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
     }
 
+    @Test("A fresh pepper named for its shape or where it's from sits with the vegetables", arguments: [
+        "Long Peppers", "long peppers, sliced", "Turkish Peppers", "Italian Peppers", "Italian Pepper", "Pimento Peppers", "Pimento Pepper",
+        "Bullhorn Peppers", "Bull's Horn Peppers", "Bull’s Horn Pepper", "mixed sliced peppers", "Sweet Chopped Peppers",
+        "Mixed Diced Pepper",
+    ])
+    func freshPepperShapesAreProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A long or Turkish pepper sold dried sits with the dried spices", arguments: [
+        "Long Pepper", "long pepper, ground", "Ground Long Peppers", "Dried Long Peppers", "Turkish Pepper", "Turkish Pepper Flakes",
+        "Dried Turkish Peppers", "Italian Pepper Seasoning", "Italian Peppers, dried", "mixed sliced peppers, dried", "Sliced Black Pepper",
+    ])
+    func driedPepperShapesAreSpices(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    @Test("Piquillo and Peppadew peppers are sold in a jar", arguments: [
+        "Piquillo Peppers", "Piquillo Pepper", "Peppadew Peppers", "Peppadew Pepper", "mild Peppadew peppers", "piquillo peppers, drained",
+        "sliced Peppadew peppers", "Pickled Peppadew Peppers",
+    ])
+    func jarredPepperKindsAreJars(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
+    }
+
+    @Test("A jarred kind of pepper that's fresh, opened, filled or beside another food isn't the jar", arguments: [
+        ("Fresh Piquillo Peppers", "Produce"), ("Peppadew peppers, opened", "Produce"), ("leftover piquillo peppers", "Produce"),
+        ("Homemade Piquillo Peppers", "Produce"), ("piquillo peppers, grilled", "Produce"), ("Stuffed Peppadew Peppers", "Produce"), ("Peppadew Peppers and Feta", "Dairy & Eggs"),
+        ("Peppadew peppers stuffed with cheese", "Dairy & Eggs"), ("Chicken with Peppadew Peppers", "Poultry"),
+        ("Piquillo Pepper Sauce", "Sauces & Condiments"), ("Dried Piquillo Peppers", "Dried Spices & Seasonings"),
+        ("Frozen Piquillo Peppers", "Frozen"),
+    ])
+    func jarredPepperKindsOutOfTheJar(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A food made with a kind of pepper keeps its aisle", arguments: [
         ("Chicken with Banana Peppers", "Poultry"), ("Ghost Pepper Sauce", "Sauces & Condiments"),
         ("Ghost Pepper Cheddar", "Dairy & Eggs"), ("Sweet Pepper Hummus", "Sauces & Condiments"),

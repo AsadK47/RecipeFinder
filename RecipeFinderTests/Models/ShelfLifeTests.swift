@@ -852,6 +852,8 @@ struct ShelfLifeTests {
     @Test("A fresh chilli called a pepper keeps for days, not a spice jar's year", arguments: [
         "Serrano Pepper", "Jalapeño Pepper", "Large Jalapenos", "Scotch Bonnet Peppers",
         "Padron Peppers", "Anaheim Peppers", "Banana Pepper", "Ghost Pepper", "Mixed Peppers",
+        "Long Peppers", "Turkish Peppers", "Italian Peppers", "Pimento Peppers", "Bullhorn Peppers", "mixed sliced peppers",
+        "Fresh Piquillo Peppers", "Peppadew Peppers, opened", "Stuffed Peppadew Peppers",
     ])
     func freshChilliPepperKeepsForDays(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
