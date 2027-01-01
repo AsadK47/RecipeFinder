@@ -321,14 +321,19 @@ enum CategoryClassifier {
     private static let freshChillies: Set<String> = [
         "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "bonnet",
     ]
-    /// What a pepper sold fresh may be called before the word "pepper", which alone is the spice. Not "long", a spice too, nor "hot", which may be either.
+    /// What a pepper sold fresh may be called before the word "pepper", which alone is the spice. Not "hot", which may be either.
     private static let freshPepperKinds: Set<String> = [
-        "anaheim", "assorted", "baby", "banana", "cherry", "coloured", "cubanelle", "eye", "fresno", "friggitelli", "friggitello",
-        "ghost", "hatch", "mini", "mixed", "naga", "orange", "padron", "padrón", "palermo", "pointed", "purple", "rainbow", "ramiro",
-        "reaper", "romano", "scorpion", "shishito", "snack", "snacking", "sweet", "thai", "tricolour", "wax",
+        "anaheim", "assorted", "baby", "banana", "bullhorn", "cherry", "coloured", "cubanelle", "eye", "fresno", "friggitelli", "friggitello",
+        "ghost", "hatch", "horn", "italian", "mini", "mixed", "naga", "orange", "padron", "padrón", "palermo", "pimento", "pointed",
+        "purple", "rainbow", "ramiro", "reaper", "romano", "scorpion", "shishito", "snack", "snacking", "sweet", "thai", "tricolour", "wax",
     ]
+    /// Fresh by the plural alone: "long pepper" and "Turkish pepper" are spices too.
+    private static let freshInThePlural: Set<String> = ["long", "turkish"]
+    /// Sold in a jar, unless the line says they're out of it.
+    private static let jarredPepperKinds: Set<String> = ["peppadew", "piquillo"]
+    private static let wordsOutOfTheJar: Set<String> = ["cooked", "filled", "grilled", "stuffed"]
     private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
-    private static let freshPeppers = chilliPeppers + freshPepperKinds.map { $0 + " pepper" }
+    private static let freshPeppers = chilliPeppers + freshPepperKinds.union(jarredPepperKinds).map { $0 + " pepper" }
     /// Words in a chilli's name that say it's dried: how it's sold, or a chilli known only that way.
     private static let driedWords: Set<String> = [
         "dried", "dry", "dehydrated", "ground", "powder", "powdered", "flake", "flaked", "granule", "thread", "seasoning",
@@ -439,8 +444,9 @@ enum CategoryClassifier {
             return last.0
         }
         if let best, namesChilli(best.keyword, in: foodWords) {
-            return flavouredFoodCategory(foodWords)
-                ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
+            if let flavoured = flavouredFoodCategory(foodWords) { return flavoured }
+            if saysDriedChilli(foodWords, in: normalized) { return "Dried Spices & Seasonings" }
+            return isJarOfPeppers(foodWords, in: normalized) ? "Canned & Jarred" : "Produce"
         }
         // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
         if let best { return best.category }
@@ -774,10 +780,18 @@ enum CategoryClassifier {
 
     /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper" or "padron pepper".
     private static func namesChilli(_ keyword: String, in words: [String], peppers: [String] = freshPeppers) -> Bool {
-        if keyword == "pepper" {
-            return peppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
-        }
-        return freshChillies.contains(keyword)
+        guard keyword == "pepper" else { return freshChillies.contains(keyword) }
+        // "Mixed sliced peppers" are mixed peppers.
+        let uncut = words.filter { !IngredientDescriptors.cuts.contains($0) }
+        return peppers.contains { IngredientWordMatcher.matches(textWords: uncut, keyword: $0) }
+            || zip(uncut, uncut.dropFirst()).contains { freshInThePlural.contains($0) && $1 == "peppers" }
+    }
+
+    /// "Piquillo peppers, drained", but not "stuffed Peppadew peppers" or "Peppadew peppers, opened", which keep for days.
+    private static func isJarOfPeppers(_ words: [String], in line: String) -> Bool {
+        let lineWords = IngredientWordMatcher.words(in: line)
+        return !jarredPepperKinds.isDisjoint(with: words) && wordsOutOfTheJar.isDisjoint(with: lineWords)
+            && !saysItWontKeep(lineWords) && !saysHomemade(line)
     }
 
     /// The aisle of the food a chilli only flavours, named last: "jalapeño cheddar" is a cheese.
