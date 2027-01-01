@@ -44,6 +44,10 @@ enum FoodsBesideGarlic {
     private static let rootUnits: Set<String> = Set(["clove", "head", "inch", "tbsp", "tsp"].map(RecipeShoppingList.canonicalUnitKey))
     /// "2 cloves garlic and basil": the garlic has its amount, so the food after "and" is another.
     private static let joinedAfterRoot = #"^([^,;(]*\b(?:garlic|ginger))\s*(?:\b(?:and|plus)\b|[&+])\s*(\p{L}[^,;(&+]*)$"#
+    /// No seasoning to `SeasoningLine`, and a food of its own beside garlic: "garlic and chilli, 400g prawns".
+    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilis", "chilies", "chile", "chiles"]
+    /// Before an amount these leave it as it is: "up to 400g spaghetti", "one 400g tin tomatoes".
+    private static let beforeAmount = #"^(?:(?:and|plus)\s+)?(?:(?:up\s+to|at\s+least|an?|one)\s+(?=\d))?"#
     /// With an amount, these still say something of the food before: "crushed with 1/2 tsp salt", "2 cloves reserved", "50g oil if vegan".
     private static let noteWords: Set<String> = ["with", "remaining", "reserved", "until", "only", "if", "the", "sized", "not"]
     /// Said first alone, these do too: "1 for rubbing the bread", but not "1 tbsp oil for frying" or "1 tin tuna in oil".
@@ -94,13 +98,15 @@ enum FoodsBesideGarlic {
         return (isBefore || isAfter) && foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line))?.contains(where: isMeasuredRoot) == true
     }
 
-    /// Whether the amount between `opening` and `rest` in `line` is a later food's, after garlic or ginger with none: "garlic, 400g spaghetti", but
-    /// not "garlic, 15g minced". `rest` starts at the amount.
+    /// Whether the amount between `opening` and `rest` in `line` is a later food's, after garlic or ginger with none: "garlic, 400g spaghetti" and
+    /// "garlic, spaghetti 400g", but not "garlic, 15g minced". `rest` starts at the amount.
     static func measuresFoodAfterBareRoot(in line: String, after opening: String, from rest: String) -> Bool {
-        // The amount opens its clause, or its pack does: "garlic, 2 x 400g tins tomatoes".
-        guard opening.range(of: #"[,;]\s*(?:(?:and|plus)\s+)?(?:\d{1,3}\s*[x×]?\s*)?$"#, options: [.regularExpression, .caseInsensitive]) != nil,
-              let first = parts(of: opening).first, namesRoot(first), let clause = parts(of: rest).first,
-              food(in: clause, after: Ingredient(baseQuantity: 0, unit: "", name: root(in: first))) != nil else { return false }
+        guard let comma = opening.lastIndex(where: { ",;".contains($0) }), let first = parts(of: opening).first, namesRoot(first),
+              let following = parts(of: rest).first else { return false }
+        // The amount's own clause, without a food joined before it: "garlic, basil & 400g mince".
+        let clause = (String(opening[opening.index(after: comma)...]) + following)
+            .replacingOccurrences(of: #"^[^\d]*\p{L}\s*(?:\b(?:and|plus)\b|[&+])\s*(?=\d)"#, with: "", options: [.regularExpression, .caseInsensitive]).trimmed
+        guard food(in: clause, after: Ingredient(baseQuantity: 0, unit: "", name: root(in: first))) != nil else { return false }
         return foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) != nil
     }
 
@@ -116,7 +122,8 @@ enum FoodsBesideGarlic {
         let two = clause.replacingOccurrences(of: joinedAfterRoot, with: "$1\n$2", options: options).components(separatedBy: "\n")
         let root = ingredient(from: two[0]), words = IngredientWordMatcher.words(in: two[1].lowercased())
         guard hasAmount ? namesFreshRoot(IngredientWordMatcher.words(in: two[0].lowercased())) : isMeasuredRoot(root),
-              otherKindWords.union(GarlicClove.cloveWords).isDisjoint(with: words), roots.contains(two[1].lowercased()) || SeasoningLine.isSeasoning(two[1]) else { return [clause] }
+              otherKindWords.union(GarlicClove.cloveWords).isDisjoint(with: words),
+              roots.contains(two[1].lowercased()) || chillies.contains(two[1].lowercased()) || SeasoningLine.isSeasoning(two[1]) else { return [clause] }
         return two
     }
 
@@ -148,6 +155,8 @@ enum FoodsBesideGarlic {
                 return nil
             }
             if let food = food(in: part, after: previous) { foods.append(food); continue }
+            // The line already lists garlic with no amount, so ginger with none is no note on the spaghetti: "garlic, 400g spaghetti, ginger".
+            if first.baseQuantity == 0, foods.count > 1, roots.contains(part.lowercased()) { foods.append(ingredient(from: part.lowercased())); continue }
             let last = foods.removeLast()
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
@@ -166,7 +175,12 @@ enum FoodsBesideGarlic {
 
     /// `first` by the name its clause gives it; "1-inch piece ginger" is one, as the import reads no amount there.
     private static func openingFood(_ opening: String, of first: Ingredient) -> Ingredient {
-        guard first.baseQuantity == 0, let size = opening.range(of: sizedRoot, options: [.regularExpression, .caseInsensitive]) else { return first.renamed(opening) }
+        guard first.baseQuantity == 0 else { return first.renamed(opening) }
+        guard let size = opening.range(of: sizedRoot, options: [.regularExpression, .caseInsensitive]) else {
+            // "Garlic, 1 head, 400g spaghetti" comes here as "1 head garlic".
+            let read = ingredient(from: opening)
+            return isMeasuredRoot(read) ? read : first.renamed(opening)
+        }
         return Ingredient(baseQuantity: 1, unit: "", name: String(opening[size.upperBound...]))
     }
 
@@ -216,7 +230,7 @@ enum FoodsBesideGarlic {
     private static func food(in part: String, after previous: Ingredient) -> Ingredient? {
         // Another choice for the food before, or its size: "1 onion, or 2 shallots", "2 salmon fillets, 150g each".
         guard !opensWithOr(part), !sharesAmount(part) else { return nil }
-        let said = part.replacingOccurrences(of: #"^(?:and|plus)\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let said = part.replacingOccurrences(of: beforeAmount, with: "", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: sizedRoot, with: "1 ", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: uncountedRoot, with: "1 ", options: [.regularExpression, .caseInsensitive])
         let food = ingredient(from: SaltAndPepper.withoutUse(SoldDried.withPlainAmount(said).lowercased())), words = IngredientWordMatcher.words(in: food.writtenName)
