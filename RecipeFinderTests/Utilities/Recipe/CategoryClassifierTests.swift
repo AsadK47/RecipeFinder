@@ -680,6 +680,43 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A vegetable stuffed or filled with meat or fish, said in a note, files with the meat or fish", arguments: [
+        ("piquillo peppers, stuffed with cod", "Seafood"), ("romano peppers, stuffed with chicken", "Poultry"),
+        ("Romano Peppers (stuffed with lamb)", "Meat"), ("red peppers, halved and stuffed with beef", "Meat"),
+        ("jalapeños, filled with prawns", "Seafood"), ("stuffed peppers, chicken and rice", "Poultry"),
+        ("mushrooms, stems removed, stuffed with crab", "Seafood"), ("courgettes, stuffed with sausage", "Meat"),
+    ])
+    func vegetableStuffedWithMeatInItsNoteIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A vegetable to be stuffed later, stuffed without meat, or served with meat is still a vegetable", arguments: [
+        "romano peppers, to be stuffed with chicken", "romano peppers, to stuff with cod", "romano peppers, halved, for stuffing with lamb",
+        "romano peppers, ready to be filled with chicken", "romano peppers, stuffed with spinach", "stuffed peppers, to serve with chicken",
+        "stuffed peppers, for the chicken", "romano peppers, sliced", "romano peppers, stuffed",
+    ])
+    func vegetableNotYetStuffedWithMeatIsProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A kind of fresh pepper with honey, syrup or sugar sits with the vegetables", arguments: [
+        "long thin peppers with honey", "romano peppers with maple syrup", "padron peppers and honey", "banana peppers & honey",
+        "sweet peppers - honey", "honey roasted romano peppers", "long peppers with honey", "Turkish peppers with brown sugar",
+        "stuffed peppers with honey", "roasted mini peppers drizzled with honey",
+    ])
+    func freshPepperWithHoneyIsProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("Honey named for a pepper, and a dried or ground pepper with honey, stay in the cupboard", arguments: [
+        ("ghost pepper honey", "Sweeteners"), ("honey with ghost peppers", "Sweeteners"), ("honey for the romano peppers", "Sweeteners"),
+        ("black pepper with honey", "Dried Spices & Seasonings"), ("dried banana peppers with honey", "Dried Spices & Seasonings"),
+        ("long pepper with honey", "Dried Spices & Seasonings"), ("sweet pepper and honey sauce", "Sauces & Condiments"),
+    ])
+    func cupboardPepperWithHoneyStaysThere(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A food made with a kind of pepper keeps its aisle", arguments: [
         ("Chicken with Banana Peppers", "Poultry"), ("Ghost Pepper Sauce", "Sauces & Condiments"),
         ("Ghost Pepper Cheddar", "Dairy & Eggs"), ("Sweet Pepper Hummus", "Sauces & Condiments"),
