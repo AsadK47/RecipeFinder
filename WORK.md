@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-01 (01:35 run) Pickled food (a), jars with no aisle or 3 days: `agent/pickled-kinds`.
 - 🚧 builder agent 2027-01-01 (02:35 run) Foods with no aisle (dp2), "each" or "or" in a note beside garlic: `agent/each-or-beside-garlic`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2027-01-01 (01:35 run):** every kind of pickled vegetable files as a jar, homemade pickles and pickled fish keep days, landed 0fd4c36a. Check main's Build & Test and TestFlight for it. Next free here: (g) of *Pickled food* in `docs/INBOX-EDGES.md`, "vegetables, pickled" with no aisle.
+
 **Done 2027-01-01 (00:35 run):** garlic or ginger with its own amount lists beside any food, landed cfc29ebd. Check main's Build & Test and TestFlight for it. Next free: (dp2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "each" or "or" in a note keeps the whole line from splitting ("2 salmon fillets, 150g each, 1 garlic clove"). Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2027-01-01 (23:35 run):** garlic and ginger keep their amount beside a cut, a clove size or a second measure in the bracket, landed 59aad6c4.
-
-**Done 2026-12-31 (22:35 run):** garlic measured after its name, and a fuller bracket after ginger, landed 34847cd6.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over

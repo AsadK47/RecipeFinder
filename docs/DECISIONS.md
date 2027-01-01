@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · A pickled jar holds only vegetables, and isn't homemade (Pickled food (a), 0fd4c36a)
+A jar keeps 360 days, so `CategoryClassifier.joinsOnlyVegetables` refuses one when any word names meat or fish, or when a food before "and", "with", "on" and the like isn't a vegetable, herb, spice or listed word ("olives", "hot"). Words with no joiner stay free, so "pickled dill gherkins" is still a jar. "Homemade" anywhere on the line means the cook's own, unless it says "not homemade". Rejected: checking every word between "pickled" and the last one, which took the jar from dill, sandwich and mini gherkins (reviewer).
+
 ## 2027-01-01 · Garlic or ginger with its own amount splits any line (dd2, cfc29ebd)
 `SeasoningLine` stays a closed list; `FoodsBesideGarlic` runs last, after it and `SoldDried`, when one part is fresh garlic or ginger with an amount and another is a food neither list knows. The amount is the proof: garlic that flavours something has none of its own. The first food may be anything, as it listed alone before. A later part is a food when it has an amount and an aisle, or is a seasoning; anything else stays a note on the food before it, so nothing that listed before is lost. With no amount it may be a kind ("500g pasta, penne"), so only after the garlic does a catalogue food count bare. "Or", "each" and "instead" keep the line whole. Lines over 400 characters aren't read: the patterns are slow on a pasted page. Rejected: adding every food to `SeasoningLine.foods`, whose rules for "salt, pepper and lemon crisps" depend on it being closed.
 
