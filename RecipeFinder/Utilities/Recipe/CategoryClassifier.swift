@@ -397,7 +397,9 @@ enum CategoryClassifier {
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
             if (isPickledJarWithItsNotes(normalized) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
-            if isPickledJar(foodClause(of: normalized)), !saysHomemade(normalized) { return "Produce" }
+            // Meat or fish in the note keeps less long still, and files below.
+            if isPickledJar(foodClause(of: normalized)), !saysHomemade(normalized),
+               !lineWords.contains(where: { freshMeatAndFishAisles.contains(mostSpecificCategory(in: [$0]) ?? "") }) { return "Produce" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
