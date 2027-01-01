@@ -5,6 +5,7 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
+- 🚧 builder agent 2027-01-01 (17:35 run) Foods with no aisle (kk2): a food and its counted amount after bare garlic ("garlic, bacon, 6 rashers"), `agent/garlic-counted-food`. (Chillies (h) left to the 16:35 run, whose CI is running.)
 - 🚧 builder agent 2027-01-01 (16:35 run) Chillies (h): fresh peppers known by their kind file under the spices, 360 days, `agent/fresh-pepper-kinds`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
