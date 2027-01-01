@@ -14,6 +14,7 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Small open notes: Tester feedback 1 slice 5 is the Cook lane's; top Smell (times → Int minutes) waits on Needs owner.
 - Smell Batch H (5) waits for `agent/recently-deleted-v2`. Owner #31 also needs the press page (website session) and the owner's look; owner #43 waits for pictures drawn on the owner's Mac.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
+- 🚧 builder agent 2027-01-01 (12:35 run) Inbox 🟡 Foods with no aisle (ef2), garlic's bracket beside any food: `agent/garlic-bare-bracket`
 
 ## Next action
 **Done 2027-01-01 (11:35 run):** food beside homemade jam keeps "(frozen)", "(canned)" or "(dried)", landed 0aced21b. Check main's Build & Test and TestFlight for it. Next free: (ef2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic (2)" beside any food is still dropped. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
