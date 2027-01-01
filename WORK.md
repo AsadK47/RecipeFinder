@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-01 (15:35 run) Foods with no aisle (fd2): a weight in a clause of its own after bare garlic, `agent/garlic-weight-own-clause`.
 - 🚧 builder agent 2027-01-01 (16:35 run) Chillies (h): fresh peppers known by their kind file under the spices, 360 days, `agent/fresh-pepper-kinds`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-01 (14:35 run):** an amount beside a later food after bare garlic, landed 2910d613. Check main's Build & Test and TestFlight for it. Next free: (fd2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic, spaghetti, 400g" still gives the garlic the weight. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (15:35 run):** a weight in its own clause after bare garlic, landed 01d88593. Check main's Build & Test and TestFlight for it. Next free: (kk2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic, bacon, 6 rashers" lists the garlic alone. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2027-01-01 (14:35 run):** an amount beside a later food after bare garlic, landed 2910d613.
 
 **Done 2027-01-01 (13:35 run):** food after garlic or ginger with no amount, landed 7ff35fb6.
-
-**Done 2027-01-01 (12:35 run):** garlic's and ginger's shorter brackets beside any food, landed c9bec8fe.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
