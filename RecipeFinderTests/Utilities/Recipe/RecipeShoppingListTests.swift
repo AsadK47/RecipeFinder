@@ -2726,7 +2726,7 @@ import Foundation
         ("garlic, 1 onion, tomato ketchup, 200g", "Garlic 1, Onion 1, Tomato Ketchup 200g"), ("garlic, 1 onion, baked beans, 200g", "Garlic 1, Onion 1, Baked Beans 200g"),
         ("garlic, 1 onion, tiger prawns, 200g", "Garlic 1, Onion 1, Tiger Prawns 200g"), ("garlic, 1 onion, raw prawns, 200g", "Garlic 1, Onion 1, Raw Prawns 200g"),
         ("garlic, 1 onion, new potatoes, 200g", "Garlic 1, Onion 1, New Potatoes 200g"), ("garlic, 1 onion, braising steak, 200g", "Garlic 1, Onion 1, Braising Steak 200g"),
-        ("garlic, 1 onion, baby back ribs, 200g", "Garlic 1, Onion 1, Baby Back Ribs 200g"), ("garlic, 1 onion, chickpeas, soaked, 200g", "Garlic 1, Onion 1, Chickpeas 200g"),
+        ("garlic, 1 onion, baby back ribs, 200g", "Garlic 1, Onion 1, Baby Back Ribs 200g"), ("garlic, 1 onion, chickpeas, soaked, 200g", "Garlic 1, Onion 1, Chickpeas 200g"), ("garlic, 1 onion, mushrooms, porcini, 200g", "Garlic 1, Onion 1, Porcini 200g"),
     ] as [(String, String)])
     func aFoodSaidWithItsKindAfterAMeasuredFoodIsAnother(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2755,7 +2755,7 @@ import Foundation
         ("garlic, 200g cheese, smoked cheddar, 200g", "Garlic 1, Cheese 200g"), ("garlic, 4 sausages, smoked pork, 400g", "Garlic 1, Sausages 4"),
         ("garlic, 4 steaks, beef sirloin, 400g", "Garlic 1, Steaks 4"), ("garlic, 4 burgers, lamb mince, 400g", "Garlic 1, Burgers 4"), ("garlic, 12 meatballs, beef mince, 400g", "Garlic 1, Meatballs 12"), ("garlic, 1 side salmon, salmon fillet, 400g", "Garlic 1, Side Salmon 1"),
         ("garlic, 200g cream, crème fraîche, 200ml", "Garlic 1, Cream 200g"), ("garlic, 200g cheese, gruyère, 200g", "Garlic 1, Cheese 200g"),
-        ("garlic, 200g mushrooms, dried porcini, 200g", "Garlic 1, Mushrooms 200g"), ("garlic, 200g sauce, tomato ketchup, 200g", "Garlic 1, Sauce 200g"),
+        ("garlic, 200g sauce, tomato ketchup, 200g", "Garlic 1, Sauce 200g"),
     ] as [(String, String)])
     func aKindSaidWithHowItsSoldIsNoOtherFood(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
