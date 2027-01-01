@@ -15,14 +15,12 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Smell Batch H (5) waits for `agent/recently-deleted-v2`. Owner #31 also needs the press page (website session) and the owner's look; owner #43 waits for pictures drawn on the owner's Mac.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
-- 🚧 builder agent 2027-01-01 (04:35 run) Inbox 🟡 Foods with no aisle (dr2), garlic's bracketed amount lost after a food with a note: `agent/garlic-after-noted-food`.
-
 ## Next action
-**Done 2027-01-01 (03:35 run):** "onions, pickled" and "vegetables, pickled" typed file as a jar, landed c2138719. Check main's Build & Test and TestFlight for it. Next free: (dr2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g strawberry jam (homemade), garlic (2 cloves)" loses the 2 cloves, or (k) of *Pickled food*, "pickled onions, leftover" keeps a jar's year. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (04:35 run):** garlic's or ginger's bracketed amount beside homemade jam, pesto or passata, landed bfd70ba5. Check main's Build & Test and TestFlight for it. Next free: (ec2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g tuna (canned)" beside homemade jam lists plain Tuna, or (k) of *Pickled food*, "pickled onions, leftover" keeps a jar's year. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
-**Done 2027-01-01 (02:35 run):** garlic or ginger lists beside a size for each or a choice elsewhere, landed 7688d37c. Check main's Build & Test and TestFlight for it. Next free: (dr2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g strawberry jam (homemade), garlic (2 cloves)" loses the 2 cloves, or (g) of *Pickled food*. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (03:35 run):** "onions, pickled" and "vegetables, pickled" typed file as a jar, landed c2138719.
 
-**Done 2027-01-01 (01:35 run):** every kind of pickled vegetable files as a jar, homemade pickles and pickled fish keep days, landed 0fd4c36a. Check main's Build & Test and TestFlight for it. Next free here: (g) of *Pickled food* in `docs/INBOX-EDGES.md`, "vegetables, pickled" with no aisle.
+**Done 2027-01-01 (02:35 run):** garlic or ginger lists beside a size for each or a choice elsewhere, landed 7688d37c.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over

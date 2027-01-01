@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic lists beside homemade jam and pesto · bfd70ba5
+- For you: "200g strawberry jam (homemade), garlic (2 cloves)" now puts both on Groceries, each with its own amount, and so do lines with homemade pesto, passata or chutney.
+- Behind the build: a review caught "mango chutney (homemade), garlic (2 cloves) and ginger (10g)" giving the chutney the garlic's 2 cloves before it shipped.
+
 ## 2027-01-01 · Pickles file as a jar whichever way you type them · c2138719
 - For you: "onions, pickled" and "vegetables, pickled" now sit under Canned & Jarred with a jar's use-by date, and so do pickled peppers and Chinese, Indian, Polish or Turkish pickles.
 - Behind the build: two reviews caught "onions, pickled, leftover" getting a jar's year before it shipped.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · Garlic's bracket is read beside homemade jam, but words already kept aren't reordered (Foods with no aisle (dr2), bfd70ba5)
+`IngredientLineParser.droppingAsides` returned early for "(homemade)", dropping every other bracket. It now puts a bracketed garlic or ginger amount before the name first, only when the amount would be lost with its bracket and the line then splits. "Garlic, 2 cloves" keeps its order, because a new order makes a saved recipe look changed (AGENT_LESSONS 124). A recipe saved without the cloves does look changed once; accepted, as the refresh brings the garlic back. Lines over `FoodsBesideGarlic.longestLine` skip it. Rejected: keeping every kind of bracket there too ("peas (frozen)"), a separate change, queued as (ec2).
+
 ## 2027-01-01 · "Onions, pickled" is a jar only when nothing else is on the line (Pickled food (g), c2138719)
 `CategoryClassifier.isPickledInItsNote` takes closed lists on both sides: before the vegetable only `wordsBeforePickled` and amounts, after "pickled" only `SoldPickled.noteWords`, amounts, or a use ("to serve", "for the burgers") that names no time. An unknown word keeps the fresh date, because a wrong 3 days costs a glance and a wrong year may cost a stomach. Rejected: lists of words to refuse ("fresh", "leftover"), the first version, which both reviewers got past.
 
