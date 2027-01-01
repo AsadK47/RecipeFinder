@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Frozen, canned and dried stay on food beside homemade jam · 0aced21b
+- For you: "200g strawberry jam (homemade), 200g peas (frozen), 2 cloves garlic" now puts Frozen Peas on Groceries, and canned tuna, dried thyme and pickled ginger keep their kind beside homemade jam, chutney or pesto too.
+- Behind the build: reviews caught a line starting "about 70% dark chocolate" that never finished reading, and a chutney given the garlic's 5 g, before it shipped.
+
 ## 2027-01-01 · Every homemade or opened pickle gets a date in days · cd2c7fad
 - For you: "nan's pickled peppers", "homemade pickled ginger" and "pickled gherkins opened last week" now sit under Produce with a use-by date in days, whatever else you type with them.
 - Behind the build: two reviews caught jars marked "Newman's Own" or "haven't been opened" getting 3 days instead of a jar's year before it shipped.

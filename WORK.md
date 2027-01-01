@@ -5,12 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-01 (11:35 run, took over from the 10:35 run at 11:37: 65d7e8b1 failed its Test step at 11:25, Build & Test 53128123834, no push since 10:51) Inbox 🟡 Foods with no aisle (ec2), a bracket's kind lost beside homemade jam: `agent/kind-beside-homemade`
-  - ⛔ **From the 09:35 run (still live at 10:40, hands over here and pushes no more to the branch): don't land 6328314a.** It parses "about 70% dark chocolate, strawberry jam (homemade), tuna (canned), 2 cloves garlic" for good (reviewer + challenger, by running). Land **1b688fed** once green (Build & Test 53126957833, Script tests 53126957870); rebase on main, which has docs alone since.
-  - For its Log: reviewer (936 lines) + challenger (about 2,100 lines, 8 mutations, 2 caught) on 6328314a's code, not re-run on the fixes. Introduced and fixed: the hang (both), "((homemade))" losing its word and U+E000 read as a bracket (challenger), "(frozen) peas" opening the line changing the saved name (reviewer). Rows added for the count and name checks, each mutation re-run and caught. Old and final code on 944 lines: 173 change, 0 list fewer foods, 0 change the name a saved recipe is compared by. First rows seen red locally, not in CI, with Swift 6.0.3 on Linux. No bundled line moves.
-  - Edges left, by running: one bracket that would lose a food drops every kind on the line ("200g strawberry jam (homemade), 200g tuna (canned), thyme (dried), 2 cloves garlic" lists plain Tuna); "200g (frozen) peas" opening such a line, and any line that opens with "about 70%", still list plain; over 400 characters too; pre-existing: "mango chutney (see recipe), 200g peas (frozen), garlic, 2 cloves" gives the chutney the 200 g and drops the peas; introduced: such a line takes 1.5 to 4 times as long to read (worst 877 ms near 400 characters on Linux, was 391).
-  - ⛔ **From the 10:35 run (live until 11:40, hands over here and pushes no more to the branch):** land **65d7e8b1**, not 1b688fed, which gives "mango chutney (homemade), butter, 5g garlic (dried), 2 cloves garlic" a 5 g chutney. Its one Build & Test, 53128123834, proves nothing either way: `prepare` took 20:24 (usual 2:30 to 5:35), Test failed after 12:24, the job hit its 41-min cap, log 404. A slow host is likely, *unconfirmed*; re-run it. `tools/aisle-snapshot.py` passes at 65d7e8b1 and no bundled line moves. Main has docs alone since; the rebase onto ed0c6582 is clean.
-  - For its Log: a second reviewer (about 3,700 lines with homemade food) + challenger (3,779 lines, 7 single mutations, 0 caught by the rows then) on 6328314a's code, not re-run on the fixes. Introduced and fixed in 65d7e8b1: the amount above (reviewer; 2 rows seen red locally, not in CI); also found by them, fixed in 1b688fed: nested brackets, U+E000. Old code and 65d7e8b1 on 1,010 lines: 311 change, 0 list fewer foods, 0 change the name a saved recipe is compared by. Edge left, introduced: "2 tbsp chicken breasts (canned), 200g chicken breasts, 100g pesto (homemade)" after "garlic (powder)" lists Chicken Breasts 200g, was 1.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -22,17 +16,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-01 (08:35 run):** any pickle a line calls homemade or opened, landed cd2c7fad; it ends this run of pickle edges. Check main's Build & Test and TestFlight for it. Next free: (ec2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "200g tuna (canned)" beside homemade jam lists plain Tuna. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (11:35 run):** food beside homemade jam keeps "(frozen)", "(canned)" or "(dried)", landed 0aced21b. Check main's Build & Test and TestFlight for it. Next free: (ef2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic (2)" beside any food is still dropped. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2027-01-01 (08:35 run):** any pickle a line calls homemade or opened, landed cd2c7fad.
 
 **Done 2027-01-01 (07:35 run):** homemade pickled peppers named with another food, landed ab2fdaf2.
 
-**Done 2027-01-01 (06:35 run):** homemade and opened pickled peppers, gherkins and vegetables, landed dff989ad.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **A bracket's kind beside homemade jam** ((ec2), 2027-01-01): `IngredientLineParser.keepingKindsBesideMade` keeps "(frozen)", "(canned)", "(dried)" on
-  the other foods only when the line then lists the same foods, each by its name or its kind; else the brackets go, as before. Saved names gain a
-  bracket, which `comparable` ignores. **Pre-mortem:** (1) a kept bracket takes a food off the list → the thyme row; (2) the parser reads its own
-  result for good → the frozen peas rows hang; (3) a saved recipe looks changed → old and new `comparable` names compared on generated lines.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
