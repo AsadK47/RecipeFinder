@@ -407,6 +407,7 @@ enum CategoryClassifier {
                 text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
             }
             let aisle = firstAisle(of: normalized)
+            if aisle == "Produce", let meat = meatStuffed(in: normalized) { return meat }
             // Cooked rice beside the pickles has a day there already, less than theirs.
             let keepsForMonths = !aislesKeptForDays.contains(aisle) && NoLongerDry.daysAtMost(name: normalized, category: aisle) == nil
             return keepsForMonths && isPickleKeptForDays(normalized) ? meatBeside(normalized) ?? "Produce" : aisle
@@ -653,8 +654,12 @@ enum CategoryClassifier {
     /// The food the last word names: the "yogurt" of "strawberry yogurt", whose fruit wins the whole name, or "fromage frais".
     private static func matchNamedLast(in words: [String]) -> (category: String, keyword: String, length: Int)? {
         let last = Array(words.suffix(1))
-        return [words, last].lazy.compactMap { mostSpecificMatch(in: $0) }
+        let match = [words, last].lazy.compactMap { mostSpecificMatch(in: $0) }
             .first { IngredientWordMatcher.matches(textWords: last, keyword: lastWord(of: $0.keyword)) }
+        // The "romano peppers" of "romano peppers with honey" are no spice, whatever their last word is alone.
+        guard let match, match.keyword == "pepper", namesChilli("pepper", in: words),
+              !saysDriedChilli(words, in: words.joined(separator: " ")) else { return match }
+        return ("Produce", match.keyword, match.length)
     }
 
     /// The aisle of the food a sweetener in `name` only flavours, so a row put away under Sweeteners isn't one.
@@ -1002,6 +1007,30 @@ enum CategoryClassifier {
             // Word by word finds the chicken of "chicken in oyster sauce", and the whole note "sea bass".
             .flatMap { note in [mostSpecificCategory(in: note)] + note.map(aisleOfMeat) }
             .compactMap(\.self).first(where: freshMeatAndFishAisles.contains)
+    }
+
+    /// The aisle of the cod in "piquillo peppers, stuffed with cod", which keeps less long than the peppers. nil when they're still to be
+    /// stuffed ("to be stuffed with cod"), or the stuffing has no meat or fish.
+    private static func meatStuffed(in line: String) -> String? {
+        let parts = withSignsAsNotes(DietaryInference.withoutAnimalsNamingProducts(line)).split { ",;()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        guard let stuffed = parts.firstIndex(where: { !$0.filter(stuffedWords.contains).isEmpty }),
+              let word = parts[stuffed].firstIndex(where: stuffedWords.contains),
+              parts[stuffed][..<word].allSatisfy({ !["for", "not", "to"].contains($0) }),
+              !notMeatWords.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }) else { return nil }
+        let notes = [Array(parts[stuffed][(word + 1)...])] + parts[(stuffed + 1)...].filter { !["for", "serve", "served", "to"].contains($0.first) }
+        // Food by food, because "oyster mushrooms" and "fish sauce" are no meat or fish.
+        let aisles = Set(notes.flatMap { $0.split { ["and", "in", "or", "plus", "with"].contains($0) } }.map { food in
+            let aisle = categorize(food.joined(separator: " "))
+            return aisle == "Other" ? food.last.flatMap(aisleOfMeat) ?? aisle : aisle
+        })
+        // The one that keeps least first.
+        return ["Seafood", "Poultry", "Meat"].first(where: aisles.contains)
+    }
+
+    private static let stuffedWords: Set<String> = ["filled", "stuffed"]
+
+    private static func withSignsAsNotes(_ line: String) -> String {
+        line.replacingOccurrences(of: SoldInTins.andSigns + #"|\s[-–—]\s"#, with: ", ", options: .regularExpression)
     }
 
     private static func aisleOfMeat(_ word: String) -> String? {

@@ -6,6 +6,7 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
 - 🚧 builder agent 2027-01-01 (21:35 run) Foods with no aisle (uu2): `agent/garlic-known-by-aisle`, tests first, then CI, 2 reviews, land.
+- 🚧 builder agent 2027-01-01 (22:35 run) Chillies (z) and (aa): `agent/pepper-notes`, tests first, then CI, 2 reviews, land.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -25,6 +26,7 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **A food said with its kind beside garlic (uu2)** (2027-01-01): `KindOfFood` drops a closed list of words said before a food ("king", "tinned", "lamb" of a mince), then asks the lists as before. Rejected: any line whose last word is a food, which would take "size of an egg" and "peeled plum" (AGENT_LESSONS 138). **Pre-mortem:** (1) a kind lists as a second food → `aKindSaidWithHowItsSoldIsNoOtherFood`; (2) a preparation hands the amount to the wrong food → `preparationBeforeTheAmountKeepsTheFood`; (3) a bundled line moves → `BundledAisleSnapshotTests`.
+- **Peppers stuffed with meat or with honey (z, aa)** (2027-01-01): a vegetable whose note says it's stuffed or filled with meat or fish files with that, for every vegetable and not peppers alone; the stuffing is judged food by food with `categorize`. Rejected: `meatBeside`, which reads word by word and put "stuffed with goat's cheese" with the meat. `matchNamedLast` now calls a fresh pepper's "pepper" Produce, so each sweetener rule gets it at once. **Pre-mortem:** (1) peppers to be stuffed later keep a day → `vegetableNotYetStuffedWithMeatIsProduce`; (2) ghost pepper honey or black pepper becomes a vegetable → `cupboardPepperWithHoneyStaysThere`; (3) a bundled line moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
