@@ -399,7 +399,7 @@ enum CategoryClassifier {
             // Opened or the cook's own, it's a vegetable with days to go, even gherkins and peppers, whose own aisles say none or a spice's year.
             // Meat or fish in the note, unless it's what they're served with, keeps less long still: onions file below, and those with no vegetable aisle of their own go with the meat.
             if let vegetable = pickledVegetable(in: normalized) {
-                let meat = lineWords.prefix { !["to", "for"].contains($0) }.lazy.compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
+                let meat = meatBeside(normalized)
                 if meat == nil || pickledFoods.contains(EnglishPlural.singular(vegetable)) { return meat ?? "Produce" }
             }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
@@ -851,11 +851,24 @@ enum CategoryClassifier {
             vegetable = Array(food[(pickled + 1)...])
         } else {
             let parts = line.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-            guard parts.count > 1, parts[1].first == "pickled" else { return nil }
+            // "Pepper, pickled onions" is two foods.
+            guard parts.count > 1, parts[1].first == "pickled", !parts[1].dropFirst().prefix(1).contains(where: namesFood) else { return nil }
             vegetable = Array(parts[0].drop(while: describesIt))
             guard vegetable.count == 1 || mostSpecificMatch(in: vegetable)?.length == vegetable.count else { return nil }
         }
         return isPickledJar((["pickled"] + vegetable).joined(separator: " ")) ? vegetable.last : nil
+    }
+
+    private static func namesFood(_ word: String) -> Bool {
+        let singular = EnglishPlural.singular(word)
+        return mostSpecificCategory(in: [word]) != nil || pickledFoods.contains(singular) || fishWithNoAisle.contains(singular)
+    }
+
+    /// The aisle of meat or fish named on a pickle's line, but not in what it's served with: "to serve with chicken", "for the beef burgers".
+    private static func meatBeside(_ line: String) -> String? {
+        line.split { ",;()".contains($0) }.lazy.map { IngredientWordMatcher.words(in: String($0)) }
+            .filter { !$0.starts(with: ["to", "serve"]) && $0.first != "for" }
+            .joined().compactMap { mostSpecificCategory(in: [$0]) }.first(where: freshMeatAndFishAisles.contains)
     }
 
     /// "To serve with chicken", "drained" and "1 jar", but not "for 1 hour", which is the cook pickling it.

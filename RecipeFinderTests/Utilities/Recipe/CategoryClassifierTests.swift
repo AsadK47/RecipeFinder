@@ -485,6 +485,9 @@ struct CategoryClassifierSpecificityTests {
     @Test("Meat, fish, a dish and the spice keep their own aisle beside homemade pickles", arguments: [
         ("homemade pickled peppers, chopped chicken", "Poultry"), ("homemade pickled herring", "Seafood"), ("homemade pickled pork", "Meat"),
         ("homemade pickled eggs", "Dairy & Eggs"), ("homemade pickled pepper steak", "Meat"), ("homemade pickled cockles", "Other"),
+        ("homemade pickled gherkins, ready to eat, prawns", "Seafood"), ("homemade pickled peppers, left to drain, tuna", "Seafood"),
+        ("homemade pickled gherkins, to stuff with prawns", "Seafood"), ("pickled peppers, opened, for 2, diced chicken", "Poultry"),
+        ("pepper, pickled onions", "Dried Spices & Seasonings"), ("vegetables, pickled eggs", "Dairy & Eggs"),
         ("chicken, pickled peppers, homemade", "Poultry"), ("pepper, ground", "Dried Spices & Seasonings"),
         ("pickled peppers, not homemade", "Canned & Jarred"),
         ("peppers, pickled, drained", "Canned & Jarred"), ("gherkins, pickled, sliced", "Canned & Jarred"),
