@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Fresh peppers sit with the vegetables · 96048538
+- For you: padron, sweet, mixed, banana, ghost and many more fresh peppers now sit under Produce with a use-by date in days, and ground or blended pepper stays with the spices.
+- Behind the build: two reviews caught a mixed pepper grinder filed as a fresh vegetable before it shipped.
+
 ## 2027-01-01 · An amount between commas goes to the food before it · 01d88593
 - For you: "garlic, spaghetti, 400g", "garlic, one head, 400g spaghetti" and "garlic, 400g prawns and ginger" now put each food on Groceries with its own amount.
 - Behind the build: two reviews caught "2 cloves garlic, 1 tin tomatoes, plum, 400g" listing plums as a second food before it shipped.
