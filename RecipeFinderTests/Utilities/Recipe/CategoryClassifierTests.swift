@@ -395,6 +395,8 @@ struct CategoryClassifierSpecificityTests {
         "Onions, Pickled", "onions (pickled)", "200g onions, pickled", "jalapeños, pickled and sliced", "chillies, pickled",
         "onions, pickled, to serve with chicken", "Chinese Pickled Vegetables", "Indian Pickled Limes", "Polish Pickled Cucumbers",
         "Turkish Pickled Peppers", "Pickled Peppers", "peppers, pickled", "onions, pickled (1 jar)",
+        "red onions, pickled", "red cabbage, pickled, optional", "1 jar of onions, pickled", "onions, pickled, for the burgers",
+        "onions, pickled, drained and sliced", "onions, pickled (200 g)", "baby sweet onions, pickled",
     ])
     func pickledAfterTheFoodIsAJar(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
@@ -407,6 +409,12 @@ struct CategoryClassifierSpecificityTests {
         ("leftover onions, pickled", "Produce"), ("quick onions, pickled", "Produce"), ("homemade vegetables, pickled", "Other"),
         ("onion sandwich, pickled", "Produce"), ("onions, not pickled", "Produce"), ("onions, pickled, with herring", "Produce"),
         ("onions, pickled, herring", "Produce"), ("Pickled Pepper Steak", "Meat"), ("pepper, pickled, with cockles", "Dried Spices & Seasonings"),
+        ("onions, pickled, leftover", "Produce"), ("onions, pickled, freshly made", "Produce"), ("onions, pickled, make your own", "Produce"),
+        ("onions, pickled, overnight", "Produce"), ("onions, pickled, cockles", "Produce"), ("onions, pickled, served with cockles", "Produce"),
+        ("onions, pickled, and cockles", "Produce"), ("onions, pickled, plus cockles", "Produce"), ("onions, pickled (chopped eel)", "Produce"),
+        ("raw onions, pickled", "Produce"), ("cooked onions, pickled", "Produce"), ("my own onions, pickled", "Produce"),
+        ("freshly sliced onions, pickled", "Produce"), ("stuffed vegetables, pickled", "Other"), ("eel vegetables, pickled", "Other"),
+        ("cockle onions, pickled", "Produce"), ("Chinese Pickled Eel Vegetables", "Other"), ("Polish Pickled Cockles Cucumber", "Produce"),
         ("herring, pickled", "Seafood"), ("chicken and vegetables, pickled", "Poultry"), ("cockles, pickled", "Other"),
         ("Chinese Pickled Pork", "Meat"), ("eggs, pickled", "Dairy & Eggs"),
     ])
