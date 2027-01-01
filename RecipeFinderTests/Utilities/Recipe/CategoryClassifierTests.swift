@@ -581,6 +581,34 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Produce")
     }
 
+    @Test("A fresh pepper known by its kind sits with the vegetables", arguments: [
+        "Padron Peppers", "Padrón Peppers", "padron peppers, rinsed and dried", "Anaheim Peppers", "Banana Pepper", "Ghost Pepper",
+        "Shishito Peppers", "Romano Peppers", "Sweet Pointed Peppers", "Sweet Pepper", "Sweet Peppers", "Orange Pepper",
+        "Mini Peppers", "Mixed Peppers", "Cherry Peppers", "Cubanelle Pepper", "Fresno Pepper", "Hungarian Wax Pepper",
+        "Thai Peppers", "Salt and Padron Peppers",
+    ])
+    func freshPepperKindsAreProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A pepper kind sold dried, and a pepper that is the spice, sit with the dried spices", arguments: [
+        "Ghost Pepper Powder", "Ghost Pepper Flakes", "Dried Ghost Peppers", "Anaheim Peppers, dried", "Ground Fresno Pepper",
+        "Smoked Sweet Pepper", "Orange Pepper Seasoning", "Lemon Pepper", "Long Pepper", "Sichuan Pepper", "Cracked Pepper",
+        "Mixed Peppercorns", "Cayenne Pepper",
+    ])
+    func driedPepperKindsAreSpices(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    @Test("A food made with a kind of pepper keeps its aisle", arguments: [
+        ("Chicken with Banana Peppers", "Poultry"), ("Ghost Pepper Sauce", "Sauces & Condiments"),
+        ("Ghost Pepper Cheddar", "Dairy & Eggs"), ("Sweet Pepper Hummus", "Sauces & Condiments"),
+        ("Frozen Mixed Peppers", "Frozen"), ("Pickled Banana Peppers", "Canned & Jarred"), ("Banana", "Produce"),
+    ])
+    func foodsWithPepperKindsKeepTheirAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A chilli or pepper sold dried sits with the dried spices", arguments: [
         "Crushed Red Chilli Pepper", "Chinese Dried Chilli Peppers", "Ground Jalapeño Pepper", "Chilli Pepper Flakes",
         "Serrano Pepper Powder", "Dried Scotch Bonnet Peppers", "Kashmiri Chilli Peppers", "dried whole red chillies",
