@@ -647,7 +647,7 @@ struct CategoryClassifierSpecificityTests {
 
     @Test("A corno di toro, cowhorn or frying pepper, and one that's stuffed, sits with the vegetables", arguments: [
         "Corno di Toro", "Corno di Toro Peppers", "Corno di Toro Pepper", "red corno di toro peppers, sliced", "Cowhorn Peppers", "Cowhorn Pepper",
-        "Long Thin Peppers", "long thin green peppers", "long red peppers", "Italian Frying Peppers", "Frying Peppers", "Stuffed Peppers", "Peppadew Stuffed Peppers",
+        "Long Thin Peppers", "1 long thin pepper, sliced", "long and thin peppers", "long thin green peppers", "long red peppers", "Italian Frying Peppers", "Frying Peppers", "Stuffed Peppers", "Peppadew Stuffed Peppers",
         "Pimiento", "Pimientos", "pimiento verde",
     ])
     func moreFreshPepperShapesAreProduce(name: String) {
@@ -656,7 +656,8 @@ struct CategoryClassifierSpecificityTests {
 
     @Test("Peppadew and piquillo named without the word pepper, and pimientos said to come in a jar, are the jar", arguments: [
         "Peppadew", "Peppadews", "Piquillo", "Piquillos", "sliced Peppadew", "mild Peppadew", "Peppadew, drained", "jar of Peppadew", "jar of Peppadews",
-        "jar of pimientos", "pimientos (jar)", "4 oz jar diced pimientos, drained", "jar of pimento peppers",
+        "jar of pimientos", "pimientos (jar)", "4 oz jar diced pimientos, drained", "jar of pimento peppers", "2 jars pimientos",
+        "Pickled Peppadew", "pickled sliced Peppadew and onions", "pickled corno di toro",
     ])
     func jarredPeppersByNameAloneAreJars(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
@@ -664,12 +665,16 @@ struct CategoryClassifierSpecificityTests {
 
     @Test("A pepper named without the word pepper gives way to the food it's in, and to how it's sold", arguments: [
         ("Peppadew, opened", "Produce"), ("Stuffed Peppadew", "Produce"), ("fresh piquillo", "Produce"), ("leftover Peppadews", "Produce"),
-        ("Dried Piquillo", "Dried Spices & Seasonings"), ("Dried Corno di Toro", "Dried Spices & Seasonings"), ("Long Thin Pepper", "Dried Spices & Seasonings"),
+        ("Dried Piquillo", "Dried Spices & Seasonings"), ("Dried Corno di Toro", "Dried Spices & Seasonings"), ("long thin pepper, dried", "Dried Spices & Seasonings"),
         ("Peppadew Hummus", "Sauces & Condiments"), ("Peppadew Sauce", "Sauces & Condiments"), ("Peppadew Cheese", "Dairy & Eggs"),
         ("Pimiento Cheese", "Dairy & Eggs"), ("Peppadew and Feta", "Dairy & Eggs"), ("Chicken with Peppadew", "Poultry"),
         ("chicken and corno di toro", "Poultry"), ("Frozen Corno di Toro Peppers", "Frozen"), ("jarred pimientos", "Canned & Jarred"),
         ("Stuffed Pepper Seasoning", "Dried Spices & Seasonings"),
         ("jar of pimientos, opened", "Produce"), ("jar of corno di toro and pimientos", "Produce"),
+        ("6 pimiento peppers, to fill 2 jars", "Produce"), ("1kg pimientos for jars", "Produce"),
+        ("Piquillos, stuffed with cod", "Seafood"), ("Peppadews (stuffed with tuna)", "Seafood"), ("corno di toro, stuffed with chicken", "Poultry"),
+        ("Peppadew Burger", "Meat"), ("cockles and Peppadew", "Seafood"), ("rice with pimientos", "Grains & Pasta"),
+        ("pickled Peppadew and spinach", "Produce"), ("pickled stuffed Peppadew", "Produce"), ("pickled pimientos and mango", "Produce"), ("roasted corno di toro with honey", "Produce"),
     ])
     func peppersByNameAloneGiveWay(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
