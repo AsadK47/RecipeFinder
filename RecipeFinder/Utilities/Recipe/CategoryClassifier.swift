@@ -780,18 +780,21 @@ enum CategoryClassifier {
         let words = IngredientWordMatcher.words(in: food)
         guard let pickled = words.firstIndex(of: "pickled"), let last = words.last,
               !food.contains(where: { "&+/".contains($0) }),
-              wordsBeforePickled.isSuperset(of: words[..<pickled]) else { return false }
-        if pickledFoods.contains(EnglishPlural.singular(last)) {
-            // "Pickled herring and gherkins" and "pickled cockles and samphire" spoil as the fish does.
-            return words[pickled...].dropFirst().dropLast().allSatisfy(mayStandBesidePickled)
-        }
+              wordsBeforePickled.isSuperset(of: words[..<pickled]),
+              joinsOnlyVegetables(words[(pickled + 1)...]) else { return false }
+        if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
         guard let best = mostSpecificMatch(in: words),
               best.category == "Produce" || namesChilli(best.keyword, in: words) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
-    private static func mayStandBesidePickled(_ word: String) -> Bool {
-        wordsBeforePickled.contains(word) || ["and", "cocktail"].contains(word) || mostSpecificCategory(in: [word]) == "Produce"
+    /// "Pickled herring and gherkins" and "pickled cockles with onions" spoil as the fish does, so each food joined must be a
+    /// vegetable, a herb or a spice. "Pickled red and green peppers" joins two colours.
+    private static func joinsOnlyVegetables(_ words: ArraySlice<String>) -> Bool {
+        words.split { ["and", "in", "or", "plus", "with"].contains($0) }.dropLast().compactMap(\.last).allSatisfy { food in
+            wordsBeforePickled.contains(food) || pickledFoods.contains(EnglishPlural.singular(food))
+                || ["Produce", "Herbs & Fresh Spices", "Dried Spices & Seasonings"].contains(mostSpecificCategory(in: [food]))
+        }
     }
 
     private static func lastWord(of keyword: String) -> String {
