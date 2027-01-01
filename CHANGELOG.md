@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Lamb mince, king prawns and tinned tomatoes keep their place on the list · ee3eb555
+- For you: "garlic, 1 onion, lamb mince, 400g" and "garlic, 1 onion, rice, rinsed, 400g" now put every food on Groceries with its own amount, and "creme fraiche" and "gruyere" sit with the dairy however you type them.
+- Behind the build: two reviews caught "garlic, cheese, cheddar, grated, 200g" listing the cheddar as a second food before it shipped.
+
 ## 2027-01-01 · Corno di toro, frying and stuffed peppers sit with the vegetables · 515b6a7b
 - For you: corno di toro, cowhorn, long thin, frying and stuffed peppers now sit under Produce with a use-by date in days, and "Peppadew" or "piquillo" typed alone sits with the jars.
 - Behind the build: two reviews caught "piquillos, stuffed with crab" getting 3 days in place of 1 before it shipped.
