@@ -169,7 +169,14 @@ enum IngredientLineParser {
         guard line.contains("(") else { return line }
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         let bare = withoutBrackets(line)
-        if let made = keepingMade(line, bare: bare) { return SeasoningLine.seasonings(in: bare) == nil ? made : bare }
+        if let made = keepingMade(line, bare: bare) {
+            let (saying, measured) = sayingRootsMeasure(line)
+            // The jam's bracket stays and the garlic's amount with it: "200g strawberry jam (homemade), garlic (2 cloves)". "Garlic, 2 cloves"
+            // has lost none, and another order of its words would make a saved recipe look changed.
+            if measured != saying, IngredientWordMatcher.words(in: withoutBrackets(measured)).count > IngredientWordMatcher.words(in: bare).count,
+               case let apart = droppingAsides(from: measured), FoodsBesideGarlic.foodsApart(inLine: apart) != nil { return apart }
+            return SeasoningLine.seasonings(in: bare) == nil ? made : bare
+        }
         let words = Set(IngredientWordMatcher.words(in: bare))
         // Any other food is minced by the cook.
         let minced = words.isDisjoint(with: SoldMinced.meats) ? [] : ["minced"]
@@ -196,11 +203,10 @@ enum IngredientLineParser {
             .replacingOccurrences(of: #"\([^)]*\)(?!\s*(?:[,;]|[-–—:]?\s*\d|$))"#, with: " ", options: options)
         // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
         guard bare.contains(where: \.isLetter) else { return bare }
-        let saying = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(SeasoningLine.sayingKindOfMeasuredGinger(line)))
+        let (saying, measured) = sayingRootsMeasure(line)
         // "10g salt and 5g garlic (powder)" splits later, on the name alone.
         let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
         // Measured, the ginger is the root, and a food of its own beside the others; the garlic keeps how much.
-        let measured = SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(saying))
         if measured != saying {
             let line = withoutBrackets(measured)
             // First, a piece of ginger loses its size to the line's amount: "ginger (2cm piece) and 1 onion".
@@ -211,6 +217,12 @@ enum IngredientLineParser {
             if FoodsBesideGarlic.foodsApart(inLine: line) != nil { return droppingAsides(from: measured) }
         }
         return isSplit ? withoutBrackets(saying) : kept
+    }
+
+    /// `line` with a bracket that says which garlic or ginger to buy as plain words, and the same with a bracket's amount before their name.
+    private static func sayingRootsMeasure(_ line: String) -> (kind: String, measured: String) {
+        let kind = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(SeasoningLine.sayingKindOfMeasuredGinger(line)))
+        return (kind, SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(kind)))
     }
 
     /// The line with only the brackets that say the cook makes its jam: "lemon curd (homemade)" keeps for days, where the shop's jar

@@ -2538,7 +2538,7 @@ import Foundation
         ("2 tbsp pesto (homemade), garlic (10g)", "Homemade Pesto 1, Garlic 2clove"),
         ("200g tomato passata (homemade), garlic (crushed, 2 cloves)", "Homemade Tomato Passata 200g, Garlic 2clove"),
         ("200g mango chutney (see recipe), ginger (2cm piece)", "Homemade Mango Chutney 200g, Ginger 1"),
-        ("200g strawberry jam (homemade), 200g peas (frozen), garlic (2 cloves)", "Homemade Strawberry Jam 200g, Frozen Peas 200g, Garlic 2clove"),
+        ("200g strawberry jam (homemade), 200g peas (rinsed), garlic (2 cloves)", "Homemade Strawberry Jam 200g, Peas 200g, Garlic 2clove"),
         ("strawberry jam (homemade), garlic (2 cloves)", "Homemade Strawberry Jam 1, Garlic 2clove"),
         ("200g strawberry jam (homemade), garlic (crushed)", "Homemade Strawberry Jam 200g"),
         ("200g strawberry jam (homemade), garlic (2 cloves or 1 tsp powder)", "Homemade Strawberry Jam 200g"),
