@@ -373,7 +373,7 @@ struct CategoryClassifierSpecificityTests {
         ("Japanese Pickled Ginger", "Sauces & Condiments"),
         ("Pickled Cocktail Gherkins", "Canned & Jarred"), ("Pickled Onions and Gherkins", "Canned & Jarred"),
         ("Pickled Pork and Vegetables", "Meat"), ("Pickled Herring and Gherkins", "Seafood"),
-        ("Korean Pickled Beef with Vegetables", "Meat"), ("Pickled Cockles and Samphire", "Other"),
+        ("Korean Pickled Beef with Vegetables", "Meat"), ("Pickled Cockles and Samphire", "Seafood"),
         ("Samphire", "Other"), ("Homemade Pickled Vegetables", "Produce"), ("Quick Pickled Vegetables", "Produce"),
         ("Pickled Dill Gherkins", "Canned & Jarred"), ("Pickled Sandwich Gherkins", "Canned & Jarred"),
         ("Pickled Onions or Gherkins", "Canned & Jarred"), ("Pickled Silverskin Onions and Gherkins", "Canned & Jarred"),
@@ -480,6 +480,27 @@ struct CategoryClassifierSpecificityTests {
     ])
     func pickledAtHomeOrOpenedIsAVegetable(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("Homemade or opened pickled peppers and gherkins are vegetables, whatever they're named with", arguments: [
+        ("homemade pickled peppers and onions", "Produce"), ("homemade pickled peppers & carrots", "Produce"),
+        ("pickled peppers and onions, opened", "Produce"), ("leftover pickled gherkins and peppers", "Produce"),
+        ("pickled peppers opened", "Produce"), ("pickled peppers homemade", "Produce"), ("pickled peppers left over", "Produce"),
+        ("pickled gherkins opened yesterday", "Produce"), ("pickled vegetables made at home", "Produce"),
+        ("spicy homemade pickled peppers", "Produce"), ("homemade spicy pickled gherkins", "Produce"),
+        ("mum's pickled peppers", "Produce"), ("our pickled peppers", "Produce"), ("2 tbsp homemade pickled peppers", "Produce"),
+        ("homemade pickled peppers and cockles", "Seafood"), ("homemade pickled gherkins and cockles", "Seafood"),
+        ("homemade pickled peppers and prawns", "Seafood"), ("homemade pickled gherkins and chicken", "Poultry"),
+        ("homemade pickled eggs and peppers", "Dairy & Eggs"), ("pickled eggs and peppers", "Dairy & Eggs"),
+        ("homemade pickled peppers and eggs", "Dairy & Eggs"),
+        // Shop jars, the spice and a dish stay where they are.
+        ("pickled peppers and onions", "Canned & Jarred"), ("pickled peppers not opened", "Dried Spices & Seasonings"),
+        ("pepper, homemade pickled onions", "Dried Spices & Seasonings"),
+        ("black pepper, for the homemade pickled onions", "Dried Spices & Seasonings"),
+        ("chicken and homemade pickled peppers", "Poultry"), ("homemade pickled pepper and beef stew", "Meat"),
+    ])
+    func homemadePickledPairKeepsForDays(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
     }
 
     @Test("Meat, fish, a dish and the spice keep their own aisle beside homemade pickles", arguments: [

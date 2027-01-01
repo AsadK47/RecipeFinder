@@ -818,6 +818,8 @@ struct ShelfLifeTests {
         "Homemade Pickled Peppers", "Pickled Peppers, Homemade", "Peppers, Pickled, Opened", "Homemade Pickled Gherkins",
         "Gherkins, Pickled, Opened", "Homemade Pickled Vegetables", "Vegetables, Pickled, Leftover", "Leftover Pickled Peppers",
         "Homemade Pickled Onions", "Pickled Peppers (Homemade, Drained)",
+        "Homemade Pickled Peppers And Onions", "Homemade Pickled Peppers And Cockles", "Homemade Pickled Eggs And Peppers",
+        "Pickled Peppers Opened", "Pickled Gherkins Homemade", "Mum's Pickled Peppers", "Spicy Homemade Pickled Peppers",
     ])
     func pickledAtHomeKeepsForDays(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
