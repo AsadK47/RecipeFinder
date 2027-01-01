@@ -395,7 +395,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) || LiquidStock.isNamed(in: normalized) { return "Sauces & Condiments" }
-            if isPickledJar(foodClause(of: normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
+            if (isPickledJar(foodClause(of: normalized)) || isPickledInItsNote(normalized)) && !saysHomemade(normalized) || isTinnedFish(normalized) { return "Canned & Jarred" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
@@ -788,6 +788,15 @@ enum CategoryClassifier {
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
+    /// "Onions, pickled" is the jar "pickled onions" is, unless the food is one the cook pickles ("fresh onions, pickled") or a
+    /// later note adds another food ("onions, pickled, with herring").
+    private static func isPickledInItsNote(_ line: String) -> Bool {
+        guard let (food, notes) = SoldPickled.foodAndLaterNotes(in: line), wordsForOwnPickles.isDisjoint(with: food),
+              !notes.contains(where: { ["and", "with", "plus"].contains($0.first) }) else { return false }
+        return isPickledJar((["pickled"] + food).joined(separator: " "))
+    }
+    private static let wordsForOwnPickles: Set<String> = ["fresh", "freshly", "fridge", "leftover", "quick", "quickly"]
+
     /// "Pickled herring on samphire" and "pickled cockles with onions" spoil as the fish does, so no word may name meat or fish,
     /// and each food joined must be one sold pickled. "Pickled red and green peppers" joins two colours.
     private static func joinsOnlyVegetables(_ words: ArraySlice<String>) -> Bool {
@@ -811,7 +820,7 @@ enum CategoryClassifier {
 
     private static let wordsBeforePickled: Set<String> = [
         "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
-        "drained", "japanese", "korean", "mixed", "sweet",
+        "drained", "japanese", "korean", "mixed", "sweet", "chinese", "indian", "polish", "turkish",
     ]
     /// Singular. What else may stand before "and" in a jar: "olives and onions", "hot and sour cucumbers".
     private static let wordsJoinedInAJar: Set<String> = ["caper", "hot", "olive", "purple", "silverskin", "sour", "spicy"]

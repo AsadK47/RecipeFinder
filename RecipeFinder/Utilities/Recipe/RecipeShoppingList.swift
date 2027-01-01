@@ -817,13 +817,21 @@ enum SoldPickled {
     /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
     /// pickles ("sliced and pickled").
     static func name(of ingredient: Ingredient) -> String? {
-        let parts = ingredient.name.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
+        guard foodAndLaterNotes(in: ingredient.name) != nil else { return nil }
+        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        guard !plain.isEmpty else { return nil }
+        return "Pickled \(plain)"
+    }
+
+    /// The words of "onions" in "onions, pickled, to serve", and of each note after its "pickled"; nil when `name` doesn't
+    /// read as a jar.
+    static func foodAndLaterNotes(in name: String) -> (food: [String], notes: [[String]])? {
+        let parts = name.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
             .split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard parts.count > 1, parts[1].first == pickled, noteWords.isSuperset(of: parts[1]),
-              otherFoodOpeners.isDisjoint(with: parts[0]), !parts[2...].contains(where: saysNoJar) else { return nil }
-        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard !plain.isEmpty, !parts[0].contains(pickled) else { return nil }
-        return "Pickled \(plain)"
+              otherFoodOpeners.isDisjoint(with: parts[0]), !parts[0].contains(pickled),
+              !parts[2...].contains(where: saysNoJar) else { return nil }
+        return (parts[0], Array(parts[2...]))
     }
 }
 

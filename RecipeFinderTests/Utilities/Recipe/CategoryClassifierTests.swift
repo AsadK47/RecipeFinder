@@ -394,7 +394,7 @@ struct CategoryClassifierSpecificityTests {
         "vegetables, pickled", "Vegetables (pickled)", "samphire, pickled, drained", "gherkins, pickled", "mixed vegetables, pickled",
         "Onions, Pickled", "onions (pickled)", "200g onions, pickled", "jalapeños, pickled and sliced", "chillies, pickled",
         "onions, pickled, to serve with chicken", "Chinese Pickled Vegetables", "Indian Pickled Limes", "Polish Pickled Cucumbers",
-        "Turkish Pickled Peppers",
+        "Turkish Pickled Peppers", "Pickled Peppers", "peppers, pickled", "onions, pickled (1 jar)",
     ])
     func pickledAfterTheFoodIsAJar(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
@@ -406,6 +406,7 @@ struct CategoryClassifierSpecificityTests {
         ("cucumber, pickled in vinegar", "Produce"), ("fresh onions, pickled", "Produce"), ("fridge onions, pickled", "Produce"),
         ("leftover onions, pickled", "Produce"), ("quick onions, pickled", "Produce"), ("homemade vegetables, pickled", "Other"),
         ("onion sandwich, pickled", "Produce"), ("onions, not pickled", "Produce"), ("onions, pickled, with herring", "Produce"),
+        ("onions, pickled, herring", "Produce"), ("Pickled Pepper Steak", "Meat"), ("pepper, pickled, with cockles", "Dried Spices & Seasonings"),
         ("herring, pickled", "Seafood"), ("chicken and vegetables, pickled", "Poultry"), ("cockles, pickled", "Other"),
         ("Chinese Pickled Pork", "Meat"), ("eggs, pickled", "Dairy & Eggs"),
     ])
