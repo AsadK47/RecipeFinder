@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic and ginger list beside any food · cfc29ebd
+- For you: "200g rice, garlic (10g)" now puts both on Groceries, each with its own amount, and "2 carrots, 1 onion, garlic (2 cloves)" lists all three.
+- Behind the build: a review caught "500g pasta, penne, 2 cloves garlic" listing the penne as a second pasta before it shipped.
+
 ## 2027-01-01 · Garlic keeps its amount however the bracket says it · 59aad6c4
 - For you: "1 tsp salt, garlic (crushed, 2 cloves)" now puts 2 cloves of garlic on Groceries beside the salt, and so do "garlic (2 cloves, 10g)" and "2 fat cloves garlic".
 - Behind the build: a review caught "garlic (10g, 4 cloves)" listing 2 cloves instead of the 4 it names, before it shipped.

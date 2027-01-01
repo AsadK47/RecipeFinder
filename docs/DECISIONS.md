@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-01 · Garlic or ginger with its own amount splits any line (dd2, cfc29ebd)
+`SeasoningLine` stays a closed list; `FoodsBesideGarlic` runs last, after it and `SoldDried`, when one part is fresh garlic or ginger with an amount and another is a food neither list knows. The amount is the proof: garlic that flavours something has none of its own. The first food may be anything, as it listed alone before. A later part is a food when it has an amount and an aisle, or is a seasoning; anything else stays a note on the food before it, so nothing that listed before is lost. With no amount it may be a kind ("500g pasta, penne"), so only after the garlic does a catalogue food count bare. "Or", "each" and "instead" keep the line whole. Lines over 400 characters aren't read: the patterns are slow on a pasted page. Rejected: adding every food to `SeasoningLine.foods`, whose rules for "salt, pepper and lemon crisps" depend on it being closed.
+
 ## 2027-01-01 · A bracket's cloves beat its weight (dh2, 59aad6c4)
 A garlic or ginger bracket may open with cuts ("crushed, 2 cloves") and say the amount twice ("2 cloves, 10g"). The first amount is kept, except that cloves beat a weight before them: 5 g a clove is an average, and the cook wrote the count. A second measure is a weight or cloves alone, so "(2 cloves, or 1 tsp powder)" stays as it was: that's another thing to buy. "Fat", "plump" and "big" are sizes of a clove alone (`cloveSizes`), since "duck fat" is a food. A few grams of ginger after ground spices stay the jar in two measures too ("5g / 0.2oz").
 
