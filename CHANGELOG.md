@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Food after garlic keeps its own amount · 7ff35fb6
+- For you: "garlic, 400g spaghetti" and "garlic and basil, 400g spaghetti" now put 400 g of spaghetti on Groceries, with the garlic and basil beside it.
+- Behind the build: two reviews caught "garlic, ginger and chilli" listing garlic on one launch and ginger on the next before it shipped.
+
 ## 2027-01-01 · Garlic and ginger list however you note how much · c9bec8fe
 - For you: "200g rice, garlic (2)", "garlic (1 tbsp minced)", "ginger (1-inch knob)" and "2 cloves garlic and basil" now put the garlic, ginger and basil on Groceries beside the rice.
 - Behind the build: two reviews caught "garlic and ginger, 500g chicken" listing 100 cloves of garlic before it shipped.
