@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Stuffed peppers keep as long as what's inside them · f66a077e
+- For you: "romano peppers, stuffed with chicken" and other vegetables stuffed with meat or fish now sit with the meat or fish and get its use-by date, and fresh peppers with honey or maple syrup sit under Produce.
+- Behind the build: two reviews caught "stuffed with chicken and vegetables" keeping the vegetables' 3 days before it shipped.
+
 ## 2027-01-01 · Lamb mince, king prawns and tinned tomatoes keep their place on the list · ee3eb555
 - For you: "garlic, 1 onion, lamb mince, 400g" and "garlic, 1 onion, rice, rinsed, 400g" now put every food on Groceries with its own amount, and "creme fraiche" and "gruyere" sit with the dairy however you type them.
 - Behind the build: two reviews caught "garlic, cheese, cheddar, grated, 200g" listing the cheddar as a second food before it shipped.
