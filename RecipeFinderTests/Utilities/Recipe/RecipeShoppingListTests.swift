@@ -2738,6 +2738,7 @@ import Foundation
         ("garlic, 200g yogurt, raspberry, 200g", "Garlic 1, Yogurt 200g"),
         ("garlic, 1 tin tomatoes in juice, plum, 400g", "Garlic 1, Tomatoes In Juice 1can"),
         ("garlic, 1 tin coconut, milk, 400ml", "Garlic 1, Coconut 1can"), ("garlic, 1 bag prawns, shrimp, 200g", "Garlic 1, Prawns 1bag"), ("garlic, 4 kebabs, chicken, 300g", "Garlic 1, Kebabs 4"),
+        ("garlic, 500ml stock, ham, 500ml", "Garlic 1, Stock 500ml"), ("garlic, 4 flatbreads, naan, 400g", "Garlic 1, Flatbreads 4"), ("garlic, 200g flour, chickpea, 200g", "Garlic 1, Flour 200g"),
     ] as [(String, String)])
     func aKindOfAMeasuredFoodIsNoOtherFood(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
