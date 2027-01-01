@@ -2552,6 +2552,44 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("An amount after garlic or ginger with none belongs to the food it names", arguments: [
+        ("garlic, 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("GARLIC, 400G SPAGHETTI", "Garlic 1, Spaghetti 400g"), ("garlic; 400g spaghetti", "Garlic 1, Spaghetti 400g"),
+        ("garlic, 400g spaghetti, 1 onion", "Garlic 1, Spaghetti 400g, Onion 1"), ("garlic, 1 onion, 400g spaghetti", "Garlic 1, Onion 1, Spaghetti 400g"),
+        ("garlic, 400g spaghetti, 2 tbsp olive oil", "Garlic 1, Spaghetti 400g, Olive Oil 1"),
+        ("garlic, crushed, 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("crushed garlic, 400g spaghetti", "Garlic 1, Spaghetti 400g"),
+        ("garlic (crushed), 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic cloves, 400g spaghetti", "Garlic 1, Spaghetti 400g"),
+        ("garlic, to taste, 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, 400 g (14 oz) spaghetti", "Garlic 1, Spaghetti 400g"),
+        ("garlic, about 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, 400-500g spaghetti", "Garlic 1, Spaghetti 500g"), ("garlic, 1,000g spaghetti", "Garlic 1, Spaghetti 1000g"),
+        ("garlic, 1kg mussels", "Garlic 1, Mussels 1kg"), ("garlic, 200ml double cream", "Garlic 1, Double Cream 200ml"), ("garlic, 100g parmesan, grated", "Garlic 1, Parmesan 100g"),
+        ("garlic, 400g tin tomatoes", "Garlic 1, Canned Tomatoes 400g"), ("garlic, 2 x 400g tins tomatoes", "Garlic 1, Canned Tomatoes 800g"),
+        ("ginger, 400g rice", "Ginger 1, Rice 400g"), ("garlic, ginger, 400g rice", "Garlic 1, Ginger 1, Rice 400g"), ("garlic, basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"),
+        ("garlic and basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"), ("garlic & ginger, 500g chicken", "Garlic 1, Ginger 1, Chicken 500g"),
+        ("garlic and ginger, 500g chicken", "Garlic 1, Ginger 1, Chicken 500g"),
+    ] as [(String, String)])
+    func anAmountAfterBareGarlicIsTheNextFoods(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("An amount after garlic that names no other food stays the garlic's", arguments: [
+        ("garlic, 15g", "Garlic 3clove"), ("garlic, 15g minced", "Garlic 3clove"), ("garlic, 15g, 400g spaghetti", "Garlic 3clove, Spaghetti 400g"),
+        ("garlic, 20g, crushed, 400g spaghetti", "Garlic 4clove, Spaghetti 400g"), ("garlic, 2 cloves, 400g spaghetti", "Garlic 2clove, Spaghetti 400g"),
+        ("garlic, 1 tbsp minced", "Garlic 1"), ("garlic, 100g peeled weight", "Garlic 100g"), ("garlic, 20g (about 4 cloves)", "Garlic 4clove"),
+        ("garlic bread, 400g spaghetti", "Garlic Bread 400g"), ("garlic or ginger, 400g spaghetti", "Garlic Or Ginger 400g"),
+    ] as [(String, String)])
+    func anAmountAfterGarlicAloneStaysItsOwn(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A recipe page shows garlic without the next food's weight")
+    func bareGarlicIsSavedWithNoAmount() {
+        let parsed = IngredientLineParser.parse("garlic, 400g spaghetti")
+        #expect(parsed.quantity == 0)
+        #expect(parsed.unit.isEmpty)
+        #expect(parsed.name == "garlic, 400g spaghetti")
+    }
+
     @Test("Garlic said of another food, or a bracket that isn't how much, splits nothing off", arguments: [
         ("200g rice, 100g garlic and herb butter, 2 cloves garlic", "Rice 200g, Garlic And Herb Butter 100g, Garlic 2clove"),
         ("1 garlic and coriander naan, 2 cloves garlic", "Garlic And Coriander Naan 1"),
@@ -2560,7 +2598,7 @@ import Foundation
         ("200g rice, garlic (note 2)", "Rice 200g"), ("200g rice, garlic (2 tins)", "Rice 200g"), ("garlic (2)", "Garlic 1"),
         ("200g rice, garlic bread (2)", "Rice 200g"), ("200g rice, garlic (2 each)", "Rice 200g"),
         // The weight may be the next food's, so it isn't given to the garlic.
-        ("garlic and ginger, 500g chicken", "Garlic And Ginger 500g"), ("garlic and butter 50g, 200g pasta", "Garlic And Butter 50g"),
+        ("garlic and butter 50g, 200g pasta", "Garlic And Butter 50g"),
         ("1-inch slice ginger, 500g chicken, 1 onion", "Ginger 500g, Chicken 1, Onion 1"),
         ("300g flour, 1/2 tsp ginger & cloves, 2 cloves garlic", "Flour 300g, Ginger & Cloves 1, Garlic 2clove"),
         ("1-inch piece ginger, ground", "Ground Ginger 1"), ("1-inch piece ginger 15g", "Ginger 15g"), ("200g rice, garlic (99)", "Rice 200g"),
@@ -2568,6 +2606,11 @@ import Foundation
     func garlicOfAnotherFoodIsNotSplitOff(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A recipe saved with the chicken's weight on garlic and ginger gives it to neither alone")
+    func aWeightSavedOnGarlicAndGingerStaysOnBoth() {
+        #expect(listed("garlic and ginger, chicken", qty: 500, unit: "g") == ["Garlic And Ginger 500g"])
     }
 
     @Test("A piece of ginger on a line of its own doesn't scale, and beside other food it does", arguments: [
