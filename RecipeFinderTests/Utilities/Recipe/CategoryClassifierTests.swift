@@ -408,6 +408,7 @@ struct CategoryClassifierSpecificityTests {
         ("pickled onions, to keep chilled", "Produce"), ("pickled onions, to serve; cockles", "Produce"), ("pickled onions, such as eggs", "Produce"),
         ("pickled onions, such as prepared yesterday", "Produce"), ("pickled onions, to serve fresh", "Produce"),
         ("pickled onions, to refrigerate", "Produce"), ("pickled onions, to serve once opened", "Produce"), ("pickled onions, reserved", "Produce"),
+        ("pickled vegetables, chopped chicken", "Poultry"), ("pickled vegetables, raw prawns", "Seafood"),
         ("onions, pickled, to serve leftover", "Produce"), ("onions, pickled, to keep in the fridge", "Produce"),
         ("pickled onions, drained if leftover", "Produce"), ("pickled onions, to keep in the fridge", "Produce"),
     ])
