@@ -816,6 +816,8 @@ struct ShelfLifeTests {
     @Test("Meat or fish beside pickled vegetables never borrows the jar's year", arguments: [
         "Pickled Pork And Vegetables", "Pickled Herring And Gherkins", "Chicken With Pickled Vegetables",
         "Pickled Cockles And Onions", "Sweet Pickled Eel And Cucumber", "Pickled Whelks With Onions",
+        "Pickled Cockles In Onions", "Pickled Cockles Or Onions", "Pickled Cockles Plus Onions", "Pickled Herring On Samphire",
+        "Pickled Herring Over Vegetables", "Pickled Pork Vegetables",
     ])
     func meatBesideThePickledKeepsItsDate(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
