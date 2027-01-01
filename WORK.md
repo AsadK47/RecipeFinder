@@ -29,6 +29,10 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2027-01-01 (06:35 run):** homemade and opened pickled peppers, gherkins and vegetables, landed dff989ad.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **A bracket's kind beside homemade jam** ((ec2), 2027-01-01): `IngredientLineParser.keepingKindsBesideMade` keeps "(frozen)", "(canned)", "(dried)" on
+  the other foods only when the line then lists the same foods, each by its name or its kind; else the brackets go, as before. Saved names gain a
+  bracket, which `comparable` ignores. **Pre-mortem:** (1) a kept bracket takes a food off the list → the thyme row; (2) the parser reads its own
+  result for good → the frozen peas rows hang; (3) a saved recipe looks changed → old and new `comparable` names compared on generated lines.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
