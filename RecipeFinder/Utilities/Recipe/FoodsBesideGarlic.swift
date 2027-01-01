@@ -287,8 +287,8 @@ enum FoodsBesideGarlic {
             && opening.range(of: foodWithNoteOnEach, options: [.regularExpression, .caseInsensitive]) != nil) else { return nil }
         for (index, part) in parts.enumerated().dropFirst() {
             let previous = foods[foods.count - 1]
-            // Beside a food with an amount it may be the kind: "1 tin tomatoes, plum, 400g".
-            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone) && index + 1 < parts.count && parts[index + 1].contains(where: \.isNumber) && !part.contains(where: \.isNumber)
+            // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g".
+            let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || !mayBeKind(part, of: previous)) && index + 1 < parts.count && parts[index + 1].contains(where: \.isNumber) && !part.contains(where: \.isNumber)
                 && measured(ingredient(from: part), by: parts[index + 1]) != nil
             if sharesAmount(part) {
                 // "Garlic, ginger, 15g each" gives the amount to both.
@@ -312,6 +312,10 @@ enum FoodsBesideGarlic {
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
         return (foods, hasAmountAlone)
+    }
+
+    private static func mayBeKind(_ part: String, of food: Ingredient) -> Bool {
+        KindOfFood.mayBeKind(IngredientWordMatcher.words(in: part), of: IngredientWordMatcher.words(in: String(food.writtenName.prefix { !",;(".contains($0) })))
     }
 
     /// `first` by the name its clause gives it; "1-inch piece ginger" is one, as the import reads no amount there.

@@ -763,7 +763,8 @@ enum SoldDried {
         UnitConversion.unitSynonyms[RecipeShoppingList.canonicalUnitKey(word)] != nil
     }
 
-    private static func isKnownFood(_ words: [String]) -> Bool {
+    /// Whether the catalogue has `words` as a food, one or several of it.
+    static func isKnownFood(_ words: [String]) -> Bool {
         let joined = words.joined(separator: " "), singular = (words.dropLast() + words.suffix(1).map(EnglishPlural.singular)).joined(separator: " ")
         return [IngredientNormalizer.strictFoodKey(joined), joined, singular, singular + "s"].contains { FoodsList.categoryByFood[$0] != nil }
             || fruitAndMushrooms.union(driedByName).contains(singular)

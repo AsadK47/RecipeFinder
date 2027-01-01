@@ -6,6 +6,7 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
 - 🚧 builder agent 2027-01-01 (20:35 run) Chillies (s): `agent/corno-peppers`, `CategoryClassifier.swift`. (jj2) is the 19:35 run's, on `agent/garlic-food-after-measured` (its CI was running at 20:35).
+- 🚧 builder agent 2027-01-01 Foods with no aisle (jj2): `agent/garlic-food-after-measured`, `KindOfFood.swift`, in review and CI.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -24,6 +25,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2027-01-01 (16:35 run):** fresh peppers known by their kind, landed 96048538. Check main's Build & Test and TestFlight for it.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Beside garlic, a food after a measured one** (Foods with no aisle (jj2)): `KindOfFood.mayBeKind` holds closed lists of kinds, cuts and
+  flavours; anything else with an aisle and its amount after it is another food. Rejected: telling a kind by the aisle alone, which made the peas in
+  "1 red pepper, peas, 100g" and the carrots in "2 cod fillets, carrots, 200g" kinds. **Pre-mortem:** (1) a kind lists as a second food →
+  `aKindOfAMeasuredFoodIsNoOtherFood`; (2) a food is still dropped → `aFoodWithItsAmountAfterAMeasuredFoodIsAnother`; (3) a bundled recipe's list moves →
+  `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
