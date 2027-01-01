@@ -2562,6 +2562,10 @@ import Foundation
         // The list parses a name that opens with "about" again, which once went round for good.
         ("about 70% dark chocolate, strawberry jam (homemade), tuna (canned), 2 cloves garlic", "About 70% Dark Chocolate 1, Garlic 2clove"),
         ("200g strawberry jam ((homemade))", "Homemade Strawberry Jam 200g"), ("200g \u{E000} strawberry jam (homemade)", "\u{E000} Strawberry Jam 200g"),
+        // Kept, these brackets would give the chutney the garlic's 5 g, and the ginger 20 g.
+        ("mango chutney (homemade), butter, 5g garlic (dried), 2 cloves garlic", "Homemade Mango Chutney 1, Butter 1, Garlic 1clove"),
+        ("strawberry jam (homemade), butter, 1 tsp ginger (dried), 20g ginger", "Homemade Strawberry Jam 1, Butter 1, Ginger 1"),
+        ("200g pesto (homemade), 100g fresh pasta (dried), garlic (2 cloves)", "Homemade Pesto 200g, Fresh Pasta 100g, Garlic 2clove"),
         // Kept, these brackets would take the jam or the thyme off the list.
         ("200g strawberry jam (homemade), 200g peas (frozen), 2 cloves garlic (frozen)", "Homemade Strawberry Jam 200g, Peas 200g, Garlic 2clove"),
         ("1 tsp ginger (ground), 15g ginger, 200g strawberry jam (homemade)", "Ginger 1, Homemade Strawberry Jam 200g"),
