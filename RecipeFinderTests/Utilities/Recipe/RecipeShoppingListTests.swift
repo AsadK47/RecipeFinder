@@ -2562,6 +2562,7 @@ import Foundation
         ("garlic, about 400g spaghetti", "Garlic 1, Spaghetti 400g"), ("garlic, 400-500g spaghetti", "Garlic 1, Spaghetti 500g"), ("garlic, 1,000g spaghetti", "Garlic 1, Spaghetti 1000g"),
         ("garlic, 1kg mussels", "Garlic 1, Mussels 1kg"), ("garlic, 200ml double cream", "Garlic 1, Double Cream 200ml"), ("garlic, 100g parmesan, grated", "Garlic 1, Parmesan 100g"),
         ("garlic, 400g tin tomatoes", "Garlic 1, Canned Tomatoes 400g"), ("garlic, 2 x 400g tins tomatoes", "Garlic 1, Canned Tomatoes 800g"),
+        ("garlic, 2 carrots", "Garlic 1, Carrots 2"), ("garlic, 1 tbsp butter, 400g spaghetti", "Garlic 1, Butter 1, Spaghetti 400g"),
         ("ginger, 400g rice", "Ginger 1, Rice 400g"), ("garlic, ginger, 400g rice", "Garlic 1, Ginger 1, Rice 400g"), ("garlic, basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"),
         ("garlic and basil, 400g spaghetti", "Garlic 1, Basil 1, Spaghetti 400g"), ("garlic & ginger, 500g chicken", "Garlic 1, Ginger 1, Chicken 500g"),
         ("garlic and ginger, 500g chicken", "Garlic 1, Ginger 1, Chicken 500g"),

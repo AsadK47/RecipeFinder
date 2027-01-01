@@ -67,8 +67,11 @@ enum FoodsBesideGarlic {
               choiceWords.isDisjoint(with: IngredientWordMatcher.words(in: name)) else { return nil }
         let line = SeasoningLine.sayingMeasureBeforeGarlic(SeasoningLine.sayingMeasureBeforeGinger(
             name.replacingOccurrences(of: orMore, with: "", options: [.regularExpression, .caseInsensitive])))
-        let clauses = parts(of: line).enumerated().flatMap { index, clause in
-            splittingFoodAfterRoot(clause, hasAmount: index == 0 && written.baseQuantity > 0 && rootUnits.contains(RecipeShoppingList.canonicalUnitKey(written.unit)))
+        let commaParts = parts(of: line)
+        let clauses = commaParts.enumerated().flatMap { index, clause in
+            // "Garlic and basil, 400g spaghetti" has no amount to tell the two apart, and the spaghetti after them does.
+            splittingFoodAfterRoot(clause, hasAmount: index == 0 && (written.baseQuantity > 0
+                ? rootUnits.contains(RecipeShoppingList.canonicalUnitKey(written.unit)) : commaParts.count > 1 && clause.first?.isLetter == true))
         }
         let joined = clauses.enumerated().flatMap { index, clause in
             index > 0 && saysHowItsMade(clause) ? [clause]
@@ -90,6 +93,17 @@ enum FoodsBesideGarlic {
         let isBefore = namesFreshRoot(clause) && opening.range(of: #"(?:[,;&+]|\b(?:and|plus))\s*$"#, options: [.regularExpression, .caseInsensitive]) != nil
         let isAfter = opening.range(of: #"(?:[,;&+]|\b(?:and|plus)\b)\s*(?:garlic|ginger)\s*[,:–—-]?\s*$"#, options: [.regularExpression, .caseInsensitive]) != nil
         return (isBefore || isAfter) && foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) != nil
+    }
+
+    /// Whether the amount between `opening` and `rest` in `line` is a later food's, after garlic or ginger with none: "garlic, 400g spaghetti", but
+    /// not "garlic, 15g minced". `rest` starts at the amount.
+    static func measuresFoodAfterBareRoot(in line: String, after opening: String, from rest: String) -> Bool {
+        // The amount opens its clause, or its pack does: "garlic, 2 x 400g tins tomatoes".
+        guard opening.range(of: #"[,;]\s*(?:\d{1,3}\s*[x×]?\s*)?$"#, options: [.regularExpression, .caseInsensitive]) != nil,
+              let garlic = parts(of: opening).first, let clause = parts(of: rest).first,
+              food(in: clause, after: Ingredient(baseQuantity: 0, unit: "", name: garlic)) != nil,
+              let foods = foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) else { return false }
+        return foods.first.map(isBareRoot) == true
     }
 
     private static func parts(of line: String) -> [String] {
@@ -140,7 +154,12 @@ enum FoodsBesideGarlic {
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
         // Seasonings alone are `SeasoningLine`'s to split, or to leave whole.
-        guard foods.count > 1, foods.contains(where: isMeasuredRoot), foods.contains(where: isOtherFood) else { return nil }
+        guard foods.count > 1, foods.contains(where: isOtherFood) else { return nil }
+        if !foods.contains(where: isMeasuredRoot) {
+            guard isBareRoot(foods[0]), foods.contains(where: { $0.baseQuantity > 0 && isOtherFood($0) }) else { return nil }
+            // "Crushed garlic" with no amount would list under that name, beside another recipe's garlic.
+            foods[0] = foods[0].renamed(roots.first(where: foods[0].writtenName.localizedCaseInsensitiveContains) ?? foods[0].writtenName)
+        }
         // Beside salt it's the seasoning, as in "salt, pepper".
         guard foods.contains(where: { $0.writtenName.localizedCaseInsensitiveContains("salt") }) else { return foods }
         return foods.map { $0.baseQuantity == 0 && $0.writtenName.lowercased() == "pepper" ? $0.renamed("black pepper") : $0 }
@@ -240,6 +259,11 @@ enum FoodsBesideGarlic {
     private static func isMeasuredRoot(_ food: Ingredient) -> Bool {
         food.baseQuantity > 0 && otherKindWords.isDisjoint(with: IngredientWordMatcher.words(in: food.writtenName.lowercased()))
             && namesFreshRoot(IngredientWordMatcher.words(in: String(food.writtenName.prefix { !",;(".contains($0) })))
+    }
+
+    /// Garlic or ginger with no amount, which other food on the line may have.
+    private static func isBareRoot(_ food: Ingredient) -> Bool {
+        food.baseQuantity == 0 && isMeasuredRoot(food.withAmount(1, unit: ""))
     }
 
     private static func namesFreshRoot(_ words: [String]) -> Bool {
