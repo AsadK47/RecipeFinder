@@ -10,8 +10,19 @@ enum FoodsBesideGarlic {
         .union(GarlicClove.cloveWords).union(GarlicClove.headWords)
         .union(["fresh", "root", "of", "small", "medium", "large", "fat", "plump", "big", "whole", "peeled", "crushed", "grated"])
         .union(["cm", "mm", "inch", "inches", "piece", "pieces", "slice", "slices", "thumb", "knob", "sized"])
-    /// Any of these may make one food stand in for another, or share an amount: "garlic (10g) or ginger", "15g each".
-    private static let choiceWords: Set<String> = ["or", "each", "either", "instead", "alternatively", "substitute", "whichever"]
+    /// Any of these may make a food stand in for another one anywhere in the line.
+    private static let choiceWords: Set<String> = ["either", "instead", "alternatively", "substitute", "whichever"]
+    /// "2 cloves garlic, or more to taste" is no choice of foods.
+    private static let orMore = #",?\s+or\s+(?:(?:(?:a\s+(?:few|little|bit)\s+)?(?:more|less)|so)(?:\s+(?:to\s+taste|as\s+needed|if\s+needed))?|to\s+taste|as\s+needed)(?=\s*(?:[,;]|$))"#
+    /// The size or cut of each piece of the food before: "150g each", "each about 5 to 6 oz", "each cut in half", but not "1 tsp each cumin and coriander".
+    private static let noteOnEach: String = {
+        let about = #"(?:(?:about|around|roughly|approx\.?|approximately|weighing)\s+)*"#
+        let number = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\s./–-]*"#
+        let measure = number + #"\s*(?:\p{L}+)?"#
+        let size = about + measure + #"(?:\s*(?:/|to\b|or\b|[–-])\s*"# + measure + ")?"
+        let cut = #"(?:(?:finely|roughly|thinly)\s+)?(?:cut|halved|quartered|sliced|chopped|diced|torn)\b.*"#
+        return "^(?:" + size + #"\s*\beach|each\s+(?:"# + size + "|" + cut + "))$"
+    }()
     /// Not the comma of "1,000g" or "0,5", nor one in a bracket.
     private static let comma = #"(?:(?<!\d)[,;]|[,;](?!\d))(?![^()]*\))"#
     /// "And" before an amount: "rice and 2 cloves garlic", but not "rice and beans".
@@ -25,19 +36,20 @@ enum FoodsBesideGarlic {
     /// Said first alone, these do too: "1 for rubbing the bread", but not "1 tbsp oil for frying" or "1 tin tuna in oil".
     private static let noteOpeners: Set<String> = ["for", "from", "in", "into", "on", "more", "x"]
     /// From the tap, unlike coconut water.
-    private static let tapWater: Set<String> = ["water", "hot", "cold", "warm", "lukewarm", "boiling", "boiled", "cool", "iced", "very", "just"]
+    private static let tapWater: Set<String> = ["water", "hot", "cold", "warm", "lukewarm", "boiling", "boiled", "cool", "iced", "very", "just", "or"]
     /// Garlic or ginger that isn't the fresh one, said after it: "1 tsp garlic, dried".
     private static let otherKindWords: Set<String> = ["dried", "dry", "ground", "powder", "powdered", "granules", "paste", "stem", "candied", "crystallised", "crystallized",
                                                       "pickled", "frozen", "black", "jar", "jarred"]
     /// Without these, a second measure names the food before it: "200g salmon, 2 medium salmon fillets".
     private static let measureWords = IngredientDescriptors.packing.union(IngredientDescriptors.degrees).union(IngredientDescriptors.cuts)
-        .union(["small", "medium", "large", "big", "whole", "of", "cooked", "fillet", "fillets", "piece", "pieces"])
+        .union(["small", "medium", "large", "big", "whole", "of", "cooked", "fillet", "fillets", "piece", "pieces", "or"])
     /// More than any line a cook writes; the patterns below are slow on a pasted page.
     private static let longestLine = 400
 
     /// Each food of `written`, with its own amount; nil when it names one food, or no garlic or ginger of a said amount.
     static func foodsApart(in written: Ingredient) -> [Ingredient]? {
         let name = written.writtenName.replacingOccurrences(of: orBetweenNumbers, with: " to ", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: orMore, with: "", options: [.regularExpression, .caseInsensitive])
         // First, because every food comes through here and few have garlic beside them.
         guard name.count <= longestLine, roots.contains(where: name.localizedCaseInsensitiveContains),
               choiceWords.isDisjoint(with: IngredientWordMatcher.words(in: name)) else { return nil }
@@ -85,7 +97,15 @@ enum FoodsBesideGarlic {
         let parts = withClovesBesideGarlic(written)
         guard parts.count > 1, let opening = parts.first else { return nil }
         var foods = [first.renamed(opening)]
+        guard !isChoiceWithRoot(opening), !sharesAmount(opening) else { return nil }
         for part in parts.dropFirst() {
+            let previous = foods[foods.count - 1]
+            if part.range(of: noteOnEach, options: [.regularExpression, .caseInsensitive]) != nil {
+                // "Garlic, ginger, 15g each" gives the amount to both.
+                guard previous.baseQuantity > 0 else { return nil }
+            } else if isChoiceWithRoot(part) || sharesAmount(part) || (opensWithOr(part) && namesRoot(previous.writtenName)) {
+                return nil
+            }
             if let food = food(in: part, after: foods[foods.count - 1]) { foods.append(food); continue }
             let last = foods.removeLast()
             foods.append(last.renamed("\(last.writtenName), \(part)"))
@@ -97,8 +117,27 @@ enum FoodsBesideGarlic {
         return foods.map { $0.baseQuantity == 0 && $0.writtenName.lowercased() == "pepper" ? $0.renamed("black pepper") : $0 }
     }
 
+    /// "2 cloves garlic or 1 tsp garlic powder": which to buy isn't said.
+    private static func isChoiceWithRoot(_ part: String) -> Bool {
+        namesRoot(part) && IngredientWordMatcher.words(in: part.lowercased()).contains("or")
+    }
+
+    private static func namesRoot(_ text: String) -> Bool {
+        !roots.isDisjoint(with: IngredientWordMatcher.words(in: text.lowercased()))
+    }
+
+    private static func opensWithOr(_ part: String) -> Bool {
+        part.range(of: #"^or\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private static func sharesAmount(_ part: String) -> Bool {
+        IngredientWordMatcher.words(in: part.lowercased()).contains("each")
+    }
+
     /// The food a later part names, nil for a note on `previous`.
     private static func food(in part: String, after previous: Ingredient) -> Ingredient? {
+        // Another choice for the food before, or its size: "1 onion, or 2 shallots", "2 salmon fillets, 150g each".
+        guard !opensWithOr(part), !sharesAmount(part) else { return nil }
         let said = part.replacingOccurrences(of: #"^(?:and|plus)\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: uncountedRoot, with: "1 ", options: [.regularExpression, .caseInsensitive])
         let food = ingredient(from: SaltAndPepper.withoutUse(SoldDried.withPlainAmount(said).lowercased())), words = IngredientWordMatcher.words(in: food.writtenName)
