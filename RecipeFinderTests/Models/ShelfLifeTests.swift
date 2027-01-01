@@ -808,6 +808,7 @@ struct ShelfLifeTests {
     @Test("A pickled food put away keeps as long as a jar, not three days", arguments: [
         "Pickled Onions", "Pickled Garlic", "Pickled Vegetables", "Pickled Samphire", "Sweet Pickled Onions",
         "Drained Pickled Onions", "Japanese Pickled Cucumber", "Korean Pickled Radish",
+        "Vegetables, Pickled", "Onions (pickled)", "Chinese Pickled Vegetables",
     ])
     func pickledKeepsAsAJar(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 360)

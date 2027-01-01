@@ -390,6 +390,29 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Food typed with \"pickled\" after it is the jar too", arguments: [
+        "vegetables, pickled", "Vegetables (pickled)", "samphire, pickled, drained", "gherkins, pickled", "mixed vegetables, pickled",
+        "Onions, Pickled", "onions (pickled)", "200g onions, pickled", "jalapeños, pickled and sliced", "chillies, pickled",
+        "onions, pickled, to serve with chicken", "Chinese Pickled Vegetables", "Indian Pickled Limes", "Polish Pickled Cucumbers",
+        "Turkish Pickled Peppers",
+    ])
+    func pickledAfterTheFoodIsAJar(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
+    }
+
+    @Test("Food the cook pickles, or meat and fish with it, isn't a jar", arguments: [
+        ("onions, pickled or fresh", "Produce"), ("onions, pickled, or fresh", "Produce"), ("onions, pickled (homemade)", "Produce"),
+        ("onions, pickled (see recipe below)", "Produce"), ("onions, sliced and pickled", "Produce"),
+        ("cucumber, pickled in vinegar", "Produce"), ("fresh onions, pickled", "Produce"), ("fridge onions, pickled", "Produce"),
+        ("leftover onions, pickled", "Produce"), ("quick onions, pickled", "Produce"), ("homemade vegetables, pickled", "Other"),
+        ("onion sandwich, pickled", "Produce"), ("onions, not pickled", "Produce"), ("onions, pickled, with herring", "Produce"),
+        ("herring, pickled", "Seafood"), ("chicken and vegetables, pickled", "Poultry"), ("cockles, pickled", "Other"),
+        ("Chinese Pickled Pork", "Meat"), ("eggs, pickled", "Dairy & Eggs"),
+    ])
+    func pickledByTheCookIsNoJar(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("Dried, ground and crushed chillies sit with the dried spices", arguments: [
         "Crushed Red Chilli Flakes", "Chilli Flakes", "red chili flakes, optional", "Garlic and Chilli Flakes",
         "Crushed Chillies", "Crushed Red Chillies", "Ground Chilli", "Dried Red Chillies", "Whole Dried Red Chillies",
