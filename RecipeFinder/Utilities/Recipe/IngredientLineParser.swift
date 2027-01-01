@@ -170,7 +170,8 @@ enum IngredientLineParser {
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         let bare = withoutBrackets(line)
         if let made = keepingMade(line, bare: bare) {
-            let (saying, measured) = sayingRootsMeasure(line)
+            // A longer line never splits, and is slow to read twice.
+            let (saying, measured) = line.count <= FoodsBesideGarlic.longestLine ? sayingRootsMeasure(line) : (line, line)
             // The jam's bracket stays and the garlic's amount with it: "200g strawberry jam (homemade), garlic (2 cloves)". "Garlic, 2 cloves"
             // has lost none, and another order of its words would make a saved recipe look changed.
             if measured != saying, IngredientWordMatcher.words(in: withoutBrackets(measured)).count > IngredientWordMatcher.words(in: bare).count,

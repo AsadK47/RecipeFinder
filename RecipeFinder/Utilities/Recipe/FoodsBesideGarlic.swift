@@ -47,7 +47,7 @@ enum FoodsBesideGarlic {
     private static let measureWords = IngredientDescriptors.packing.union(IngredientDescriptors.degrees).union(IngredientDescriptors.cuts)
         .union(["small", "medium", "large", "big", "whole", "of", "cooked", "fillet", "fillets", "piece", "pieces", "or"])
     /// More than any line a cook writes; the patterns below are slow on a pasted page.
-    private static let longestLine = 400
+    static let longestLine = 400
 
     /// Each food of `written`, with its own amount; nil when it names one food, or no garlic or ginger of a said amount.
     static func foodsApart(in written: Ingredient) -> [Ingredient]? {
@@ -73,7 +73,8 @@ enum FoodsBesideGarlic {
     /// Whether the amount between `opening` and `following` in `line` is the garlic's or ginger's of a line that lists it apart, not the first
     /// food's: "rice, 2 cloves garlic", "tomatoes, garlic, 2 cloves, basil".
     static func measuresGarlic(in line: String, after opening: String, before following: String) -> Bool {
-        let clause = IngredientWordMatcher.words(in: String(following.prefix { !",;&+(".contains($0) }))
+        // Up to the next food, so "garlic and 10g ginger" is the garlic.
+        let clause = Array(IngredientWordMatcher.words(in: String(following.prefix { !",;&+(".contains($0) })).prefix { !["and", "plus"].contains($0.lowercased()) })
         let isBefore = namesFreshRoot(clause) && opening.range(of: #"(?:[,;&+]|\b(?:and|plus))\s*$"#, options: [.regularExpression, .caseInsensitive]) != nil
         let isAfter = opening.range(of: #"(?:[,;&+]|\b(?:and|plus)\b)\s*(?:garlic|ginger)\s*[,:–—-]?\s*$"#, options: [.regularExpression, .caseInsensitive]) != nil
         return (isBefore || isAfter) && foodsApart(in: Ingredient(baseQuantity: 0, unit: "", name: line)) != nil
