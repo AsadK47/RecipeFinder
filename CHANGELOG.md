@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Corno di toro, frying and stuffed peppers sit with the vegetables · 515b6a7b
+- For you: corno di toro, cowhorn, long thin, frying and stuffed peppers now sit under Produce with a use-by date in days, and "Peppadew" or "piquillo" typed alone sits with the jars.
+- Behind the build: two reviews caught "piquillos, stuffed with crab" getting 3 days in place of 1 before it shipped.
+
 ## 2027-01-01 · Every food after garlic keeps its place on the list · 0840559a
 - For you: "garlic, 3 eggs, rice, 400g" and "garlic, 1 onion, bacon, 6 rashers" now put each food on Groceries with its own amount.
 - Behind the build: two reviews caught "1 onion, size of an egg, 60g" listing an egg as a food, so the rule was rewritten before it shipped.
