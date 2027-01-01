@@ -1096,4 +1096,9 @@ struct CategoryClassifierTinUnitTests {
     func chosenAisleStays() {
         #expect(CategoryClassifier.normalizedCategory("Produce", for: "Bamboo Shoot Strips", unit: "can") == "Produce")
     }
+
+    @Test("Crème fraîche typed without its accents sits with the dairy", arguments: ["creme fraiche", "Creme Fraiche", "crème fraiche", "half-fat creme fraiche", "crème fraîche"])
+    func cremeFraicheWithoutAccentsIsDairy(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+    }
 }
