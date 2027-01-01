@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-01 · Garlic and ginger list however you note how much · c9bec8fe
+- For you: "200g rice, garlic (2)", "garlic (1 tbsp minced)", "ginger (1-inch knob)" and "2 cloves garlic and basil" now put the garlic, ginger and basil on Groceries beside the rice.
+- Behind the build: two reviews caught "garlic and ginger, 500g chicken" listing 100 cloves of garlic before it shipped.
+
 ## 2027-01-01 · Frozen, canned and dried stay on food beside homemade jam · 0aced21b
 - For you: "200g strawberry jam (homemade), 200g peas (frozen), 2 cloves garlic" now puts Frozen Peas on Groceries, and canned tuna, dried thyme and pickled ginger keep their kind beside homemade jam, chutney or pesto too.
 - Behind the build: reviews caught a line starting "about 70% dark chocolate" that never finished reading, and a chutney given the garlic's 5 g, before it shipped.

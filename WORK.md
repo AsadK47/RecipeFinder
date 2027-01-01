@@ -14,14 +14,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Small open notes: Tester feedback 1 slice 5 is the Cook lane's; top Smell (times → Int minutes) waits on Needs owner.
 - Smell Batch H (5) waits for `agent/recently-deleted-v2`. Owner #31 also needs the press page (website session) and the owner's look; owner #43 waits for pictures drawn on the owner's Mac.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
-- 🚧 builder agent 2027-01-01 (12:35 run) Inbox 🟡 Foods with no aisle (ef2), garlic's bracket beside any food: `agent/garlic-bare-bracket`
 
 ## Next action
-**Done 2027-01-01 (11:35 run):** food beside homemade jam keeps "(frozen)", "(canned)" or "(dried)", landed 0aced21b. Check main's Build & Test and TestFlight for it. Next free: (ef2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic (2)" beside any food is still dropped. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2027-01-01 (12:35 run):** garlic's and ginger's shorter brackets beside any food, landed c9bec8fe. Check main's Build & Test and TestFlight for it. Next free: (er2) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, "garlic, 400g spaghetti" lists 80 cloves of garlic. Re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2027-01-01 (11:35 run):** food beside homemade jam keeps "(frozen)", "(canned)" or "(dried)", landed 0aced21b.
 
 **Done 2027-01-01 (08:35 run):** any pickle a line calls homemade or opened, landed cd2c7fad.
-
-**Done 2027-01-01 (07:35 run):** homemade pickled peppers named with another food, landed ab2fdaf2.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
