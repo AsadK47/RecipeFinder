@@ -5,7 +5,7 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-02 (08:35 run) Inbox 🟡 CI: the unit suite is near its 660 s cap: `agent/unit-suite-time`. `agent/meat-after-any-flavour` holds (zz1), (zz2).
+- 🚧 builder agent 2027-01-02 (08:35 run) Inbox 🟡 CI: the unit suite is near its 660 s cap: `agent/unit-suite-time`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-02 (06:35 run):** raw meat or fish after the oil landed 7303b73f. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (zz1) then (zz2) of *Chillies* in `docs/INBOX-EDGES.md`, raw meat still at about a year, then (uu).
+**Done 2027-01-02 (07:35 run):** raw meat or fish with oil or soy sauce on any food landed 7bafd74d. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (zz5) then (zz6) of *Chillies* in `docs/INBOX-EDGES.md`, raw meat still at 180 to 365 days, then (uu).
+
+**Done 2027-01-02 (06:35 run):** raw meat or fish after the oil landed 7303b73f. Check main's Build & Test and TestFlight for it.
 
 **Done 2027-01-02 (05:35 run):** foods named after an animal (b) and (c) landed 0119bf25. Check main's Build & Test and TestFlight for it. 
-
-**Done 2027-01-02 (03:35 run):** fruit and vegetables with oil, syrup, salt, vinegar or soy sauce landed aff26e6b. Check main's Build & Test and TestFlight for it.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
