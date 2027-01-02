@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Chicken, meat or fish with any sauce or paste gets its own use-by date · b946643d
+- For you: "noodles with fish sauce and prawns", "broccoli with oyster sauce and beef" and "rice with curry paste and chicken" now sit with the fish, meat or chicken and get its use-by date in days.
+- Behind the build: two reviews caught "sweet chilli sauce with chicken breasts" still getting a year before it shipped.
+
 ## 2027-01-02 · Chicken, meat or fish with oil or soy sauce gets its own use-by date · 7bafd74d
 - For you: "rice with olive oil and chicken", "noodles with soy sauce and beef" and "olive oil and prawns" now sit with the chicken, meat or fish and get its use-by date in days.
 - Behind the build: two reviews caught "mushroom mix with olive oil and prawns" getting a year in place of one day before it shipped.
