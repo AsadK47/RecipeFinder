@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Goat's cheese, duck eggs and beef tomatoes sit where you'd look for them · b1f4106a
+- For you: goat's cheese, duck eggs and quail eggs now sit with Dairy & Eggs, and lamb's lettuce, beef tomatoes and crab apples with Produce, each with its own use-by date.
+- Behind the build: two reviews caught "goat's cheese and pheasant" getting 7 days in place of 3, so the rule was rewritten before it shipped.
+
 ## 2027-01-01 · Stuffed peppers keep as long as what's inside them · f66a077e
 - For you: "romano peppers, stuffed with chicken" and other vegetables stuffed with meat or fish now sit with the meat or fish and get its use-by date, and fresh peppers with honey or maple syrup sit under Produce.
 - Behind the build: two reviews caught "stuffed with chicken and vegetables" keeping the vegetables' 3 days before it shipped.

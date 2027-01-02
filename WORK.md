@@ -16,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-01 (22:35 run):** vegetables stuffed with meat or fish, and fresh peppers with honey, landed f66a077e. Check main's Build & Test and TestFlight for it. Next free: "Goat's cheese" under Meat (Inbox 🟡 in `BACKLOG.md`); then (ee) to (gg) of *Chillies* in `docs/INBOX-EDGES.md` (dates that are too long), then (yy2) of *Foods with no aisle*.
+**Done 2027-01-02 (23:35 run):** goat's cheese, duck and quail eggs, lamb's lettuce, beef tomatoes and crab apples with the food, not the meat, landed b1f4106a. Check main's Build & Test and TestFlight for it. Next free: (ee) to (gg) of *Chillies* in `docs/INBOX-EDGES.md` (dates that are too long), with "250g butter" at 360 days (Inbox 🟡 *Foods named after an animal* (e)); then (yy2) of *Foods with no aisle*.
+
+**Done 2027-01-01 (22:35 run):** vegetables stuffed with meat or fish, and fresh peppers with honey, landed f66a077e. Check main's Build & Test and TestFlight for it.
 
 **Done 2027-01-01 (21:35 run):** lamb mince, king prawns, tinned tomatoes and "rice, rinsed" after a measured food beside garlic, and creme fraiche and gruyere with the dairy, landed ee3eb555. Check main's Build & Test and TestFlight for it.
-
-**Done 2027-01-01 (20:35 run):** corno di toro, cowhorn, long thin, frying and stuffed peppers, and "Peppadew", "piquillo" and "pimiento" alone, landed 515b6a7b. Check main's Build & Test and TestFlight for it.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
