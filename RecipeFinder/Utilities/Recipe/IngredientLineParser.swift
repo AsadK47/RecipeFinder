@@ -476,7 +476,7 @@ enum IngredientLineParser {
         // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
         if SeasoningLine.measuresLaterFood(in: text, after: before, before: after) {
             // "Salt, 1.3-2kg onions" lists its onions only once the range is one amount.
-            return text != line && SeasoningLine.seasonings(in: line) == nil ? ("", "", text) : nil
+            return text != line && SeasoningLine.foodsApart(in: line) == nil ? ("", "", text) : nil
         }
         // "Rice, 2 cloves garlic" isn't 2 cloves of rice.
         if FoodsBesideGarlic.measuresGarlic(in: text, after: before, before: after)

@@ -194,7 +194,7 @@ enum SeasoningLine {
     /// Each food by its own words ("light soy sauce"): three or more, two with a comma between them, or the one fruit of a juice
     /// ("juice of 1 lemon"); nil for any other line.
     /// `hasAmount` when the recipe gives the line an amount of its own. `splittingMeasured` to take two foods joined by "and" apart too, when
-    /// each has an amount: "1 tsp cumin and 1 tsp paprika".
+    /// the second has an amount of its own: "1 tsp cumin and 1 tsp paprika", "salt and 1 tsp paprika".
     static func seasonings(in written: String, hasAmount: Bool = false, splittingMeasured: Bool = false) -> [Food]? {
         // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
@@ -258,7 +258,12 @@ enum SeasoningLine {
         // "Juice of 1 lemon and 1 lime" may be the juice of both, or of one beside the other.
         let measured = parts.filter { !noteWords.isSuperset(of: $0) }
         // Two parts, or a food measured twice would lose an amount: "1 tbsp butter and 1 onion and 100g butter".
-        return splittingMeasured && !opensWithJuice && measured.count == 2 && areMeasuredEach(measured, hasAmount: hasAmount) ? seasonings : nil
+        return splittingMeasured && !opensWithJuice && measured.count == 2 && opensWithAmount(measured[1]) ? seasonings : nil
+    }
+
+    /// The foods the list takes `written` apart into when the recipe gives the line no amount, joined by a comma or by "and".
+    static func foodsApart(in written: String) -> [Food]? {
+        seasonings(in: written) ?? seasonings(in: written, splittingMeasured: true)
     }
 
     /// "salt, garlic, " before an amount.
@@ -268,7 +273,7 @@ enum SeasoningLine {
     /// "salt, 1 tsp paprika". Not when no food comes after it ("butter, 60g melted, salt"), nor in a line that isn't split.
     static func measuresLaterFood(in written: String, after opening: String, before following: String) -> Bool {
         guard opening.contains(where: ",;&+".contains) || !joiners.isDisjoint(with: IngredientWordMatcher.words(in: opening)),
-              let foods = seasonings(in: written) else { return false }
+              let foods = foodsApart(in: written) else { return false }
         // An amount alone in its clause measures the food before it: "butter, 2 cups, 100g sugar".
         let isAlone = opening.last { !$0.isWhitespace }.map(",;".contains) == true
             && following.range(of: #"^[\s.]*(?:[,;&+–—-]|(?:and|plus)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
@@ -316,11 +321,9 @@ enum SeasoningLine {
             && part.contains { word in measuredUnits.contains(RecipeShoppingList.canonicalUnitKey(String(word.drop { !$0.isLetter }))) }
     }
 
-    /// Whether each food opens with an amount of its own, the first perhaps with the line's: not "1 tsp cumin and paprika".
-    private static func areMeasuredEach(_ parts: [[String]], hasAmount: Bool) -> Bool {
-        parts.enumerated().allSatisfy { index, part in
-            (index == 0 && hasAmount) || part.first.map { number($0) != nil || $0.first?.isNumber == true } == true
-        }
+    /// "1 tsp paprika", not the "paprika" of "1 tsp cumin and paprika", which may share the cumin's spoonful.
+    private static func opensWithAmount(_ part: [String]) -> Bool {
+        part.first.map { number($0) != nil || $0.first?.isNumber == true } == true
     }
 
     /// `parts` with "pepper" after a kind that leaves it to the next: "black and white pepper".
