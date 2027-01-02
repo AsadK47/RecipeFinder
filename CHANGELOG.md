@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Kidney beans, plum tomatoes and cheddar keep their name and amount · b53c00eb
+- For you: "garlic, 1 onion, beans, kidney, 400g" now puts Kidney Beans 400g on Groceries, and "tomatoes, plum", "rice, basmati" and "cheese, cheddar" beside garlic are listed by their kind too.
+- Behind the build: two reviews caught "salt, pepper, cayenne" losing its black pepper before it shipped.
+
 ## 2027-01-02 · Peppers with oil, syrup or a stuffing keep the right use-by date · 0d65d8d3
 - For you: "romano peppers with olive oil", "long thin peppers with treacle" and "peppers, stuffed with rice" now sit under Produce with a use-by date in days, and peppers stuffed with mince or chicken get the meat's date.
 - Behind the build: a review caught "homemade pickled peppers with olive oil, with cod" getting 3 days in place of 1 before it shipped.
