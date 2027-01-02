@@ -946,7 +946,10 @@ struct ShelfLifeTests {
     @Test("Raw meat or fish after the oil on a vegetable's line keeps no longer than it does alone, wherever it's filed", arguments: [
         ("carrots with olive oil and chicken", "chicken"), ("tomatoes with olive oil with cod", "cod"), ("garlic with olive oil and prawns", "prawns"),
         ("romano peppers with olive oil and minced beef", "minced beef"), ("broccoli with sesame oil and beef mince", "beef mince"),
-        ("carrots, sliced, with olive oil and chicken", "chicken"), ("peppers with olive oil and chicken", "chicken"),
+        ("carrots, sliced, with olive oil and chicken", "chicken"), ("peppers with olive oil and chicken", "chicken"),        ("sweetcorn with olive oil and chicken", "chicken"), ("rice with olive oil and prawns", "prawns"), ("olive oil and chicken", "chicken"),
+        ("soy sauce and salmon", "salmon"), ("noodles with soy sauce and beef mince", "beef mince"), ("ginger with soy sauce on cod fillets", "cod fillets"),
+        ("carrots with duck fat or crab", "crab"), ("chilli with sea salt flakes or salmon", "salmon"),
+        ("tomatoes & balsamic vinegar chicken sausages", "chicken sausages"),
     ])
     func meatAfterTheOilKeepsNoLonger(name: String, meat: String) throws {
         let alone = try #require(shelfLife.days(name: meat, category: CategoryClassifier.categorize(meat)))
@@ -960,6 +963,14 @@ struct ShelfLifeTests {
     @Test("A tin of a vegetable with oil and meat keeps the tins' months")
     func tinWithMeatAfterTheOilKeepsForMonths() {
         #expect(shelfLife.days(name: "carrots with olive oil and chicken, tinned", category: "Canned & Jarred") == 360)
+    }
+
+    @Test("A jar, and oil with a food only named after meat, keep their months beside the oil", arguments: [
+        "tomato sauce with olive oil and beef", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "olive oil and goose fat",
+        "carrots with soy sauce for chicken",
+    ])
+    func jarWithMeatAfterTheOilKeepsForMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
     }
 
     @Test("A line that names no food before its oil gets the cupboard's days", arguments: ["with olive oil", "and olive oil", "+ honey", "sliced, with olive oil"])
