@@ -4,7 +4,7 @@ import Foundation
 /// Filed by the animal they'd sit with the meat and get its days. For the aisle and the days alone: what a diet allows is `DietaryInference`'s.
 enum AnimalNamedFood {
     /// "Duck eggs, beaten" → "eggs, beaten", lowercased; any other line comes back as written. Every other word must say only how much, which
-    /// size or how it's cut. The list is closed, as a word it doesn't know may be meat, a dish or a tin: "goat's cheese and pheasant",
+    /// kind or size, or how it's cut. The list is closed, as a word it doesn't know may be meat, a dish or a tin: "goat's cheese and pheasant",
     /// "lamb lettuce wraps", "canned quail eggs" and "skinless duck egg", which has lost its comma, keep the animal and its few days.
     static func withoutAnimal(_ line: String) -> String {
         let lowercased = line.lowercased()
@@ -42,11 +42,11 @@ enum AnimalNamedFood {
         Rule(word: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?curds?\b"#, food: "goat cheese", kinds: ["creamy", "fresh", "organic", "soft"]),
         // Said alone: beside another word it may be the meat, as in "goat butter masala".
         Rule(word: "goat", pattern: #"^((?:un)?salted\s+)?goat"# + owner + gap + "(?:milk" + gap + ")?butter$", food: "$1butter", kinds: []),
-        // With "goat's" or "goat milk" it can't be the meat, however much is said.
+        // With "goat's" or "goat milk" it can't be the meat, so an amount or a note may be said too.
         Rule(word: "goat", pattern: goatsMilk + #"butter\b"#, food: "butter", kinds: ["cold", "organic", "salted", "soft", "unsalted"],
              notes: cuts.union(["melted", "softened"])),
         Rule(word: "goat", pattern: goatsMilk + #"(brie|camembert|cheddar|cream|feta|gouda|halloumi|mozzarella)\b"#, food: "$1",
-             kinds: ["aged", "fresh", "mature", "mild", "organic", "smoked"]),
+             kinds: ["aged", "cheese", "fresh", "mature", "mild", "organic", "smoked"], notes: cuts.union(["grated"])),
         egg("duck"), egg("quail"), egg("goose"),
         Rule(word: "lamb", pattern: #"\blamb"# + owner + gap + #"(lettuces?)\b"#, food: "$1", kinds: ["baby", "fresh", "leaves", "organic"]),
         Rule(word: "beef", pattern: #"\bbeef"# + gap + #"(tomato(?:es)?)\b"#, food: "$1", kinds: ["fresh", "organic", "red", "ripe", "vine"]),
@@ -57,10 +57,10 @@ enum AnimalNamedFood {
              kinds: ["dried", "fresh", "green", "hot", "organic", "pickled", "red", "sweet", "yellow"]),
         Rule(word: "woods", pattern: #"\bchicken"# + gap + "of" + gap + "the" + gap + "woods(?:" + gap + #"mushrooms?)?\b"#, food: "mushrooms", kinds: mushrooms),
         Rule(word: "tail", pattern: #"\bturkey"# + gap + "tail" + gap + #"(mushrooms?)\b"#, food: "$1", kinds: mushrooms),
-        // The spices' keywords know it by its kind, as "seasoning" alone has no aisle. Nobody slices one: "chicken seasoning, diced" has lost a comma.
-        Rule(word: "seasoning", pattern: #"\b(?:beef|chicken|fish|lamb|pork|seafood|steak|turkey)"# + gap + #"seasoning\b"#, food: "jerk seasoning",
-             kinds: ["bbq", "blend", "cajun", "fajita", "fried", "jerk", "mix", "organic", "roast", "sachet", "sachets", "spicy"],
-             notes: ["extra", "optional", "plus", "taste", "to"]),
+        // The spices' keywords know it by its kind, as "seasoning" alone has no aisle. Read as a whole line: "500g chicken seasoning to taste" and
+        // "roast beef seasoning" may be meat that has lost its comma, and nobody buys meat by the spoon.
+        Rule(word: "seasoning", pattern: #"^(?:[\d\s./¼½¾⅓⅔-]*(?:tsp|teaspoons?|tbsp|tablespoons?|packs?|packets?|sachets?)\s+(?:of\s+)?)?(?:(?:bbq|cajun|fajita|jerk|spicy)\s+)?"#
+             + "(?:beef|chicken|fish|lamb|pork|seafood|steak|turkey)" + gap + #"seasonings?(?:\s+(?:blend|mix|powder|sachets?))?(?:,\s*to\s+taste)?$"#, food: "jerk seasoning", kinds: []),
         // Said alone: "chicken salt and pepper" is the meat.
         Rule(word: "salt", pattern: #"^chicken\s+salt$"#, food: "salt", kinds: []),
     ]
