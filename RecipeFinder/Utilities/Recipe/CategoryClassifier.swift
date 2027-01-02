@@ -1828,10 +1828,61 @@ enum CategoryClassifier {
         return best.map { ($0.category, $0.keyword, $0.length) }
     }
 
+    static func probeNew(_ words: [String]) -> String? { mostSpecificMatch(in: words)?.keyword }
+    static func probeOld(_ itemWords: [String]) -> String? {
+        var best: (category: String, keyword: String, length: Int)?
+        for (category, keywords) in categorizationRules {
+            for keyword in keywords where OldWordMatcher.matches(textWords: itemWords, keyword: keyword) {
+                let length = countsAsOneWord(keyword) ? 1 : OldWordMatcher.words(in: keyword).count
+                if length > (best?.length ?? 0) { best = (category, keyword, length) }
+            }
+        }
+        return best?.keyword
+    }
+
     static func suggestCategory(for partialInput: String) -> String {
         if partialInput.count < 3 {
             return "Other"
         }
         return categorize(partialInput)
+    }
+}
+
+enum OldWordMatcher {
+
+    /// Whether `text` contains `keyword` as a run of whole words.
+    static func matches(text: String, keyword: String) -> Bool {
+        matches(textWords: words(in: text), keyword: keyword)
+    }
+
+    /// Hot-path overload: tokenise `text` once, test many keywords against it (e.g. `CategoryClassifier.categorize`).
+    static func matches(textWords: [String], keyword: String) -> Bool {
+        let keywordWords = words(in: keyword)
+        guard !keywordWords.isEmpty, keywordWords.count <= textWords.count else {
+            return false
+        }
+
+        // Slide the keyword's word-sequence across the text's words.
+        let window = keywordWords.count
+        for start in 0...(textWords.count - window) {
+            let matched = (0..<window).allSatisfy { offset in
+                wordsEqual(textWords[start + offset], keywordWords[offset])
+            }
+            if matched { return true }
+        }
+        return false
+    }
+
+    /// Lowercased words split on non-alphanumeric boundaries; public so callers can tokenise once and reuse.
+    static func words(in term: String) -> [String] {
+        term.lowercased()
+            .split { !$0.isLetter && !$0.isNumber }
+            .map(String.init)
+    }
+
+    /// Two words are equal when their singulars are ("blueberries" / "blueberry", "bay leaves" / "bay leaf").
+    private static func wordsEqual(_ a: String, _ b: String) -> Bool {
+        // Every plural shares its singular's first letter: skip the folding for the many pairs that can't match.
+        a == b || (a.first == b.first && EnglishPlural.singular(a) == EnglishPlural.singular(b))
     }
 }

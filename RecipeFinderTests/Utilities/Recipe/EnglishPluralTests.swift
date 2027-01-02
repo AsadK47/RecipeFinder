@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import RecipeFinder
 
@@ -42,5 +43,38 @@ struct EnglishPluralTests {
     func keepsTheFirstLetter(word: String) {
         #expect(EnglishPlural.singular(word) != word)
         #expect(EnglishPlural.singular(word).first == word.first)
+    }
+}
+
+@Suite("SpeedProbe", .serialized)
+struct SpeedProbe {
+    static let foods = ["carrots with olive oil and chicken", "1 pepper stuffed with rice", "smoked paprika", "plain flour sifted",
+                        "romano peppers", "red lentils", "unsalted butter melted", "fresh basil leaves", "coconut milk", "beef mince"]
+        .map { IngredientWordMatcher.words(in: $0) }
+
+    static func measure(_ name: String, _ times: Int, _ work: @escaping @Sendable (Int) -> Void) async {
+        for lanes in [1, 3] {
+            let took = await ContinuousClock().measure {
+                await withTaskGroup(of: Void.self) { group in
+                    for _ in 0..<lanes { group.addTask { for i in 0..<times { work(i) } } }
+                }
+            }
+            print("SPEEDPROBE \(name) lanes=\(lanes) each=\(times) took=\(took)")
+        }
+    }
+
+    @Test func probe() async {
+        for round in 1...3 {
+            await Self.measure("scan-old r\(round)", 300) { _ = CategoryClassifier.probeOld(Self.foods[$0 % 10]) }
+            await Self.measure("scan-new r\(round)", 300) { _ = CategoryClassifier.probeNew(Self.foods[$0 % 10]) }
+            await Self.measure("matches-old r\(round)", 20_000) { _ = OldWordMatcher.matches(textWords: Self.foods[$0 % 10], keyword: "olive oil") }
+            await Self.measure("matches-new r\(round)", 20_000) { _ = IngredientWordMatcher.matches(textWords: Self.foods[$0 % 10], keyword: "olive oil") }
+            let pattern = #"(?<!\b(red|stinky)[\s-]{1,2})\b(soy)?bean[\s-]*curds?\b(?![\s-]+(sheet|stick|skin|knot|roll)s?\b)"#
+            await Self.measure("regex-string r\(round)", 2_000) { _ in
+                _ = "carrots with olive oil".replacingOccurrences(of: pattern, with: "tofu", options: .regularExpression)
+            }
+            await Self.measure("regex-compile r\(round)", 2_000) { _ in _ = try? NSRegularExpression(pattern: pattern) }
+        }
+        #expect(Self.foods.allSatisfy { CategoryClassifier.probeOld($0) == CategoryClassifier.probeNew($0) })
     }
 }

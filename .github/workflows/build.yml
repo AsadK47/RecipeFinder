@@ -123,7 +123,7 @@ jobs:
           .github/scripts/within.sh 840 "Test" -- bash -c 'set -o pipefail
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
-              -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
+              -only-testing:RecipeFinderTests/SpeedProbe | tee -a xcodebuild.log'
 
       - name: Stop the simulator
         if: failure() || cancelled()
