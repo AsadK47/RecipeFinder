@@ -83,21 +83,34 @@ enum KindOfFood {
 
     /// Bought alone as often as with the food they're a kind of: "onions, shallots, 2" and "cheese, cream, 200ml" may be two foods.
     private static let boughtAlone: Set<String> = [
-        "rice", "cream", "creme fraiche", "crème fraîche", "shallot", "milk", "egg", "garlic", "lentil", "chickpea", "polenta", "chorizo", "bok choy", "jalapeño", "jalapeno", "habanero",
+        "rice", "cream", "creme fraiche", "crème fraîche", "shallot", "fish", "vanilla", "lentil", "chickpea", "polenta", "chorizo", "bok choy", "jalapeño", "jalapeno", "habanero",
     ]
+    /// Beef's unless another meat is named with them: "chicken, steaks" are two things to buy.
+    private static let beefCuts: Set<String> = ["steak", "sirloin", "oxtail", "brisket", "rib", "stew"]
 
     /// `food`, said with no amount, by the kind `part` says next: "kidney beans" for "beans, kidney", "beef mince" for "beef, mince" and "cheddar" for
     /// "cheese, cheddar". nil when `part` may be another food, as in "tomatoes, beef", or says no kind of it.
-    static func named(_ food: [String], as part: [String]) -> String? {
-        let kind = singular(part).filter { !plainWords.contains($0) }, before = singular(food).filter { !plainWords.contains($0) }
-        guard !kind.isEmpty, before.count == 1, let head = before.first else { return nil }
-        if !isFood(kind), isFood(kind + [head]) { return (part + food).joined(separator: " ") }
-        if meats.contains(head) { return meatCuts.isSuperset(of: kind) ? (food + part).joined(separator: " ") : nil }
-        let name = kind.joined(separator: " "), aisle = CategoryClassifier.categorize(name)
+    static func named(_ food: String, as part: String) -> String? {
+        // "Salt, pepper, cayenne" are three seasonings.
+        guard !SeasoningLine.isSeasoning(part) else { return nil }
+        let kind = singular(IngredientWordMatcher.words(in: part)).filter { !plainWords.contains($0) }
+        let before = singular(IngredientWordMatcher.words(in: food)).filter { !plainWords.contains($0) }, name = kind.joined(separator: " ")
+        guard !kind.isEmpty, before.count == 1, let head = before.first, !boughtAlone.contains(name) else { return nil }
+        // "Tomatoes, cherries" and "stock, vegetables" are two foods, and so may "oil, avocado" and "flour, coconut" be.
+        let isPlural = IngredientWordMatcher.words(in: part).last != kind.last
+        if !isFood(kind), isFood(kind + [head]) {
+            return !isPlural && name != "avocado" && (name != "coconut" || head == "milk") ? "\(part) \(food)" : nil
+        }
+        if meats.contains(head) {
+            guard meatCuts.isSuperset(of: kind), head == "beef" || beefCuts.isDisjoint(with: kind) else { return nil }
+            // Without "boneless", as "chicken thighs" list with another recipe's.
+            return "\(food) " + part.split(separator: " ").filter { !plainWords.contains($0.lowercased()) }.joined(separator: " ")
+        }
+        let aisle = CategoryClassifier.categorize(name)
         let isKind = head == "fish" ? aisle == "Seafood" && shellfish.isDisjoint(with: kind)
-            : namedKinds[head]?.contains(name) == true && !boughtAlone.contains(name) && aisle == CategoryClassifier.categorize(head)
+            : namedKinds[head]?.contains(name) == true && aisle == CategoryClassifier.categorize(head)
         guard isKind, isFood(kind) else { return nil }
-        return (isFood(kind + [head]) ? part + food : part).joined(separator: " ")
+        return !isFood(kind + [head]) ? part : isPlural ? nil : "\(part) \(food)"
     }
 
     /// "Prawn" for "king prawn", and "king crab" whole, as the catalogue has it.

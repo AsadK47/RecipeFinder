@@ -2755,6 +2755,7 @@ import Foundation
         ("garlic, 1 onion, beef, mince, 500g", "Garlic 1, Onion 1, Ground Beef 500g"), ("garlic, 1 onion, chicken, breasts, 500g", "Garlic 1, Onion 1, Chicken Breasts 500g"),
         ("2 cloves garlic, 1 onion, beans, kidney, 400g", "Garlic 2clove, Onion 1, Kidney Beans 400g"), ("garlic, 1 onion, beans, kidney, 400g, rice, 200g", "Garlic 1, Onion 1, Kidney Beans 400g, Rice 200g"),
         ("2 cloves garlic, onions, red, sliced", "Garlic 2clove, Red Onions 1"), ("2 cloves garlic, beans, kidney", "Garlic 2clove, Kidney Beans 1"),
+        ("2 cloves garlic, cheese, goat's, 100g", "Garlic 2clove, Goat's Cheese 100g"), ("2 cloves garlic, chicken, boneless thighs, 400g", "Garlic 2clove, Chicken Thighs 400g"),
     ] as [(String, String)])
     func aFoodWithNoAmountIsListedByItsKind(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2766,6 +2767,13 @@ import Foundation
         ("garlic, onions, shallots, 2", "Garlic 1, Onions 1, Shallots 2"), ("garlic, noodles, rice, 400g", "Garlic 1, Noodles 1, Rice 400g"),
         ("garlic, cheese, cream, 200ml", "Garlic 1, Cheese 1, Cream 200ml"), ("garlic, 1 onion, fish, prawns, 200g", "Garlic 1, Onion 1, Prawns 200g"),
         ("garlic, beans, lentils, 200g", "Garlic 1, Beans 1, Lentils 200g"), ("garlic, sausages, chorizo, 200g", "Garlic 1, Sausages 1, Chorizo 200g"),
+        ("garlic, salt, pepper, cayenne, 400g prawns", "Garlic 1, Salt 1, Black Pepper 1, Cayenne 1, Prawns 400g"), ("garlic, 1 lime, oil, avocado, 1", "Garlic 1, Lime 1, Oil 1, Avocado 1"),
+        ("garlic, tomatoes, cherries, 200g", "Garlic 1, Tomatoes 1, Cherries 200g"), ("garlic, chicken, steaks, 4", "Garlic 1, Chicken 1, Steaks 4"),
+        ("garlic, stock, fish, 400g", "Garlic 1, Stock 1, Fish 400g"), ("garlic, flour, coconut, 50g", "Garlic 1, Flour 1, Coconut 50g"),
+        ("garlic, fish, prawns, 200g", "Garlic 1, Fish 1, Prawns 200g"), ("garlic, brown rice, basmati, 200g", "Garlic 1, Brown Rice 1, Basmati 200g"),
+        ("garlic, cream, creme fraiche, 200ml", "Garlic 1, Cream 1, Creme Fraiche 200ml"), ("garlic, beans, chickpeas, 200g", "Garlic 1, Beans 1, Chickpeas 200g"),
+        ("garlic, flour, polenta, 200g", "Garlic 1, Flour 1, Polenta 200g"), ("garlic, cabbage, bok choy, 2", "Garlic 1, Cabbage 1, Bok Choy 2"),
+        ("garlic, chilli, jalapeño, 2", "Garlic 1, Chilli 1, Jalapeño 2"), ("garlic, ginger, ground, 1 tsp", "Garlic 1"),
     ] as [(String, String)])
     func aFoodOfItsOwnIsNoKindOfTheOneBefore(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

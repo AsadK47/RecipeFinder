@@ -334,7 +334,7 @@ enum FoodsBesideGarlic {
 
     private static func named(_ food: String, as part: String) -> String? {
         guard !food.contains(where: { ",;(".contains($0) }) else { return nil }
-        return KindOfFood.named(IngredientWordMatcher.words(in: food.lowercased()), as: IngredientWordMatcher.words(in: part.lowercased()))
+        return KindOfFood.named(food.lowercased(), as: String(part.lowercased().prefix { $0 != "(" }).trimmed)
     }
 
     /// Whether `part` is no kind of `food`, nor of `partBefore`, which may be a food dropped for want of an amount: "1 onion, beans, kidney, 400g".
