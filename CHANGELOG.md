@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Butter keeps its own use-by date however you write it · 41adaf9d
+- For you: "250g butter", "soft unsalted butter" and "cold butter" now get butter's month at home, and "soft margarine" gets margarine's six months.
+- Behind the build: two reviews caught "butter, clarified" and "butter spray" losing their long dates before it shipped.
+
 ## 2027-01-02 · Kidney beans, plum tomatoes and cheddar keep their name and amount · b53c00eb
 - For you: "garlic, 1 onion, beans, kidney, 400g" now puts Kidney Beans 400g on Groceries, and "tomatoes, plum", "rice, basmati" and "cheese, cheddar" beside garlic are listed by their kind too.
 - Behind the build: two reviews caught "salt, pepper, cayenne" losing its black pepper before it shipped.

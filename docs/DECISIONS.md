@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2027-01-02 · Butter among the fats is dated as butter unless a closed list says otherwise (41adaf9d)
+`ShelfLife.fridgeSpreads` adds the table's own butter and margarine to the guess for any name under Oils & Fats, and the shortest date wins. The list names what isn't dairy butter ("cocoa", "clarified", "powder"), not what is: a word it lacks gives a date too short, where a list of allowed words would leave brands ("Kerrygold butter") at the oils' year. Left out of the list: "ghee" and "oil", as "ghee, butter" are two foods and the comma is dropped. "Butter or ghee" gets butter's 30 days, as the cook may have bought either.
+
 ## 2027-01-02 · Beside garlic, a food with no amount takes the name of its kind (Foods with no aisle (yy2), b53c00eb)
 "Garlic, 1 onion, beans, kidney, 400g" lists Kidney Beans 400g (`KindOfFood.named`). Rejected: listing plain "Beans 400g", as the line does without garlic: "milk, coconut" would buy milk. So "cheese, cheddar, grated" beside garlic is now Cheddar Cheese, was Cheese. Two words that may be two foods stay as they were: a seasoning ("pepper, cayenne"), a plural ("tomatoes, cherries"), `boughtAlone`, and beef's cuts after another meat. **Pre-mortem:** (1) two foods become one → `aFoodOfItsOwnIsNoKindOfTheOneBefore`; (2) the amount goes to the wrong food → `aFoodWithNoAmountIsListedByItsKind`; (3) a bundled line moves → `BundledAisleSnapshotTests`.
 
