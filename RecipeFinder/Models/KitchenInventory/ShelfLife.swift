@@ -127,9 +127,10 @@ struct ShelfLife: Sendable {
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
         if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
-        // The oil would answer for "romano peppers with olive oil".
-        if ["Produce", "Vegetables"].contains(category), let peppers = CategoryClassifier.peppersFlavoured(in: CategoryClassifier.foldingSpellings(name.nameKey)) {
-            return [peppers, name.nameKey].compactMap { estimate($0, category: category) }.min()
+        // The oil would answer for "carrots with olive oil".
+        if ["Produce", "Vegetables"].contains(category), let produce = CategoryClassifier.produceFlavoured(in: CategoryClassifier.foldingSpellings(name.nameKey)) {
+            // Dressed or roasted, it's cut: not the potato's month.
+            return ([produce.food, name.nameKey].map { estimate($0, category: category) } + [produce.isPepper ? nil : fallback["Produce"]]).compactMap { $0 }.min()
         }
         guard CategoryClassifier.freshFoodInPackingAisles.contains(category),
               let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else {
