@@ -3,6 +3,14 @@ import Foundation
 /// Word-boundary-aware ingredient/keyword matching to kill the `String.contains` bug class ("ham" in "graham", "gin" in "ginger"); supports contiguous multi-word keywords and English plurals (`EnglishPlural`). Does NOT resolve semantic collisions like "sugar" in "sugar snap peas".
 enum IngredientWordMatcher {
 
+    /// A keyword's words, and each one's singular. Filing one food asks about hundreds of keywords, so they're split once.
+    private static let keywordWordsCache = MemoCache<String, [KeywordWord]>(maxSize: 5_000)
+
+    private struct KeywordWord {
+        let word: String
+        let singular: String
+    }
+
     /// Whether `text` contains `keyword` as a run of whole words.
     static func matches(text: String, keyword: String) -> Bool {
         matches(textWords: words(in: text), keyword: keyword)
@@ -10,7 +18,9 @@ enum IngredientWordMatcher {
 
     /// Hot-path overload: tokenise `text` once, test many keywords against it (e.g. `CategoryClassifier.categorize`).
     static func matches(textWords: [String], keyword: String) -> Bool {
-        let keywordWords = words(in: keyword)
+        let keywordWords = keywordWordsCache.value(for: keyword) { keyword in
+            words(in: keyword).map { KeywordWord(word: $0, singular: EnglishPlural.singular($0)) }
+        }
         guard !keywordWords.isEmpty, keywordWords.count <= textWords.count else {
             return false
         }
@@ -34,8 +44,8 @@ enum IngredientWordMatcher {
     }
 
     /// Two words are equal when their singulars are ("blueberries" / "blueberry", "bay leaves" / "bay leaf").
-    private static func wordsEqual(_ a: String, _ b: String) -> Bool {
+    private static func wordsEqual(_ a: String, _ b: KeywordWord) -> Bool {
         // Every plural shares its singular's first letter: skip the folding for the many pairs that can't match.
-        a == b || (a.first == b.first && EnglishPlural.singular(a) == EnglishPlural.singular(b))
+        a == b.word || (a.first == b.word.first && EnglishPlural.singular(a) == b.singular)
     }
 }

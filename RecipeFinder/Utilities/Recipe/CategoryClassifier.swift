@@ -1796,15 +1796,36 @@ enum CategoryClassifier {
             || ["corno di toro", "golden syrup", "yeast extract"].contains(keyword)
     }
 
+    private struct RuleKeyword {
+        let category: String
+        let keyword: String
+        let singulars: [String]
+        let length: Int
+        /// Its place in `categorizationRules`: of two as long, the earlier one names the aisle.
+        let order: Int
+    }
+
+    /// Every rule's keywords by the singular of their first word, so a food is checked against the few that start with one of its words.
+    private static let ruleKeywordsByFirstWord: [String: [RuleKeyword]] = {
+        let all = categorizationRules.flatMap { category, keywords in keywords.map { (category: category, keyword: $0) } }
+        let keywords = all.enumerated().map { order, rule in
+            let singulars = IngredientWordMatcher.words(in: rule.keyword).map(EnglishPlural.singular)
+            return RuleKeyword(category: rule.category, keyword: rule.keyword, singulars: singulars,
+                               length: countsAsOneWord(rule.keyword) ? 1 : singulars.count, order: order)
+        }
+        return Dictionary(grouping: keywords.filter { !$0.singulars.isEmpty }) { $0.singulars[0] }
+    }()
+
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
-        var best: (category: String, keyword: String, length: Int)?
-        for (category, keywords) in categorizationRules {
-            for keyword in keywords where IngredientWordMatcher.matches(textWords: itemWords, keyword: keyword) {
-                let length = countsAsOneWord(keyword) ? 1 : IngredientWordMatcher.words(in: keyword).count
-                if length > (best?.length ?? 0) { best = (category, keyword, length) }
+        let singulars = itemWords.map(EnglishPlural.singular)
+        var best: RuleKeyword?
+        for start in singulars.indices {
+            for rule in ruleKeywordsByFirstWord[singulars[start]] ?? [] where singulars[start...].starts(with: rule.singulars) {
+                guard let current = best else { best = rule; continue }
+                if (rule.length, current.order) > (current.length, rule.order) { best = rule }
             }
         }
-        return best
+        return best.map { ($0.category, $0.keyword, $0.length) }
     }
 
     static func suggestCategory(for partialInput: String) -> String {
