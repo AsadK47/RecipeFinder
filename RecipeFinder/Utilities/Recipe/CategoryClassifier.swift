@@ -1042,8 +1042,30 @@ enum CategoryClassifier {
             .map { IngredientWordMatcher.words(in: withSignsAsAnd(String($0))) }
         // "Carrots, sliced, with olive oil and chicken" goes on after its commas; "garlic, 1 onion, chicken" is a list.
         let joined = parts.dropFirst().filter { !$0.allSatisfy { keptAsSoldWords.contains($0) || isHowItsPrepared($0) } }.prefix { $0.first.map(flavourJoins.contains) == true }
-        let words = (parts.prefix(1) + joined).flatMap(\.self)
         guard !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }) else { return [] }
+        return meatsBesideFlavour(in: (parts.prefix(1) + joined).flatMap(\.self)) + meatsBesideFlavour(in: foodsListed(in: line))
+    }
+
+    /// "Olive oil, garlic and prawns" as the words of "olive oil and garlic and prawns". Empty for fewer than three foods, as "salt, beef" may
+    /// be one, and for what flavours a packet: "noodles, chicken and soy sauce flavour".
+    private static func foodsListed(in line: String) -> [String] {
+        // A bracket says what one food is: "olive oil (good with garlic and prawns)".
+        let withoutBrackets = line.replacingOccurrences(of: #"\([^)]*\)?"#, with: " ", options: .regularExpression)
+        let parts = DietaryInference.withoutAnimalsNamingProducts(withoutNotes(withoutBrackets)).split { ",;".contains($0) }
+            .map { IngredientWordMatcher.words(in: withSignsAsAnd(String($0))).split { flavourJoins.contains($0) || $0 == "or" } }
+        guard parts.count > 1, let first = parts.first else { return [] }
+        // The "great" of "great with prawns" is no food, so that part is a note.
+        let foods = first + parts.dropFirst().filter { $0.first.map(namesListedFood) == true }.flatMap(\.self)
+        guard foods.count > 2, foods.last?.last.map(["flavor", "flavored", "flavour", "flavoured"].contains) == false else { return [] }
+        return Array(foods.joined(separator: ["and"]))
+    }
+
+    private static func namesListedFood(_ words: ArraySlice<String>) -> Bool {
+        guard let first = words.first, !["from", "in", "on", "served", "to"].contains(first) else { return false }
+        return isFlavourOfMeat(words) || rawMeat(words) != nil || categorize(words.joined(separator: " ")) != "Other"
+    }
+
+    private static func meatsBesideFlavour(in words: [String]) -> [(food: String, aisle: String)] {
         guard let join = words.firstIndex(where: flavourJoins.contains) else {
             // "Olive oil chicken" and "sea salt or salmon", but not "olive oil to fry chicken" or "honey on salmon", which say what it goes on.
             // Fewer words than the line has, or asking their aisle would ask this again without end.
