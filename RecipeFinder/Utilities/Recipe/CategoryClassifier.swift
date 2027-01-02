@@ -1074,23 +1074,28 @@ enum CategoryClassifier {
     /// `part` begins with no flavour.
     private static func foodAfterFlavour(_ part: ArraySlice<String>) -> ArraySlice<String>? {
         let oil = part.lastIndex(of: "oil").map { $0 + 1 }
-        // No flavour's name is longer, and each length asks its aisle: a pasted page would take seconds.
+        // Few flavours' names are longer, and each length asks its aisle: a pasted page would take seconds.
         guard let end = oil ?? part.indices.prefix(6).map({ $0 + 1 }).last(where: { isFlavourOfMeat(part[..<$0]) }) else { return nil }
         // "Chicken paprika thighs" begins with its meat, where "duck fat" is no duck and "fish sauce" no fish.
-        let flavour = part[..<end], named = saucesByName.contains(flavour.last ?? "") ? flavour.dropLast(2) : flavour
-        if oil == nil, end < part.endIndex, madeFromMeat.isDisjoint(with: flavour),
-           named.compactMap(aisleOfMeat).contains(where: freshMeatAndFishAisles.contains) { return part }
-        let food = part[end...].drop { ["on", "or"].contains($0) }
+        let flavour = part[..<end], food = part[end...].drop { ["on", "or"].contains($0) }
+        let isItsSauce = saucesByName.contains(flavour.last ?? "") && (food.first == "for" || rawMeat(food) != nil)
+        if oil == nil, end < part.endIndex, !isItsSauce, madeFromMeat.isDisjoint(with: flavour), namesMeat(flavour) { return part }
         // "Soy sauce for chicken" says what it goes on.
         return food.first == "for" ? [] : food
     }
 
-    /// `isCupboardFlavour`, and any sauce or paste: the "fish sauce" of "noodles with fish sauce and prawns". Not the food in one: "chicken in oyster sauce".
+    /// `isCupboardFlavour`, and any sauce or paste: the "fish sauce" of "noodles with fish sauce and prawns". Not the meat in one: "chicken in oyster sauce".
     private static func isFlavourOfMeat(_ words: ArraySlice<String>) -> Bool {
-        isCupboardFlavour(Array(words)) || words.count > 1 && saucesByName.contains(words.last ?? "") && !words.contains("in")
+        if words.count > 1, let last = words.last, saucesByName.contains(last),
+           words.firstIndex(of: "in").map({ !namesMeat(words[..<$0]) }) ?? true { return true }
+        return isCupboardFlavour(Array(words))
     }
 
-    private static let saucesByName: Set<String> = ["paste", "sauce"]
+    private static func namesMeat(_ words: ArraySlice<String>) -> Bool {
+        words.compactMap(aisleOfMeat).contains(where: freshMeatAndFishAisles.contains)
+    }
+
+    private static let saucesByName: Set<String> = ["paste", "pastes", "sauce", "sauces"]
     /// What comes before "sauce" in a jar that may have its meat in it: "tomato sauce and beef".
     private static let saucesSoldWithMeat: Set<String> = ["bolognese", "curry", "pasta", "pizza", "tomato"]
 
@@ -1105,8 +1110,8 @@ enum CategoryClassifier {
         if ["Herbs & Fresh Spices", "Produce"].contains(aisle) { return false }
         // "Soy sauce with salmon" are two foods, "chilli oil with crispy prawns" one.
         if ["Canned & Jarred", "Oils & Fats", "Sauces & Condiments"].contains(aisle) {
-            return !isFlavourOfMeat(food[...]) || food.last == "sauce" && food.dropLast().last.map(saucesSoldWithMeat.contains) == true
-                || food.contains("chili") && ["w", "with"].contains(join)
+            return !isFlavourOfMeat(food[...]) || last == "sauce" && food.dropLast().last.map(saucesSoldWithMeat.contains) == true
+                || last == "oil" && food.contains("chili") && ["w", "with"].contains(join)
         }
         return soldReady.contains(last) || food.contains("instant")
     }
@@ -1115,7 +1120,7 @@ enum CategoryClassifier {
     private static let soldReady: Set<String> = ["cracker", "crisp", "dip", "dressing", "granule", "gravy", "marinade", "pretzel", "salsa", "vinaigrette"]
 
     /// What ends the name of a food that keeps, though a meat or fish begins it: "goose fat", "chicken rub", "prawn crackers".
-    private static let madeFromMeat: Set<String> = ["crackers", "crisps", "dripping", "drippings", "fat", "granules", "grease", "jam", "jerky", "rub", "scratchings", "spice", "suet"]
+    private static let madeFromMeat: Set<String> = ["crackers", "crisps", "dripping", "drippings", "extract", "fat", "flavor", "flavour", "floss", "granules", "grease", "jam", "jerky", "rub", "scratchings", "spice", "suet"]
 
     /// The meat and fish a vegetable is stuffed with, each with its aisle: the "beef mince" of "romano peppers, stuffed with beef mince and rice".
     static func meatsStuffed(in line: String) -> [(food: String, aisle: String)] {

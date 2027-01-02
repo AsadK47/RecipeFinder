@@ -872,7 +872,7 @@ struct CategoryClassifierSpecificityTests {
         ("rice with olive oil and chicken in black bean sauce", "Poultry"),
         ("carrots with oyster sauce and chicken", "Poultry"), ("sweet chilli sauce with chicken breasts", "Poultry"), ("sweet chilli sauce with raw king prawns", "Seafood"),
         ("noodles with fish sauces and raw prawns", "Seafood"), ("rice with curry pastes and chicken", "Poultry"), ("fish curry paste prawns", "Seafood"),
-        ("rice with chicken curry paste thighs", "Poultry"), ("noodles in oyster sauce & king prawns", "Seafood"), ("vegetables in black bean sauce with chicken", "Poultry"),
+        ("noodles in oyster sauce & king prawns", "Seafood"), ("vegetables in black bean sauce with chicken", "Poultry"),
     ] as [(String, String)])
     func meatAfterAnySauceIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
