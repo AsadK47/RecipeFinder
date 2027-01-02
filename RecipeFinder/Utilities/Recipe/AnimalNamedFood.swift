@@ -36,7 +36,7 @@ enum AnimalNamedFood {
              kinds: ["aged", "creamy", "crumbled", "firm", "fresh", "hard", "log", "mature", "mild", "organic", "rind", "rindless", "ripe", "round", "rounds", "sliced", "soft", "young"]),
         // The name the dairy's keywords know, as "curd" alone has no aisle. "Hard" would date it as a hard cheese.
         Rule(animal: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?curds?\b"#, food: "goat cheese", kinds: ["creamy", "fresh", "organic", "soft"]),
-        // Said alone: beside any other word the table doesn't date butter, and it would get the fats' year.
+        // Said alone: beside another word it may be the meat, as in "goat butter masala".
         Rule(animal: "goat", pattern: #"^((?:un)?salted\s+)?goat"# + owner + gap + "(?:milk" + gap + ")?butter$", food: "$1butter", kinds: []),
         egg("duck"), egg("quail"), egg("goose"),
         Rule(animal: "lamb", pattern: #"\blamb"# + owner + gap + #"(lettuces?)\b"#, food: "$1", kinds: ["baby", "fresh", "leaves", "organic"]),

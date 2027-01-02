@@ -147,7 +147,8 @@ struct ShelfLife: Sendable {
     private func estimate(_ named: String, category: String) -> Int? {
         let dried = Self.driedFoods(in: named)
         guard dried.isEmpty else { return dried.compactMap { bestMatch($0, category: category) }.min() }
-        let days = bestMatch(named, category: category)
+        let days = ([bestMatch(named, category: category)] + Self.fridgeSpreads(in: named, category: category).map { bestMatch($0, category: category) })
+            .compactMap { $0 }.min()
         guard let undried = Self.undried(named), Self.freshCategories.contains(category) else { return days }
         return [days, bestMatch(undried, category: category)].compactMap { $0 }.min()
     }
@@ -287,6 +288,31 @@ struct ShelfLife: Sendable {
             guard let alias = wordAliases[word] ?? wordAliases[EnglishPlural.singular(word)] else { return [word] }
             return alias.split(separator: " ").map(String.init)
         }
+    }
+
+    // MARK: - Butter and margarine
+
+    /// Words before "butter" that make it a food from the cupboard: "cocoa butter", "sunflower seed butter". Singular alone:
+    /// "cashews, butter" are two foods.
+    private static let notDairyBefore: Set<String> = [
+        "almond", "apple", "cacao", "cashew", "clarified", "cocoa", "coconut", "cookie", "hazelnut", "macadamia", "nut", "peanut", "pecan",
+        "pistachio", "powdered", "pumpkin", "seed", "sesame", "shea", "soy", "sunflower", "walnut",
+    ]
+    /// Words after it that do: "butter flavour cooking spray", "butter powder".
+    private static let notDairyAfter: Set<String> = ["essence", "extract", "flavor", "flavored", "flavoring", "flavour", "flavoured", "flavouring", "powder"]
+
+    /// The butter and margarine `name` says among the fats. Any word beside them hides them from the table, and "soft unsalted butter"
+    /// or "250g butter" would get the oils' year.
+    private static func fridgeSpreads(in name: String, category: String) -> Set<String> {
+        guard category == "Oils & Fats" else { return [] }
+        // How it's salted comes between: "clarified unsalted butter".
+        let words = IngredientWordMatcher.words(in: name).filter { $0 != "salted" && $0 != "unsalted" }
+        return Set(words.indices.compactMap { index in
+            let word = EnglishPlural.singular(words[index])
+            guard word == "butter" else { return word == "margarine" ? word : nil }
+            let before = index > 0 ? words[index - 1] : "", after = index + 1 < words.count ? words[index + 1] : ""
+            return notDairyBefore.contains(before) || notDairyAfter.contains(after) ? nil : word
+        })
     }
 
     // MARK: - Dried fruit and mushrooms

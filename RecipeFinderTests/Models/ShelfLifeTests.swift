@@ -85,7 +85,7 @@ struct ShelfLifeTests {
 
     @Test("A fat that only shares butter's name keeps for months", arguments: [
         ("Clarified butter", 365), ("Clarified unsalted butter", 365), ("Ghee", 365), ("Cocoa butter", 360), ("Nut butter", 360), ("Sunflower seed butter", 360),
-        ("Powdered butter", 360), ("Butter powder", 360), ("Butter flavour cooking spray", 360), ("Butter-flavoured oil", 360), ("Butter extract", 360),
+        ("Powdered butter", 360), ("Butter powder", 360), ("Butter flavour cooking spray", 360), ("Butter-flavoured oil", 360), ("Butter extract", 360), ("Butter flavouring", 360),
     ] as [(String, Int)])
     func butterByNameAloneKeepsForMonths(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: "Oils & Fats") == days)
