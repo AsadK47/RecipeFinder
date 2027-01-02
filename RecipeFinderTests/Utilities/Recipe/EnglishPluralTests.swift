@@ -33,4 +33,14 @@ struct EnglishPluralTests {
     func keepsSingulars(word: String) {
         #expect(EnglishPlural.singular(word) == word)
     }
+
+    /// `IngredientWordMatcher` skips pairs with different first letters, and `CategoryClassifier`'s keyword index doesn't.
+    @Test("A plural and its singular start with the same letter", arguments: [
+        "leaves", "loaves", "halves", "knives", "shelves", "calves", "wolves", "geese", "mice", "teeth", "feet",
+        "children", "chilies", "chillies", "fungi", "cacti", "cherries", "peaches", "cookies", "carrots",
+    ])
+    func keepsTheFirstLetter(word: String) {
+        #expect(EnglishPlural.singular(word) != word)
+        #expect(EnglishPlural.singular(word).first == word.first)
+    }
 }

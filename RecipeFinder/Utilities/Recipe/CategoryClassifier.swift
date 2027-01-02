@@ -2,7 +2,7 @@ import Foundation
 
 enum CategoryClassifier {
 
-    // Memoize categorize(): runs per-item during shopping-list rendering and scans all rules. MemoCache is Swift 6 concurrency-safe.
+    // Memoize categorize(): runs per-item during shopping-list rendering and checks many rules. MemoCache is Swift 6 concurrency-safe.
     private static let categoryCache = MemoCache<String, String>(maxSize: 500)
 
     static let categoryOrder = [
