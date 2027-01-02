@@ -33,9 +33,9 @@ enum AnimalNamedFood {
         return buyName.replacingCharacters(in: join, with: " And ")
     }
 
-    private static let meatThenSeasoning = #"(?<=\b(?:beef|chicken|fish|lamb|pork|seafood|steak|turkey))[\s-]+(?=(?:seasonings?|salt)\b)"#
-    /// More than a recipe seasons with, by canonical unit.
-    private static let leastMeat: [String: Double] = ["g": 100, "kg": 0.1, "oz": 4, "lbs": 0.25]
+    private static let meatThenSeasoning = #"(?<=\b(?:beef|chicken|fish|lamb|pork|seafood|steak|turkey))[\s-]+(?=(?:seasonings?|salt)\b(?!.*\bsachets?\b))"#
+    /// More than a recipe seasons with, by canonical unit; nobody counts a seasoning in pieces.
+    private static let leastMeat: [String: Double] = ["g": 100, "kg": 0.1, "oz": 4, "lbs": 0.25, "piece": 0, "slice": 0]
 
     private struct Rule {
         /// One every line it matches has, asked before the pattern.

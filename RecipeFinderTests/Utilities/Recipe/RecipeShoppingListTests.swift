@@ -201,6 +201,8 @@ import Foundation
                       ("skinless fish seasoning", 500, "g", "Fish And Seasoning", "Seafood"), ("steak seasoning", 1, "kg", "Steak And Seasoning", "Meat"),
                       ("beef seasoning", 1, "lb", "Beef And Seasoning", "Meat"), ("pork seasoning", 8, "oz", "Pork And Seasoning", "Meat"),
                       ("chicken seasoning", 2, "", "Chicken And Seasoning", "Poultry"), ("diced chicken seasoning", 0, "", "Chicken And Seasoning", "Poultry"),
+                      ("chicken seasoning", 2, "pieces", "Chicken And Seasoning", "Poultry"), ("beef seasoning", 1, "slice", "Beef And Seasoning", "Meat"),
+                      ("chicken seasoning sachets", 2, "", "Chicken Seasoning Sachets", "Dried Spices & Seasonings"),
                       ("diced chicken seasoning", 50, "g", "Chicken And Seasoning", "Poultry"),
                       ("chicken seasoning", 2, "tsp", "Chicken Seasoning", "Dried Spices & Seasonings"), ("steak seasoning", 3, "tbsp", "Steak Seasoning", "Dried Spices & Seasonings"),
                       ("chicken seasoning (optional)", 1, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 0, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 10, "g", "Chicken Seasoning", "Dried Spices & Seasonings"),
