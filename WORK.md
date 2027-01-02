@@ -25,6 +25,12 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2027-01-02 (09:35 run):** raw meat or fish after any sauce or paste landed b946643d. Check main's Build & Test and TestFlight for it. `agent/unit-suite-time` is the 08:35 run's: its Build & Test 53277666239 attempt 1 hung 49 min in "prepare" and was cancelled, attempt 2 was running at 10:25 UTC.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Raw meat in any list of three foods** (`agent/meat-in-any-list`, Chillies (zz14)): a list no longer needs oil or a sauce, just three
+  foods with an aisle, one of them not meat. Two stay one food, as "rice, cooked, prawns" may be. A list's jar rule is its own
+  (`isPacketSayingItsFoods`), as ketchup or coconut milk beside foods is no jar of them. "Beans, kidney" and "stock, chicken" are asked of
+  `KindOfFood`, but not after noodles or tomatoes, where the meat is as likely a food. **Pre-mortem:** (1) raw meat keeps its year →
+  `meatInAListOfFoodsIsTheMeat`, `meatAfterTheOilKeepsNoLonger`; (2) a packet, note or kind goes to the meat →
+  `listOfFoodsNamingNoRawMeatIsNoMeat`; (3) a bundled line moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

@@ -959,7 +959,7 @@ struct ShelfLifeTests {
         ("tomatoes with basil, olive oil and prawns", "prawns"), ("carrots, onions with olive oil and chicken", "chicken"),
         ("prawns, soy sauce or lamb chops", "prawns"), ("prawns with soy sauce and lamb chops", "prawns"),
         ("chicken, garlic, olive oil", "chicken"), ("prawns, garlic, olive oil", "prawns"),
-        ("pasta, mustard and bacon", "bacon"), ("ketchup, onions and beef burgers", "beef burgers"), ("rice, prawns and peas", "prawns"),
+        ("pasta, mustard and beef mince", "beef mince"), ("ketchup, onions and beef burgers", "beef burgers"), ("rice, prawns and peas", "prawns"),
         ("white wine, garlic, mussels", "mussels"), ("mustard, olive oil and chicken", "chicken"),
     ])
     func meatAfterTheOilKeepsNoLonger(name: String, meat: String) throws {

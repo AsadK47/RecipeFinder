@@ -918,6 +918,8 @@ struct CategoryClassifierSpecificityTests {
         ("beer, onions and beef", "Meat"), ("pesto, pasta and salmon", "Seafood"), ("flour, eggs or chicken", "Poultry"), ("bread, lettuce and ham", "Meat"),
         ("mustard, olive oil and chicken", "Poultry"), ("ketchup, soy sauce and beef", "Meat"), ("passata, onions, beef mince", "Meat"),
         ("rice, peas, chicken and prawns", "Seafood"), ("rice, prawns and peas, for the curry", "Seafood"),
+        ("ground beef, or pork/chicken", "Meat"), ("rice, noodles, chicken", "Poultry"), ("pasta, tomatoes, beef", "Meat"), ("garlic, 500ml stock, bacon", "Meat"),
+        ("stock, onions, chicken", "Poultry"),
     ] as [(String, String)])
     func meatInAListOfFoodsIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -928,6 +930,8 @@ struct CategoryClassifierSpecificityTests {
         "pasta, peas and frozen prawns", "rice, chicken flavour, peas", "bread, perfect with ham, cheese and tomato", "rice, good with peas, chicken and prawns",
         "pot noodle, chicken, mushroom", "ramen, chicken, egg", "ravioli, beef, tomato", "pasta bake, chicken, tomato", "stock, chicken, leek",
         "pasta sauce, tomato, beef", "pie, chicken and mushroom", "jar of pesto, basil and chicken", "instant rice, chicken, peas",
+        "garlic, 1 onion, beans, kidney, 400g", "2 cloves garlic, 1 onion, cheese, goat's, 100g", "garlic, 1 onion, 200g mushrooms, such as oyster",
+        "garlic, 500ml stock, chicken or vegetable, 500ml", "rice, 1 stock cube, chicken, 10g", "garlic, 1 onion, 200g ravioli, beef",
         "rice, peas, to serve with chicken", "wine, dry, goes with fish, chicken and pork",
     ])
     func listOfFoodsNamingNoRawMeatIsNoMeat(name: String) {
