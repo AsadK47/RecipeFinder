@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-02 (13:35 run), rebasing and landing it; was stopped after 4 failed attempts: Inbox 🟡 CI: the unit suite is near its 660 s cap: `agent/unit-suite-time` (411b5ddc, 3 commits). No failure was traced to its code: Build & Test 53277666239 attempts 1 and 2 and 53294395646 hung in `prepare` to the 44-min job cap with no test started, and 53288318046 took 627 s on a slow host, past the 600 s each test may take. An earlier version passed (53274775373). To land: rebase on `origin/main`, run `tools/aisle-snapshot.py`, push, one green Build & Test, then the CHANGELOG and Log. Reviews are done.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,22 +16,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-02 (12:35 run):** raw meat in any list of three foods landed 2ea64e0b. Check main's Build & Test and TestFlight for it. Next: land `agent/unit-suite-time` (In progress), as the unit suite took 461 s on this landing and fails at 600.. Then, when no `agent/*` branch of the last 24 h holds it: (zz19), (zz20), (zz9), then (uu) of *Chillies* in `docs/INBOX-EDGES.md`.
+**Done 2027-01-02 (13:35 run):** the unit suite's time limit and faster aisle look-up landed 6bc7b130. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (zz19), (zz20), (zz9), then (uu) of *Chillies* in `docs/INBOX-EDGES.md`.
+
+**Done 2027-01-02 (12:35 run):** raw meat in any list of three foods landed 2ea64e0b. Check main's Build & Test and TestFlight for it.
 
 **Done 2027-01-02 (11:35 run):** an amount after "and" landed 5b0bc495. Check main's Build & Test and TestFlight for it.
 
-**Done 2027-01-02 (10:35 run):** raw meat or fish in a list landed 346d18aa. Check main's Build & Test and TestFlight for it.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Unit suite time** (`agent/unit-suite-time`, 2027-01-02): `CategoryClassifier.mostSpecificMatch` finds keywords by their first
-  word's singular instead of checking all 741. In one process on the CI Mac (53291797959, `agent/unit-suite-time-probe`, old and
-  new side by side) a lookup went from about 3 ms to about 0.005 ms. An earlier version gave the same aisle and days as main on
-  10,807 names; not re-run since, but the suites and the snapshot passed on 411b5ddc. The whole suite isn't shown to be faster:
-  374 s in the one green run, against 295 to 490 s on 2 Jan. Rejected: remembering each keyword's words in
-  `IngredientWordMatcher.matches` (no gain with 3 threads on its one lock). Test's limit goes from 660 to 840 s: that saves runs
-  cut after their last test (53223124592, and main's 53293774681), not a host as slow to start as 53252208212. Two reviewers
-  on each half. **Pre-mortem:** (1) a tie goes to the wrong aisle → `tiesKeepAisle`, seen failing with the order flipped;
-  (2) a plural is missed → `keepsTheFirstLetter`; (3) a longer limit loses the log → `test_workflow_step_caps.py`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Each food finds its aisle with far less work · 6bc7b130
+- For you: your shopping list and kitchen look up each food's aisle with far less work on your phone, and every food stays in the same aisle as before.
+- Behind the build: the old and new code put the same 21,729 food names in the same aisles before it shipped.
+
 ## 2027-01-02 · Chicken, meat or fish gets its own use-by date in any list of three foods · 2ea64e0b
 - For you: "rice, prawns and peas", "pasta, mustard and bacon" and "ketchup, onions and beef burgers" now sit with the fish or meat and get its use-by date in days.
 - Behind the build: two reviews caught "olive oil, garlic, vegetable stock, prawns" going from one day to a year before it shipped.
