@@ -730,7 +730,8 @@ struct CategoryClassifierSpecificityTests {
         ("beef tomatoes, stuffed with beef mince", "Meat"), ("goat's cheese and pheasant", "Meat"), ("goat's cheese, spinach lasagna", "Meat"),
         ("homemade goat's butter", "Meat"), ("250g goat's butter", "Meat"), ("salt beef tomatoes", "Meat"), ("beef - tomatoes", "Meat"), ("goat - butter", "Meat"),
         ("duck - eggs", "Poultry"), ("skinless duck egg", "Poultry"), ("duck eggs, haggis", "Poultry"), ("whole chicken eggs", "Poultry"),
-        ("soft shell crab apple", "Seafood"), ("salt crab apples", "Seafood"), ("canned quail eggs", "Canned & Jarred"), ("crab apple salad", "Seafood"), ("crab, apple", "Seafood"),
+        ("soft shell crab apple", "Seafood"), ("salt crab apples", "Seafood"), ("canned quail eggs", "Canned & Jarred"), ("goat's cheese 200gprosciutto", "Meat"),
+        ("crab apples 2prawns", "Seafood"), ("goat curd, hard", "Meat"), ("crab apple salad", "Seafood"), ("crab, apple", "Seafood"),
     ] as [(String, String)])
     func meatBesideAFoodNamedAfterAnAnimalIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

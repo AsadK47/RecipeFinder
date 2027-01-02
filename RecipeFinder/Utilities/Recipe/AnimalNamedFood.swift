@@ -32,9 +32,10 @@ enum AnimalNamedFood {
     private static let gap = #"(?:\s+|-)"#
 
     private static let rules: [Rule] = [
-        // The name the dairy's keywords know; "curd" alone has no aisle.
-        Rule(animal: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?(?:cheeses?|curds?)\b"#, food: "goat cheese",
+        Rule(animal: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?cheeses?\b"#, food: "goat cheese",
              kinds: ["aged", "creamy", "crumbled", "firm", "fresh", "hard", "log", "mature", "mild", "organic", "rind", "rindless", "ripe", "round", "rounds", "sliced", "soft", "young"]),
+        // The name the dairy's keywords know, as "curd" alone has no aisle. "Hard" would date it as a hard cheese.
+        Rule(animal: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?curds?\b"#, food: "goat cheese", kinds: ["creamy", "fresh", "organic", "soft"]),
         // Said alone: beside any other word the table doesn't date butter, and it would get the fats' year.
         Rule(animal: "goat", pattern: #"^((?:un)?salted\s+)?goat"# + owner + gap + "(?:milk" + gap + ")?butter$", food: "$1butter", kinds: []),
         egg("duck"), egg("quail"), egg("goose"),
@@ -58,5 +59,9 @@ enum AnimalNamedFood {
         "a", "bag", "bags", "box", "cup", "cups", "g", "kg", "large", "lb", "medium", "of", "oz", "pack", "packs", "small", "tbsp", "x",
     ]
 
-    private static func isAmount(_ word: String) -> Bool { word.first?.isNumber == true || amounts.contains(word) }
+    /// "2" and "200g", but not "200gprosciutto".
+    private static func isAmount(_ word: String) -> Bool {
+        let unit = String(word.drop(while: \.isNumber))
+        return amounts.contains(unit) || unit.isEmpty || unit != word && ["cm", "ml", "mm"].contains(unit)
+    }
 }
