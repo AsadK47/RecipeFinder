@@ -878,6 +878,31 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Raw meat or fish in a list with oil, honey, salt or a sauce sits with the meat or fish", arguments: [
+        ("olive oil, garlic and prawns", "Seafood"), ("rice, olive oil and chicken", "Poultry"), ("noodles, soy sauce and beef", "Meat"),
+        ("olive oil, garlic, and prawns", "Seafood"), ("olive oil, garlic, prawns", "Seafood"), ("olive oil, garlic & prawns", "Seafood"),
+        ("rice, soy sauce, ginger and salmon", "Seafood"), ("olive oil, lemon or cod fillets", "Seafood"), ("rice, oyster sauce and beef mince", "Meat"),
+        ("olive oil, extra virgin, garlic and prawns", "Seafood"), ("olive oil (extra virgin), garlic and prawns", "Seafood"),
+        ("rice, olive oil and chicken (diced)", "Poultry"), ("rice, olive oil and chicken, for the curry", "Poultry"), ("rice; olive oil; chicken", "Poultry"),
+        ("tomatoes with basil, olive oil and prawns", "Seafood"), ("carrots, onions with olive oil and chicken", "Poultry"),
+        ("olive oil, prawns and garlic", "Seafood"), ("2 tbsp olive oil, 1 onion, 500g chicken thighs", "Poultry"), ("honey, mustard and ham", "Meat"),
+        ("carrots, olive oil and chicken", "Poultry"), ("rice, sliced peppers, soy sauce and chicken", "Poultry"),
+    ] as [(String, String)])
+    func meatInAListWithAFlavourIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A list with no raw meat, a note, a jar or a packet naming some is no meat", arguments: [
+        "olive oil, garlic and chicken stock", "rice, olive oil and oyster mushrooms", "olive oil, garlic and prawn crackers", "rice, soy sauce and fish sauce",
+        "olive oil, great with garlic and prawns", "balsamic vinegar, good with beef and lamb", "olive oil, garlic and lemon, for the chicken",
+        "noodles, soy sauce and peppers, to serve with chicken", "rice, olive oil and peppers, served with chicken", "tomato sauce, basil and beef",
+        "instant noodles, soy sauce and beef", "crisps, sea salt and bacon", "noodles, soy sauce and chicken flavour", "noodles, chicken and soy sauce flavour",
+        "jar of olives, olive oil and anchovies", "olive oil, garlic and vegan chicken", "olive oil (good for garlic, chicken and fish)", "salt, beef", "rice, olive oil and frozen prawns",
+    ])
+    func listNamingNoRawMeatIsNoMeat(name: String) {
+        #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("A sauce alone, a jar, or a food that only names the meat after its sauce, is no meat", arguments: [
         "tomato sauce and beef", "tomato sauce with beef", "noodles with fish sauce", "fish sauce and oyster sauce", "rice with shrimp paste", "rice with crab paste",
         "rice with chicken tikka paste", "noodles with oyster sauce and chicken stock", "noodles with oyster sauce and oyster mushrooms",
