@@ -81,12 +81,31 @@ enum KindOfFood {
         return aisleOfKinds[head] == CategoryClassifier.categorize(named.joined(separator: " "))
     }
 
+    /// Bought alone as often as with the food they're a kind of: "onions, shallots, 2" and "cheese, cream, 200ml" may be two foods.
+    private static let boughtAlone: Set<String> = [
+        "rice", "cream", "creme fraiche", "crème fraîche", "shallot", "milk", "egg", "garlic", "lentil", "chickpea", "polenta", "chorizo", "bok choy", "jalapeño", "jalapeno", "habanero",
+    ]
+
+    /// `food`, said with no amount, by the kind `part` says next: "kidney beans" for "beans, kidney", "beef mince" for "beef, mince" and "cheddar" for
+    /// "cheese, cheddar". nil when `part` may be another food, as in "tomatoes, beef", or says no kind of it.
+    static func named(_ food: [String], as part: [String]) -> String? {
+        let kind = singular(part).filter { !plainWords.contains($0) }, before = singular(food).filter { !plainWords.contains($0) }
+        guard !kind.isEmpty, before.count == 1, let head = before.first else { return nil }
+        if !isFood(kind), isFood(kind + [head]) { return (part + food).joined(separator: " ") }
+        if meats.contains(head) { return meatCuts.isSuperset(of: kind) ? (food + part).joined(separator: " ") : nil }
+        let name = kind.joined(separator: " "), aisle = CategoryClassifier.categorize(name)
+        let isKind = head == "fish" ? aisle == "Seafood" && shellfish.isDisjoint(with: kind)
+            : namedKinds[head]?.contains(name) == true && !boughtAlone.contains(name) && aisle == CategoryClassifier.categorize(head)
+        guard isKind, isFood(kind) else { return nil }
+        return (isFood(kind + [head]) ? part + food : part).joined(separator: " ")
+    }
+
     /// "Prawn" for "king prawn", and "king crab" whole, as the catalogue has it.
     private static func withoutSoldAs(_ words: [String]) -> [String] {
         isFood(words) ? words : Array(words.drop(while: soldAs.contains))
     }
 
-    private static func isFood(_ words: [String]) -> Bool {
+    static func isFood(_ words: [String]) -> Bool {
         guard let last = words.last else { return false }
         let name = words.joined(separator: " ").folding(options: .diacriticInsensitive, locale: nil)
         if everydayFoods.contains(name) || SoldDried.isKnownFood(words) { return true }

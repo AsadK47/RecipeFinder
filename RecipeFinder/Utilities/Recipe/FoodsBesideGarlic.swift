@@ -265,8 +265,8 @@ enum FoodsBesideGarlic {
         let parts = withClovesBesideGarlic(written)
         guard parts.count > 1, let read = eachFood(of: parts, first: first) else { return nil }
         var foods = read.foods
-        // Seasonings alone are `SeasoningLine`'s to split, or to leave whole, but it doesn't read "olive oil, 2 tbsp".
-        guard foods.count > 1, read.hasAmountAlone || foods.contains(where: isOtherFood) else { return nil }
+        // Seasonings alone are `SeasoningLine`'s to split, or to leave whole, but it doesn't read "olive oil, 2 tbsp" or "onions, red".
+        guard foods.count > 1, read.isReadAcrossCommas || foods.contains(where: isOtherFood) else { return nil }
         if !foods.contains(where: isMeasuredRoot) {
             guard isMeasuredRoot(foods[0].withAmount(1, unit: "")), foods.contains(where: { $0.baseQuantity > 0 }) else { return nil }
             // "Crushed garlic" with no amount would list under that name, beside another recipe's garlic.
@@ -278,19 +278,28 @@ enum FoodsBesideGarlic {
         return foods.map { $0.baseQuantity == 0 && $0.writtenName.lowercased() == "pepper" ? $0.renamed("black pepper") : $0 }
     }
 
-    /// The foods `parts` name, `first` for the opening one, each with the notes after it, and whether a part was the amount of the one before; nil
+    /// The foods `parts` name, `first` for the opening one, each with the notes after it, and whether a part was the amount or kind of the one before; nil
     /// where which to buy isn't said.
-    private static func eachFood(of parts: [String], first: Ingredient) -> (foods: [Ingredient], hasAmountAlone: Bool)? {
+    private static func eachFood(of parts: [String], first: Ingredient) -> (foods: [Ingredient], isReadAcrossCommas: Bool)? {
         guard let opening = parts.first else { return nil }
-        var foods = [openingFood(opening, of: first)], hasAmountAlone = false, followsAmountAlone = false
+        var foods = [openingFood(opening, of: first)], isReadAcrossCommas = false, followsAmountAlone = false
         guard !isChoiceWithRoot(opening), !sharesAmount(opening) || (first.baseQuantity > 0 && !namesRoot(opening)
             && opening.range(of: foodWithNoteOnEach, options: [.regularExpression, .caseInsensitive]) != nil) else { return nil }
         for (index, part) in parts.enumerated().dropFirst() {
             let previous = foods[foods.count - 1]
-            // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g".
+            // "Beans, kidney, 400g" is one food, and the amount its own.
+            if previous.baseQuantity == 0, !namesRoot(previous.writtenName), let kind = named(previous.writtenName, as: part) {
+                foods[foods.count - 1] = previous.renamed(kind)
+                isReadAcrossCommas = true
+                continue
+            }
+            // Beside a food with an amount it may be the kind, "1 tin tomatoes, plum, 400g", or another food: "1 onion, rice, 400g". "Cheese" and
+            // "fish" are foods when their kind follows: "1 onion, cheese, cheddar, 200g".
+            let following = parts[(index + 1)...], isSaidWithKind = following.first.map { named(part, as: $0) != nil } == true
             let isOther = isOtherFood(part, after: previous, parts[index - 1])
+                || (isSaidWithKind && !KindOfFood.isFood(IngredientWordMatcher.words(in: part.lowercased()).map(EnglishPlural.singular)))
             // A kind said with its preparation leaves the amount to its food: "cheese, cheddar, grated, 200g".
-            let amount = parts[(index + 1)...].first { !isOther || !isPreparation($0) }
+            let amount = following.dropFirst(isSaidWithKind ? 1 : 0).first { !isOther || !isPreparation($0) }
             let isMeasuredNext = (previous.baseQuantity == 0 || followsAmountAlone || isOther) && !part.contains(where: \.isNumber)
                 && amount.map { measured(ingredient(from: part), by: $0) != nil } == true
             if sharesAmount(part) {
@@ -302,7 +311,7 @@ enum FoodsBesideGarlic {
             // The opening food's amount is the line's, and saved with it.
             if foods.count > 1, let measured = measured(previous, by: part) {
                 foods[foods.count - 1] = measured
-                hasAmountAlone = true
+                isReadAcrossCommas = true
                 followsAmountAlone = true
                 continue
             }
@@ -314,13 +323,18 @@ enum FoodsBesideGarlic {
             let last = foods.removeLast()
             foods.append(last.renamed("\(last.writtenName), \(part)"))
         }
-        return (foods, hasAmountAlone)
+        return (foods, isReadAcrossCommas)
     }
 
     /// "Rinsed" and "peeled and diced", which may come between a food and its amount: "rice, rinsed, 400g".
     private static func isPreparation(_ part: String) -> Bool {
         let words = IngredientWordMatcher.words(in: part.lowercased())
         return !words.isEmpty && wordsWithAmount.union(["soaked"]).isSuperset(of: words)
+    }
+
+    private static func named(_ food: String, as part: String) -> String? {
+        guard !food.contains(where: { ",;(".contains($0) }) else { return nil }
+        return KindOfFood.named(IngredientWordMatcher.words(in: food.lowercased()), as: IngredientWordMatcher.words(in: part.lowercased()))
     }
 
     /// Whether `part` is no kind of `food`, nor of `partBefore`, which may be a food dropped for want of an amount: "1 onion, beans, kidney, 400g".
