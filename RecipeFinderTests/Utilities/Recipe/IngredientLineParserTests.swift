@@ -24,6 +24,7 @@ import Foundation
             ("salt, 1.3kg onions", 0.0, "", "", "salt, 1.3kg onions"),     // the onions' weight, not the salt's
             ("salt, 1 tsp paprika", 0.0, "", "", "salt, 1 tsp paprika"),       // the paprika's spoonful, not the salt's
             ("salt and 1 tsp paprika", 0.0, "", "", "salt and 1 tsp paprika"),
+            ("salt and 1-2 tsp paprika", 0.0, "", "", "salt and 1-2 tsp paprika"),   // both ends kept, as in "salt, 1-2 tsp paprika"
             ("onions 200g, salt", 200.0, "200", "g", "onions , salt"),
             ("pinch of salt", 0.0, "", "pinch", "salt"),                   // leading "of" dropped
             // Real OCR lines from PhotoRecipe.jpeg:

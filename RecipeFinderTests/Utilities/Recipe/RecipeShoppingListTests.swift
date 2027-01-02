@@ -2013,6 +2013,20 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    /// The spoonful hid the number of fruits, so one was bought.
+    @Test("A spoonful of the juice of some fruits is that many fruits to buy", arguments: [
+        ("butter and 2 tbsp juice of 2 lemons", ["Butter 1", "Lemons 2"]),
+        ("butter, 2 tbsp juice of 2 lemons", ["Butter 1", "Lemons 2"]),
+        ("salt and 60ml juice from 3 limes", ["Salt 1", "Limes 3"]),
+        ("olive oil and 1 tsp zest and juice of 2 lemons", ["Olive Oil 1", "Lemons 2"]),
+        ("salt plus 1½ tbsp of fresh juice of 2 lemons", ["Salt 1", "Lemons 2"]),
+        ("2 tbsp butter and 2 tbsp juice of 2 lemons", ["Butter 1", "Lemons 2"]),
+    ] as [(String, [String])])
+    func aSpoonfulOfJuiceKeepsItsFruits(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
     @Test("An amount after \"and\" that isn't a second food's leaves the line whole", arguments: [
         "butter and 2 tbsp butter", "oil and 1 tbsp vegetable oil", "salt and 1 tsp paprika or cayenne", "salt and 1 tsp paprika crisps",
         "basil and 1 tsp thyme, dried", "olive oil and 200g pepper",
