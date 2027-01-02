@@ -86,10 +86,10 @@ jobs:
     # 30, not 20: the cached simulator took 403–419 s to boot on 2026-12-10 and a run touching many files was cut off
     # mid-test with no failures (48509119512, twice); a sibling branch's green run took 18 min the same hour.
     # main gets 40: a new runner image misses the build cache (cold build 8m41s) in the same run that seeds the simulator (12).
-    # Branches too: prepare 22 + Test 12 + log upload 3 + setup 2 = 39 > 30, so a branch hang lost its log
+    # Branches too: prepare 22 + Test 12 (now 15) + log upload 3 + setup 2 = 39 > 30, so a branch hang lost its log
     # (test_workflow_step_caps.py checks the sum).
-    # +1 (41) for "Stop the simulator" (1 min) so the log upload keeps a minute of slack.
-    timeout-minutes: 41
+    # +1 for "Stop the simulator" (1 min), +1 slack, +3 when Test went from 12 to 15: 44.
+    timeout-minutes: 44
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -107,8 +107,8 @@ jobs:
         id: test
         if: needs.gate.outputs.run == 'true'
         # Green runs take ~5 min (50054379815); a hang hit the job cap and lost its log 4x on 2026-12-17
-        # (50033276592, 50035151097, 50058230835). Under the job's 30 so it fails as a step and keeps xcodebuild.log.
-        timeout-minutes: 12
+        # (50033276592, 50035151097, 50058230835). Under the job's cap so it fails as a step and keeps xcodebuild.log.
+        timeout-minutes: 15
         env:
           NSUnbufferedIO: 'YES'   # log lines arrive as they happen, so the timestamps show where time goes
           # The build already resolved packages; main 50108926745 sat 12 min after "Resolve Package Graph" with no output.
@@ -117,8 +117,10 @@ jobs:
           set -o pipefail
           # -collect-test-diagnostics never: no `simctl diagnose` dump after the run (Nuke measured 610s -> 6s).
           # -destination-timeout 300 (default 30 s): image 20261216 runs failed "Unable to find a device" for the booted SIM (50116435281, 50128039373).
-          # within.sh 660 (step cap 720): logs the busiest host processes each minute and stops before the cap.
-          .github/scripts/within.sh 660 "Test" -- bash -c 'set -o pipefail
+          # within.sh 840 (step cap 900): logs the busiest host processes each minute and stops before the cap. It was
+          # 660, which cut 53223124592 12 s after its last test passed. A host as slow to start as 53252208212 (first
+          # Swift test at 374 s) may still be cut.
+          .github/scripts/within.sh 840 "Test" -- bash -c 'set -o pipefail
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
               -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
