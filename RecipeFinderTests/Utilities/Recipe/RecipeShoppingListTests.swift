@@ -1955,7 +1955,7 @@ import Foundation
         ("salt and pepper - 1 tsp freshly ground, 2 onions, salt", 1, "tsp"),
         ("butter, 2 cups, 100g sugar", 2, "cup"), ("butter 100g, 1 cup sugar, salt", 100, "g"),
         // Not split as written, so moving the amount would lose the later food from Groceries.
-        ("salt and 1 tsp paprika", 1, "tsp"), ("salt, 1/2 cup plain flour", 0.5, "cup"), ("salt, 1 cup sugar snap peas", 1, "cup"),
+        ("salt and 1 cup plain flour", 1, "cup"), ("salt, 1/2 cup plain flour", 0.5, "cup"), ("salt, 1 cup sugar snap peas", 1, "cup"),
     ])
     func theFirstFoodKeepsItsTrailingAmount(line: String, quantity: Double, unit: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1985,6 +1985,41 @@ import Foundation
         #expect(parsed.quantity == 0)
         #expect(parsed.unit == "")
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
+    /// The import gave the paprika's spoonful to the salt, and the list kept the two as one food: "Salt And Paprika".
+    @Test("An amount after \"and\" stays with the food after it", arguments: [
+        ("salt and 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("cumin and 1 tsp paprika", ["Cumin 1", "Paprika 1"]),
+        ("salt & 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt plus 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt and ½ tsp smoked paprika", ["Salt 1", "Smoked Paprika 1"]),
+        ("salt and 1-2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt and about 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt and 1 heaped tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt and 1 tsp/5 ml paprika", ["Salt 1", "Paprika 1"]),
+        ("salt and 200g onions", ["Salt 1", "Onions 200g"]),
+        ("salt and 1.3-2kg onions", ["Salt 1", "Onions 2kg"]),
+        ("salt and 1/2 cup sugar", ["Salt 1", "Sugar 1cup"]),
+        ("salt and 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
+        ("salt and 2 onions", ["Salt 1", "Onions 2"]),
+        ("olive oil and 50g butter", ["Olive Oil 1", "Butter 50g"]),
+        ("dried oregano and 2 tbsp chopped parsley", ["Oregano 1", "Parsley 1"]),
+    ] as [(String, [String])])
+    func anAmountAfterAndIsntTheFirstFoods(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == 0)
+        #expect(parsed.unit == "")
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
+    @Test("An amount after \"and\" that isn't a second food's leaves the line whole", arguments: [
+        "butter and 2 tbsp butter", "oil and 1 tbsp vegetable oil", "salt and 1 tsp paprika or cayenne", "salt and 1 tsp paprika crisps",
+        "basil and 1 tsp thyme, dried", "olive oil and 200g pepper",
+    ])
+    func anAmountAfterAndThatIsntAnotherFoods(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).count == 1)
     }
 
     @Test("An amount that's about right, or said in two measures, stays with its food", arguments: [
@@ -2477,7 +2512,7 @@ import Foundation
         ("2 cloves garlic, ginger (2cm piece, peeled)", "Garlic 2clove, Ginger 1"), ("2 cloves garlic, ginger (a 2cm piece)", "Garlic 2clove, Ginger 1"),
         ("1 tsp ground cumin, ginger (15 to 20g)", "Ground Cumin 1, Ginger 20g"), ("1 tsp ground cumin, ginger (15–20g)", "Ground Cumin 1, Ginger 20g"), ("1 tsp salt, ginger (15g, peeled and finely grated)", "Salt 1, Ginger 15g"),
         ("1 tsp salt, ginger (15g peeled), 1 onion", "Salt 1, Ginger 15g, Onion 1"), ("ginger (a thumb-sized piece, grated), 2 cloves garlic", "Ginger 1, Garlic 2clove"),
-        ("grated ginger (2cm piece) and 1 onion", "Ginger And 1 Onion 1"),
+        ("grated ginger (2cm piece) and 1 onion", "Ginger 1, Onion 1"),
         ("1 tsp ground cinnamon, nutmeg and ginger (3 to 5g)", "Ground Cinnamon 1, Ground Nutmeg 1, Ground Ginger 1"), ("1 tsp salt, ginger (2cm piece, ground)", "Salt 1"), ("1 tsp salt, ginger (15g, or 1 tsp ground)", "Salt 1"),
     ] as [(String, String)])
     func gingerWithAFullerBracketLists(line: String, foods: String) {
@@ -3122,7 +3157,7 @@ import Foundation
 
     /// Without an amount each they may be one jar, a choice, or one food measured twice.
     @Test("Two foods that don't each have an amount stay one line", arguments: [
-        "1 heaped tsp cumin and paprika", "cumin and 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
+        "1 heaped tsp cumin and paprika", "cumin or 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
         "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
         "1 tsp cumin and 1 tsp paprika or chilli powder", "1 tbsp butter and 1 onion and 100g butter", "100g sugar and 1 tsp salt and 50g sugar",
         "1 tbsp olive oil and 200g pepper", "1 tbsp olive oil and 1 cup pepper",
