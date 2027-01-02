@@ -74,8 +74,10 @@ enum SeasoningLine {
         #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules|salt)\b"#
     private static let sharedJuice = #"\b(lemon|lime)\s*(?:\band\b|[&+])\s*(?!\1)(lemon|lime) (juice)\b"#
     /// The juice or zest of a number of lemons is that many to buy; with no number ("juice of lemon") it may be bottled.
+    /// How much juice they give says nothing of how many: "2 tbsp juice of 2 lemons".
     private static let fruitForJuice =
-        #"\b(?:(?:the|fresh|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:finely|grated|freshly|squeezed) )*(?:juice|zest))? (?:of|from) (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ ){0,2}(?:lemons?|limes?)\b)"#
+        #"(?:(?<![\w.,/\#(decimalMark)\#(NumberText.fractionGlyphString)])[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark)]* ?(?:\#(spoonWords)|\#(volumeWords)) (?:of )?)?"#
+        + #"\b(?:(?:the|fresh|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:finely|grated|freshly|squeezed) )*(?:juice|zest))? (?:of|from) (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ ){0,2}(?:lemons?|limes?)\b)"#
     /// Left where a juice stood, so a fruit to juice is told from a fruit beside it; the split into words drops it.
     private static let juiceMark: Character = "•"
     /// How much a food gives, which says nothing of what to buy: "juice of 1 lemon (about 3 tbsp)". The import may leave its "about" alone.
