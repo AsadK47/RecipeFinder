@@ -887,6 +887,8 @@ struct CategoryClassifierSpecificityTests {
         ("tomatoes with basil, olive oil and prawns", "Seafood"), ("carrots, onions with olive oil and chicken", "Poultry"),
         ("olive oil, prawns and garlic", "Seafood"), ("2 tbsp olive oil, 1 onion, 500g chicken thighs", "Poultry"), ("honey, mustard and ham", "Meat"),
         ("carrots, olive oil and chicken", "Poultry"), ("rice, sliced peppers, soy sauce and chicken", "Poultry"),
+        ("olive oil, mixed veg and chicken", "Poultry"), ("olive oil, garlic, mixed veg and prawns", "Seafood"), ("olive oil, salad, prawns", "Seafood"),
+        ("rice, olive oil (light, garlic and prawns", "Seafood"),
     ] as [(String, String)])
     func meatInAListWithAFlavourIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -901,6 +903,9 @@ struct CategoryClassifierSpecificityTests {
         "mint sauce, perfect with lamb, beef and pork", "olive oil, mild, ideal with fish, chicken and salads", "rice, olive oil and peppers, to serve with chicken, salmon or beef",
         "olive oil, onion, chicken or vegetable stock", "rice, soy sauce, chicken or vegetable stock cube",
         "200g rice, 2 cloves garlic, 1 tbsp fish, soy or oyster sauce", "200g rice, 2 tbsp soy sauce, 500ml chicken, beef or vegetable stock",
+        "soy sauce (stir fries, rice, prawns)", "noodles, soy sauce, in chicken broth", "rice, soy sauce, on chicken and prawns", "rice, soy sauce, served on prawns and lemon",
+        "noodles, chicken and soy sauce flavoured", "noodles, chicken and soy sauce flavor", "noodles, chicken and soy sauce flavored",
+        "olive oil, garlic, goat's cheese", "worcestershire sauce, contains anchovies and barley",
     ])
     func listNamingNoRawMeatIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
