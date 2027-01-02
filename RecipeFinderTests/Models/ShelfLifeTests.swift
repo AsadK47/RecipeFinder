@@ -921,6 +921,25 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: "Vegetables") == expected)
     }
 
+    @Test("Fruit and vegetables with oil, syrup, salt, vinegar or soy sauce keep no longer than they do alone", arguments: [
+        ("carrots with honey and olive oil", "carrots"), ("tomatoes with olive oil", "tomatoes"), ("carrots + agave nectar", "carrots"),
+        ("tomatoes, drizzled with olive oil", "tomatoes"), ("spinach with olive oil", "spinach"), ("potatoes with salt", "potatoes"),
+        ("tomatoes with basil and olive oil", "tomatoes"), ("carrots with olive oil and balsamic vinegar", "carrots"),
+        ("romano peppers with soy sauce", "romano peppers"), ("apples with black pepper", "apples"), ("tomatoes, halved, with olive oil", "tomatoes"), ("aubergine, with olive oil", "aubergine"),
+    ])
+    func produceWithCupboardFlavoursKeepsNoLonger(name: String, food: String) throws {
+        let alone = try #require(shelfLife.days(name: food, category: "Produce"))
+        #expect(alone <= 30)
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= alone)
+        #expect(try #require(shelfLife.days(name: name, category: "Vegetables")) <= alone)
+    }
+
+    @Test("A line that names no food before its oil gets the cupboard's days", arguments: ["with olive oil", "and olive oil", "+ honey", "sliced, with olive oil"])
+    func oilWithNoFoodBeforeIt(name: String) {
+        #expect(shelfLife.days(name: name, category: "Produce") != nil)
+        #expect(["Oils & Fats", "Sweeteners"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("Peppers stuffed with mince keep a day wherever the cook files them", arguments: ["Meat", "Produce", "Vegetables"])
     func stuffedPepperKeepsAsItsMinceInAnyAisle(category: String) {
         #expect(shelfLife.days(name: "peppers, stuffed with beef mince", category: category) == 1)
