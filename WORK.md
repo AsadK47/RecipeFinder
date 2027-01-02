@@ -34,6 +34,12 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
   cut after their last test (53223124592, and main's 53293774681), not a host as slow to start as 53252208212. Two reviewers
   on each half. **Pre-mortem:** (1) a tie goes to the wrong aisle → `tiesKeepAisle`, seen failing with the order flipped;
   (2) a plural is missed → `keepsTheFirstLetter`; (3) a longer limit loses the log → `test_workflow_step_caps.py`.
+- **Raw meat in any list of three foods** (`agent/meat-in-any-list`, Chillies (zz14)): a list no longer needs oil or a sauce, just three
+  foods with an aisle, one of them not meat. Two stay one food, as "rice, cooked, prawns" may be. A list's jar rule is its own
+  (`isPacketSayingItsFoods`), as ketchup or coconut milk beside foods is no jar of them. "Beans, kidney" and "stock, chicken" are asked of
+  `KindOfFood`, but not after noodles or tomatoes, where the meat is as likely a food. **Pre-mortem:** (1) raw meat keeps its year →
+  `meatInAListOfFoodsIsTheMeat`, `meatAfterTheOilKeepsNoLonger`; (2) a packet, note or kind goes to the meat →
+  `listOfFoodsNamingNoRawMeatIsNoMeat`; (3) a bundled line moves → `BundledAisleSnapshotTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
