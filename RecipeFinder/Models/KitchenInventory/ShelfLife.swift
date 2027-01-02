@@ -295,18 +295,21 @@ struct ShelfLife: Sendable {
     /// Words before "butter" that make it a food from the cupboard: "cocoa butter", "sunflower seed butter". Singular alone:
     /// "cashews, butter" are two foods.
     private static let notDairyBefore: Set<String> = [
-        "almond", "apple", "cacao", "cashew", "clarified", "cocoa", "coconut", "cookie", "hazelnut", "macadamia", "nut", "peanut", "pecan",
-        "pistachio", "powdered", "pumpkin", "seed", "sesame", "shea", "soy", "sunflower", "walnut",
+        "almond", "apple", "biscoff", "cacao", "cashew", "clarified", "cocoa", "coconut", "cookie", "dehydrated", "dried", "hazelnut", "macadamia", "nut", "peanut",
+        "pecan", "pistachio", "powdered", "pumpkin", "seed", "sesame", "shea", "soy", "soya", "soynut", "sunflower", "walnut",
     ]
     /// Words after it that do: "butter flavour cooking spray", "butter powder".
-    private static let notDairyAfter: Set<String> = ["essence", "extract", "flavor", "flavored", "flavoring", "flavour", "flavoured", "flavouring", "powder"]
+    private static let notDairyAfter: Set<String> = [
+        "clarified", "essence", "extract", "flavor", "flavored", "flavoring", "flavour", "flavoured", "flavouring", "granules", "powder", "spray",
+    ]
+    /// Words that come between: "clarified unsalted butter", "butter cooking spray".
+    private static let butterFillers: Set<String> = ["cooking", "melted", "organic", "salted", "unsalted"]
 
-    /// The butter and margarine `name` says among the fats. Any word beside them hides them from the table, and "soft unsalted butter"
+    /// The butter and margarine `name` says among the fats. Most words beside them hide them from the table, and "soft unsalted butter"
     /// or "250g butter" would get the oils' year.
     private static func fridgeSpreads(in name: String, category: String) -> Set<String> {
         guard category == "Oils & Fats" else { return [] }
-        // How it's salted comes between: "clarified unsalted butter".
-        let words = IngredientWordMatcher.words(in: name).filter { $0 != "salted" && $0 != "unsalted" }
+        let words = IngredientWordMatcher.words(in: name).filter { !butterFillers.contains($0) }
         return Set(words.indices.compactMap { index in
             let word = EnglishPlural.singular(words[index])
             guard word == "butter" else { return word == "margarine" ? word : nil }
