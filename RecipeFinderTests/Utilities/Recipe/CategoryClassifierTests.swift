@@ -862,6 +862,30 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Raw meat or fish after any sauce or paste sits with the meat or fish", arguments: [
+        ("noodles with fish sauce and prawns", "Seafood"), ("broccoli with oyster sauce and beef", "Meat"), ("rice with curry paste and chicken", "Poultry"),
+        ("noodles with fish sauce prawns", "Seafood"), ("rice with oyster sauce or prawns", "Seafood"), ("rice with oyster sauce on salmon", "Seafood"),
+        ("rice with sweet chilli sauce and prawns", "Seafood"), ("rice with black bean sauce and beef", "Meat"), ("rice with hot sauce and chicken", "Poultry"),
+        ("pasta with tomato sauce and beef mince", "Meat"), ("pasta with tomato paste and beef mince", "Meat"),
+        ("oyster sauce and beef", "Meat"), ("fish sauce and prawns", "Seafood"), ("curry paste with chicken", "Poultry"), ("hoisin sauce and duck", "Poultry"),
+        ("oyster sauce beef", "Meat"), ("curry paste or chicken", "Poultry"), ("noodles with soy sauce and chicken in oyster sauce", "Poultry"),
+        ("rice with olive oil and chicken in black bean sauce", "Poultry"),
+        ("carrots with oyster sauce and chicken", "Poultry"),
+    ] as [(String, String)])
+    func meatAfterAnySauceIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A sauce alone, a jar, or a food that only names the meat after its sauce, is no meat", arguments: [
+        "tomato sauce and beef", "tomato sauce with beef", "noodles with fish sauce", "fish sauce and oyster sauce", "rice with shrimp paste", "rice with crab paste",
+        "rice with chicken tikka paste", "noodles with oyster sauce and chicken stock", "noodles with oyster sauce and oyster mushrooms",
+        "noodles with fish sauce and prawn crackers", "rice with curry paste to serve with chicken", "rice with curry paste for the chicken",
+        "instant noodles with oyster sauce and beef", "jar of curry paste and chicken", "curry paste for chicken",
+    ])
+    func sauceOrFoodNamingMeatIsNoMeat(name: String) {
+        #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("A jar, or a food that only names the meat after its flavour, is no meat", arguments: [
         "tomato sauce with olive oil and beef", "pasta sauce with olive oil and beef", "olive tapenade with olive oil and anchovies",
         "dressing with olive oil and anchovies", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "instant noodles with soy sauce and beef",

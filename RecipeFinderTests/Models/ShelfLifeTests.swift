@@ -953,6 +953,8 @@ struct ShelfLifeTests {
         ("tomatoes & balsamic vinegar chicken sausages", "chicken sausages"), ("olive oil with prawns", "prawns"), ("olive oil and beef mince 5% fat", "beef mince 5% fat"), ("olive oil chicken", "chicken"),
         ("mushroom mix with olive oil and prawns", "prawns"), ("olive oil and mussels in white wine", "mussels in white wine"),
         ("garlic with olive oil and clams in white wine", "clams in white wine"), ("carrots with olive oil and chicken on noodles", "chicken"),
+        ("noodles with fish sauce and prawns", "prawns"), ("broccoli with oyster sauce and beef mince", "beef mince"),
+        ("rice with curry paste and chicken", "chicken"), ("oyster sauce and salmon", "salmon"), ("rice with black bean sauce and chicken", "chicken"),
     ])
     func meatAfterTheOilKeepsNoLonger(name: String, meat: String) throws {
         let alone = try #require(shelfLife.days(name: meat, category: CategoryClassifier.categorize(meat)))
@@ -971,6 +973,7 @@ struct ShelfLifeTests {
     @Test("A jar, and oil with a food only named after meat, keep their months beside the oil", arguments: [
         "tomato sauce with olive oil and beef", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "olive oil and goose fat",
         "gravy with olive oil and beef", "soy sauce and beef jerky",
+        "tomato sauce with beef", "instant noodles with oyster sauce and beef", "noodles with fish sauce and prawn crackers",
     ])
     func jarWithMeatAfterTheOilKeepsForMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
