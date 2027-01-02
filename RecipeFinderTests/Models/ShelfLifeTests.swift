@@ -926,12 +926,21 @@ struct ShelfLifeTests {
         ("tomatoes, drizzled with olive oil", "tomatoes"), ("spinach with olive oil", "spinach"), ("potatoes with salt", "potatoes"),
         ("tomatoes with basil and olive oil", "tomatoes"), ("carrots with olive oil and balsamic vinegar", "carrots"),
         ("romano peppers with soy sauce", "romano peppers"), ("apples with black pepper", "apples"), ("tomatoes, halved, with olive oil", "tomatoes"), ("aubergine, with olive oil", "aubergine"),
+        ("tomatoes with olive oil, organic", "tomatoes"),
     ])
     func produceWithCupboardFlavoursKeepsNoLonger(name: String, food: String) throws {
         let alone = try #require(shelfLife.days(name: food, category: "Produce"))
         #expect(alone <= 30)
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= alone)
         #expect(try #require(shelfLife.days(name: name, category: "Vegetables")) <= alone)
+    }
+
+    @Test("Dried fruit with honey or oil keeps its months, other produce the days of what keeps least", arguments: [
+        ("raisins with honey", 180), ("dates with olive oil", 180), ("potatoes with duck fat", 3), ("garlic with olive oil", 3),
+        ("chilli with asparagus and olive oil", 3), ("oyster mushrooms with olive oil", 3),
+    ])
+    func flavouredProduceKeepsAsItsKindDoes(name: String, expected: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == expected)
     }
 
     @Test("A line that names no food before its oil gets the cupboard's days", arguments: ["with olive oil", "and olive oil", "+ honey", "sliced, with olive oil"])

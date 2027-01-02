@@ -451,8 +451,10 @@ enum CategoryClassifier {
         // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli". Fish and poultry keep a day, less than the pasta.
         if NoLongerDry.namesFreshPasta(normalized), !foodWords.contains(where: { ["Seafood", "Poultry"].contains(mostSpecificCategory(in: [$0])) }) { return "Grains & Pasta" }
         if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
-        // "Romano peppers with olive oil, with cod" keep a day, as cod does.
-        if produceFlavoured(in: foodClause(of: normalized)) != nil { return meatBeside(normalized) ?? "Produce" }
+        // "Romano peppers with olive oil, with cod" keep a day, as cod does. Asked of the notes alone, because "potatoes with duck fat" are no duck.
+        if produceFlavoured(in: foodClause(of: normalized)) != nil, !matches(longLifePacks, in: lineWords) {
+            return meatBeside(String(normalized.drop { !",(".contains($0) })) ?? "Produce"
+        }
         // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
         let best = mostSpecificMatch(in: foodWords)
         if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) ?? aisleOfFoodBeforeSweetener(normalized) { return flavoured }
@@ -1069,9 +1071,9 @@ enum CategoryClassifier {
         "black", "cayenne", "crushed", "pink", "sichuan", "szechuan", "white", "and", "or", "with",
     ]
 
-    /// The "carrots" of "carrots with honey and olive oil", which the honey's or oil's months aren't for. nil when they're with more than
+    /// The "carrots" of "carrots with honey and olive oil", which the honey's or oil's months aren't for, and any produce beside them. nil when they're with more than
     /// produce and what flavours it ("with chicken"), in a jar, or the line is another food's name ("sweet pepper and honey sauce").
-    static func produceFlavoured(in line: String) -> (food: String, isPepper: Bool)? {
+    static func produceFlavoured(in line: String) -> (foods: [String], isPepper: Bool)? {
         let words = IngredientWordMatcher.words(in: withSignsAsAnd(line))
         guard let join = words.firstIndex(where: flavourJoins.contains) else { return nil }
         // "Tomatoes, halved, with olive oil" and "romano peppers brushed with oil".
@@ -1087,8 +1089,8 @@ enum CategoryClassifier {
         let food = produce.joined(separator: " "), aisle = categorize(food)
         // Piquillos alone are the jar, and with honey they're a dish.
         let isPepper = lastWord(of: named.keyword) == "pepper" || freshChillies.contains(named.keyword) || peppersByNameAlone.contains(named.keyword)
-        guard aisle == "Produce" && !produce.contains("dried") || aisle == "Canned & Jarred" && isPepper && !produce.contains("pickled") else { return nil }
-        return (food, isPepper)
+        guard aisle == "Produce" && Set(["dried", "sundried"]).isDisjoint(with: produce) || aisle == "Canned & Jarred" && isPepper && !produce.contains("pickled") else { return nil }
+        return ([food] + flavours.filter { !isCupboardFlavour($0) }.map { $0.joined(separator: " ") }, isPepper)
     }
 
     private static let flavourJoins: Set<String> = ["and", "plus", "w", "with"]

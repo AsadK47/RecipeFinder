@@ -778,6 +778,7 @@ struct CategoryClassifierSpecificityTests {
         "tomatoes w/ sea salt flakes", "tomatoes with basil and olive oil", "bell peppers with garlic and olive oil", "potatoes with salt",
         "carrots with olive oil and balsamic vinegar", "romano peppers with soy sauce", "romano peppers brushed with oil", "apples with black pepper",
         "tomatoes, halved, with olive oil", "carrots and parsnips with honey and olive oil",
+        "oyster mushrooms with olive oil", "potatoes with duck fat", "roast potatoes with duck fat and sea salt",
     ])
     func produceWithCupboardFlavoursIsProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
@@ -787,6 +788,7 @@ struct CategoryClassifierSpecificityTests {
         ("tomatoes with olive oil, with cod", "Seafood"), ("jar of artichokes with olive oil", "Oils & Fats"), ("garlic and salt", "Dried Spices & Seasonings"),
         ("dried thyme with olive oil", "Oils & Fats"), ("carrots and olive oil dressing", "Oils & Fats"), ("olive oil with lemon", "Oils & Fats"),
         ("lemon and olive oil", "Oils & Fats"), ("sun-dried tomatoes with olive oil", "Oils & Fats"),
+        ("sundried tomatoes with olive oil", "Oils & Fats"), ("artichokes with olive oil, in a jar", "Oils & Fats"), ("tomatoes with olive oil (jar)", "Oils & Fats"),
     ])
     func produceBesideMoreKeepsThatAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
