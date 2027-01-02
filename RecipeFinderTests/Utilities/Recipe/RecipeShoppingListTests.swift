@@ -2625,7 +2625,7 @@ import Foundation
         ("garlic, prawns, 400g shelled weight", "Garlic 1, Prawns 400g"), ("garlic, basil, 15g, 400g spaghetti", "Garlic 1, Basil 15g, Spaghetti 400g"),
         ("garlic, peas, frozen, 200g", "Garlic 1, Frozen Peas 200g"), ("garlic, peas, 200g frozen", "Garlic 1, Frozen Peas 200g"),
         ("garlic, chickpeas, 1 x 400g tin, drained", "Garlic 1, Tinned Chickpeas 400g"), ("garlic, coriander, 1 bunch, 400g rice", "Garlic 1, Coriander 1bunch, Rice 400g"),
-        ("garlic, butter, 50g", "Garlic 1, Butter 50g"), ("garlic, onion, 2", "Garlic 1, Onion 2"), ("garlic, onion, red, 200g", "Garlic 1, Onion 200g"), ("garlic, olive oil, 2 tbsp, 1 onion", "Garlic 1, Olive Oil 1, Onion 1"),
+        ("garlic, butter, 50g", "Garlic 1, Butter 50g"), ("garlic, onion, 2", "Garlic 1, Onion 2"), ("garlic, onion, red, 200g", "Garlic 1, Red Onion 200g"), ("garlic, olive oil, 2 tbsp, 1 onion", "Garlic 1, Olive Oil 1, Onion 1"),
         ("garlic, salt, pepper, 1 tsp", "Garlic 1, Salt 1, Black Pepper 1"), ("garlic, potatoes, 1kg peeled and cubed", "Garlic 1, Potatoes 1kg"),
         ("2 cloves garlic, 1 tin tomatoes, plum, 400g", "Garlic 2clove, Tomatoes 1can"), ("1 tin tomatoes, plum, 400g, 2 cloves garlic", "Tomatoes 1can, Garlic 2clove"),
         ("garlic, 2 large cloves, butter 50g", "Garlic 2clove, Butter 50g"), ("garlic, 400g prawns, and ginger", "Garlic 1, Prawns 400g, Ginger 1"),
@@ -2738,10 +2738,36 @@ import Foundation
         ("garlic, 1 onion, rice, rinsed, drained, 400g", "Garlic 1, Onion 1, Rice 400g"),
         ("garlic, 1 tin tomatoes, plum, peeled, 400g", "Garlic 1, Tomatoes 1can"), ("garlic, 1 onion, rice, rinsed, 2 tbsp butter", "Garlic 1, Onion 1, Butter 1"),
         ("garlic, onion, carrots, grated, 400g", "Garlic 1, Onion 1, Carrots 400g"), ("garlic, rice, rinsed, 400g", "Garlic 1, Rice 400g"),
-        ("garlic, cheese, cheddar, grated, 200g", "Garlic 1, Cheese 200g"), ("garlic, tomatoes, plum, chopped, 200g", "Garlic 1, Tomatoes 200g"),
-        ("garlic, beans, kidney, drained, 200g", "Garlic 1, Beans 200g"), ("garlic, prawns, king prawns, peeled, 200g", "Garlic 1, Prawns 200g"),
+        ("garlic, cheese, cheddar, grated, 200g", "Garlic 1, Cheddar Cheese 200g"), ("garlic, tomatoes, plum, chopped, 200g", "Garlic 1, Plum Tomatoes 200g"),
+        ("garlic, beans, kidney, drained, 200g", "Garlic 1, Kidney Beans 200g"), ("garlic, prawns, king prawns, peeled, 200g", "Garlic 1, Prawns 200g"),
     ] as [(String, String)])
     func preparationBeforeTheAmountKeepsTheFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Beside garlic, a food with no amount is listed by the kind said after it", arguments: [
+        ("garlic, 1 onion, beans, kidney, 400g", "Garlic 1, Onion 1, Kidney Beans 400g"), ("garlic, beans, kidney, 400g", "Garlic 1, Kidney Beans 400g"),
+        ("garlic, 1 onion, tomatoes, plum, 400g", "Garlic 1, Onion 1, Plum Tomatoes 400g"), ("garlic, tomatoes, plum, 400g", "Garlic 1, Plum Tomatoes 400g"),
+        ("garlic, 1 onion, cheese, cheddar, 200g", "Garlic 1, Onion 1, Cheddar Cheese 200g"), ("garlic, 1 onion, cheese, cheddar, grated, 200g", "Garlic 1, Onion 1, Cheddar Cheese 200g"),
+        ("garlic, 1 onion, rice, basmati, rinsed, 400g", "Garlic 1, Onion 1, Basmati Rice 400g"), ("garlic, 1 onion, pasta, penne, 500g", "Garlic 1, Onion 1, Penne 500g"),
+        ("garlic, 1 onion, fish, cod, 300g", "Garlic 1, Onion 1, Cod 300g"), ("garlic, 1 onion, milk, coconut, 400ml", "Garlic 1, Onion 1, Coconut Milk 400ml"),
+        ("garlic, 1 onion, beef, mince, 500g", "Garlic 1, Onion 1, Ground Beef 500g"), ("garlic, 1 onion, chicken, breasts, 500g", "Garlic 1, Onion 1, Chicken Breasts 500g"),
+        ("2 cloves garlic, 1 onion, beans, kidney, 400g", "Garlic 2clove, Onion 1, Kidney Beans 400g"), ("garlic, 1 onion, beans, kidney, 400g, rice, 200g", "Garlic 1, Onion 1, Kidney Beans 400g, Rice 200g"),
+        ("2 cloves garlic, onions, red, sliced", "Garlic 2clove, Red Onions 1"), ("2 cloves garlic, beans, kidney", "Garlic 2clove, Kidney Beans 1"),
+    ] as [(String, String)])
+    func aFoodWithNoAmountIsListedByItsKind(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Beside garlic, what may be a food of its own is no kind of the food before", arguments: [
+        ("garlic, tomatoes, beef, 500g", "Garlic 1, Tomatoes 1, Beef 500g"), ("garlic, beans, butter, 50g", "Garlic 1, Beans 1, Butter 50g"),
+        ("garlic, onions, shallots, 2", "Garlic 1, Onions 1, Shallots 2"), ("garlic, noodles, rice, 400g", "Garlic 1, Noodles 1, Rice 400g"),
+        ("garlic, cheese, cream, 200ml", "Garlic 1, Cheese 1, Cream 200ml"), ("garlic, 1 onion, fish, prawns, 200g", "Garlic 1, Onion 1, Prawns 200g"),
+        ("garlic, beans, lentils, 200g", "Garlic 1, Beans 1, Lentils 200g"), ("garlic, sausages, chorizo, 200g", "Garlic 1, Sausages 1, Chorizo 200g"),
+    ] as [(String, String)])
+    func aFoodOfItsOwnIsNoKindOfTheOneBefore(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
@@ -2779,8 +2805,6 @@ import Foundation
         ("garlic, 4 sausages, pork and apple, 400g", "Garlic 1, Sausages 4"),
         ("garlic, 500g beef, braising steak, 500g", "Garlic 1, Beef 500g"),
         ("garlic, 500g beef, sirloin steak, 500g", "Garlic 1, Beef 500g"),
-        ("garlic, 1 onion, beans, kidney, 400g", "Garlic 1, Onion 1"),
-        ("garlic, 1 onion, tomatoes, plum, 400g", "Garlic 1, Onion 1"),
         ("garlic, 1 onion, size of an egg, 60g", "Garlic 1, Onion 1"),
         ("garlic, 400g prawns, shells removed, 300g", "Garlic 1, Prawns 400g"),
         ("garlic, 200g mushrooms, such as oyster, 200g", "Garlic 1, Mushrooms 200g"),
