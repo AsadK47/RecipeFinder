@@ -961,6 +961,7 @@ struct ShelfLifeTests {
         ("chicken, garlic, olive oil", "chicken"), ("prawns, garlic, olive oil", "prawns"),
         ("pasta, mustard and beef mince", "beef mince"), ("ketchup, onions and beef burgers", "beef burgers"), ("rice, prawns and peas", "prawns"),
         ("white wine, garlic, mussels", "mussels"), ("mustard, olive oil and chicken", "chicken"),
+        ("olive oil, garlic, vegetable stock, prawns", "prawns"), ("lasagne, onions, olive oil, beef mince", "beef mince"), ("soup, chicken thighs, olive oil", "chicken thighs"),
     ])
     func meatAfterTheOilKeepsNoLonger(name: String, meat: String) throws {
         let alone = try #require(shelfLife.days(name: meat, category: CategoryClassifier.categorize(meat)))
