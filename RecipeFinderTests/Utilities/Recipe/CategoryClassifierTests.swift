@@ -898,6 +898,9 @@ struct CategoryClassifierSpecificityTests {
         "noodles, soy sauce and peppers, to serve with chicken", "rice, olive oil and peppers, served with chicken", "tomato sauce, basil and beef",
         "instant noodles, soy sauce and beef", "crisps, sea salt and bacon", "noodles, soy sauce and chicken flavour", "noodles, chicken and soy sauce flavour",
         "jar of olives, olive oil and anchovies", "olive oil, garlic and vegan chicken", "olive oil (good for garlic, chicken and fish)", "salt, beef", "rice, olive oil and frozen prawns",
+        "mint sauce, perfect with lamb, beef and pork", "olive oil, mild, ideal with fish, chicken and salads", "rice, olive oil and peppers, to serve with chicken, salmon or beef",
+        "olive oil, onion, chicken or vegetable stock", "rice, soy sauce, chicken or vegetable stock cube",
+        "200g rice, 2 cloves garlic, 1 tbsp fish, soy or oyster sauce", "200g rice, 2 tbsp soy sauce, 500ml chicken, beef or vegetable stock",
     ])
     func listNamingNoRawMeatIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
