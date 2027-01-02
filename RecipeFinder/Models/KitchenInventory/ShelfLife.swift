@@ -101,7 +101,10 @@ struct ShelfLife: Sendable {
         let preserves = Self.preserveCategories.contains(category) ? JarredPreserve.named(in: name) : []
         let mayBeHomemade = !preserves.isDisjoint(with: JarredPreserve.sauces) && !Self.sauceCategories.contains(category)
         if !preserves.isEmpty, !mayBeHomemade { return preserves.compactMap { bestMatch($0.shelfLifeName, category: "Sauces & Condiments") }.min() }
-        let days = [unfrozenDays(name: name, category: category), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil].compactMap { $0 }.min()
+        // "Peppers, stuffed with beef mince" keep as long as the mince, not a joint of beef.
+        let stuffing = CategoryClassifier.freshMeatAndFishAisles.contains(category) ? CategoryClassifier.meatsStuffed(in: name.nameKey) : []
+        let days = ([unfrozenDays(name: name, category: category), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil]
+            + stuffing.map { estimate($0.food, category: $0.aisle) }).compactMap { $0 }.min()
         // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.
         guard let days, isTofu(name, category: category),
               let others = CategoryClassifier.foodsBesideChilledTofu(name.nameKey) else { return days }
@@ -123,6 +126,10 @@ struct ShelfLife: Sendable {
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
         if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
+        // The oil would answer for "romano peppers with olive oil".
+        if ["Produce", "Vegetables"].contains(category), let peppers = CategoryClassifier.peppersFlavoured(in: CategoryClassifier.foldingSpellings(name.nameKey)) {
+            return [peppers, name.nameKey].compactMap { estimate($0, category: category) }.min()
+        }
         guard CategoryClassifier.freshFoodInPackingAisles.contains(category),
               let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else {
             let days = estimate(name.nameKey, category: category)

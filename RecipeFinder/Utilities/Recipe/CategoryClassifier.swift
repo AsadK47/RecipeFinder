@@ -403,16 +403,23 @@ enum CategoryClassifier {
         let lowercased = itemName.lowercased().trimmed
 
         return categoryCache.value(for: lowercased) { raw in
-            let written = spellingVariants.reduce(namingBeanCurdTofu(raw)) { text, pair in
-                text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
-            }
-            let normalized = AnimalNamedFood.withoutAnimal(written)
+            let normalized = AnimalNamedFood.withoutAnimal(foldingSpellings(namingBeanCurdTofu(raw)))
             let aisle = firstAisle(of: normalized)
             // "Peppers" alone are filed as the spice, and nobody stuffs one.
-            if ["Produce", "Dried Spices & Seasonings"].contains(aisle), let meat = meatStuffed(in: normalized) { return meat }
+            if ["Produce", "Dried Spices & Seasonings"].contains(aisle) {
+                if let meat = meatStuffed(in: normalized) { return meat }
+                if namesPeppersToStuff(normalized) { return "Produce" }
+            }
             // Cooked rice beside the pickles has a day there already, less than theirs.
             let keepsForMonths = !aislesKeptForDays.contains(aisle) && NoLongerDry.daysAtMost(name: normalized, category: aisle) == nil
             return keepsForMonths && isPickleKeptForDays(normalized) ? meatBeside(normalized) ?? "Produce" : aisle
+        }
+    }
+
+    /// "Chilies" for "chillies": the keyword's spelling, in a lowercased line.
+    static func foldingSpellings(_ line: String) -> String {
+        spellingVariants.reduce(line) { text, pair in
+            text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
         }
     }
 
@@ -444,6 +451,7 @@ enum CategoryClassifier {
         // So would its egg or filling: "fresh egg pasta", "fresh cheese ravioli". Fish and poultry keep a day, less than the pasta.
         if NoLongerDry.namesFreshPasta(normalized), !foodWords.contains(where: { ["Seafood", "Poultry"].contains(mostSpecificCategory(in: [$0])) }) { return "Grains & Pasta" }
         if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
+        if peppersFlavoured(in: foodClause(of: normalized)) != nil { return "Produce" }
         // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
         let best = mostSpecificMatch(in: foodWords)
         if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) ?? aisleOfFoodBeforeSweetener(normalized) { return flavoured }
@@ -1014,22 +1022,74 @@ enum CategoryClassifier {
     /// The aisle of the cod in "piquillo peppers, stuffed with cod", which keeps less long than the peppers. nil when they're still to be
     /// stuffed ("to be stuffed with cod"), or the stuffing has no meat or fish.
     private static func meatStuffed(in line: String) -> String? {
+        let aisles = Set(foodsStuffed(in: line).map(\.aisle))
+        // The one that keeps least first.
+        return ["Seafood", "Poultry", "Meat"].first(where: aisles.contains)
+    }
+
+    /// The meat and fish a vegetable is stuffed with, each with its aisle: the "beef mince" of "romano peppers, stuffed with beef mince and rice".
+    static func meatsStuffed(in line: String) -> [(food: String, aisle: String)] {
+        foodsStuffed(in: line).filter { freshMeatAndFishAisles.contains($0.aisle) }
+    }
+
+    private static func foodsStuffed(in line: String) -> [(food: String, aisle: String)] {
         let parts = withSignsAsNotes(DietaryInference.withoutAnimalsNamingProducts(line)).split { ",;()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let stuffed = parts.firstIndex(where: { !stuffedWords.isDisjoint(with: $0) }),
               let word = parts[stuffed].firstIndex(where: stuffedWords.contains),
-              wordsBeforeStuffingLater.isDisjoint(with: parts[stuffed][..<word]) else { return nil }
+              wordsBeforeStuffingLater.isDisjoint(with: parts[stuffed][..<word]) else { return [] }
         // "Chicken-stuffed" says it before, where the first part names the vegetable.
         let before = stuffed == 0 ? [] : Array(parts[stuffed][..<word])
         let notes = [before, Array(parts[stuffed][(word + 1)...])] + parts[(stuffed + 1)...].filter { !["for", "serve", "served", "to"].contains($0.first) }
         // Food by food, because "oyster mushrooms" and "fish sauce" are no meat or fish.
-        let aisles = Set(notes.flatMap { $0.split { ["and", "in", "or", "plus", "with"].contains($0) } }.compactMap { food -> String? in
+        return notes.flatMap { $0.split { ["and", "in", "or", "plus", "with"].contains($0) } }.compactMap { food in
             // Asked of each food, because "chicken and vegetables" is chicken where "vegetable mince" isn't meat.
             guard !(notMeatWords + ["lentil", "no", "soya", "without"]).contains(where: { IngredientWordMatcher.matches(textWords: Array(food), keyword: $0) }) else { return nil }
-            let aisle = categorize(food.joined(separator: " "))
-            return aisle == "Other" ? food.last.flatMap(aisleOfMeat) ?? aisle : aisle
-        })
-        // The one that keeps least first.
-        return ["Seafood", "Poultry", "Meat"].first(where: aisles.contains)
+            let named = food.joined(separator: " "), aisle = categorize(named)
+            return (named, aisle == "Other" ? food.last.flatMap(aisleOfMeat) ?? aisle : aisle)
+        }
+    }
+
+    /// "Peppers, stuffed with rice", "peppers, to be stuffed" and "peppers, for stuffing" are the vegetable, where "peppers" alone are the spice.
+    private static func namesPeppersToStuff(_ line: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: line)
+        guard let peppers = words.firstIndex(of: "peppers"), !saysDriedChilli(Array(words[...peppers]), in: line) else { return false }
+        let after = words[(peppers + 1)...]
+        return !stuffedWords.isDisjoint(with: after) || zip(after, after.dropFirst()).contains {
+            $0 == "to" && ["fill", "stuff"].contains($1) || $0 == "for" && ["filling", "stuffing"].contains($1)
+        }
+    }
+
+    /// The "romano peppers" of "romano peppers with honey and olive oil", which the honey's or oil's months aren't for. nil when they're with
+    /// more than sweeteners, oils and seasonings ("with chicken"), in a jar, or the line is another food's name ("sweet pepper and honey sauce").
+    static func peppersFlavoured(in line: String) -> String? {
+        let words = IngredientWordMatcher.words(in: withSignsAsAnd(line))
+        guard let join = words.firstIndex(where: peppersFlavouredJoins.contains) else { return nil }
+        let peppers = Array(withoutSweeteningWords(words[..<join]))
+        // "Romano peppers, sliced, drizzled with olive oil" names one.
+        let flavours = words[join...].split(whereSeparator: peppersFlavouredJoins.contains)
+            .filter { !withoutSweeteningWords($0).allSatisfy(IngredientDescriptors.cuts.contains) }
+        guard let last = peppers.last, !flavours.isEmpty,
+              // "Chilli and salt" names a seasoning, "chillies and salt" two foods.
+              words[join] != "and" || EnglishPlural.singular(last) != last,
+              let named = mostSpecificMatch(in: peppers), lastWord(of: named.keyword) == EnglishPlural.singular(last),
+              lastWord(of: named.keyword) == "pepper" || freshChillies.contains(named.keyword) || peppersByNameAlone.contains(named.keyword),
+              !longLifePacks.contains(where: { IngredientWordMatcher.matches(textWords: words, keyword: $0) }),
+              flavours.allSatisfy({ isCupboardFlavour(Array($0)) }) else { return nil }
+        let food = peppers.joined(separator: " "), aisle = categorize(food)
+        // Piquillos alone are the jar, and with honey they're a dish.
+        return aisle == "Produce" || aisle == "Canned & Jarred" && !peppers.contains("pickled") ? food : nil
+    }
+
+    private static let peppersFlavouredJoins: Set<String> = ["and", "plus", "w", "with"]
+
+    /// Asked of the last word, because "olive oil dressing" and "honey sauce" are more than the oil or honey.
+    private static func isCupboardFlavour(_ words: [String]) -> Bool {
+        guard let last = words.last else { return false }
+        // "Sea salt flakes" are salt.
+        let named = last == "flakes" && words.count > 1 ? [words, words.dropLast()] : [words]
+        return otherSweeteners.contains(last) || named.contains {
+            matchNamedLast(in: $0).map { ["Dried Spices & Seasonings", "Oils & Fats", "Sweeteners"].contains($0.category) } == true
+        }
     }
 
     private static let stuffedWords: Set<String> = ["filled", "stuffed"]
