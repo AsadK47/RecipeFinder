@@ -303,8 +303,10 @@ enum IngredientLineParser {
     }
 
     /// `saved` to compare with another import of the same line: imports once dropped every bracket ("corn (canned), warmed" was saved as
-    /// "corn , warmed"), and kept a heaped spoon in the name (1 of "scant 1/2 cup sugar", or half a cup of "scant sugar").
-    static func comparable(_ saved: Ingredient) -> Ingredient {
+    /// "corn , warmed"), kept a heaped spoon in the name (1 of "scant 1/2 cup sugar", or half a cup of "scant sugar"), and gave the line
+    /// the amount after "and" (1 tsp of "salt and paprika").
+    static func comparable(_ written: Ingredient) -> Ingredient {
+        let saved = withAmountAfterAnd(written)
         let name = saved.writtenName
         guard let word = heapWords.first(where: { name.range(of: #"\b\#($0)\b"#, options: [.regularExpression, .caseInsensitive]) != nil }) else {
             return saved.renamed(withoutBracketsToCompare(name))
@@ -313,6 +315,15 @@ enum IngredientLineParser {
         let food = read.writtenName.replacingOccurrences(of: #"(?:\b(?:1|an?|one)\s+)?(?:\bvery\s+)?\b\#(word)\s+(?:of\s+)?"#, with: "", options: [.regularExpression, .caseInsensitive])
         // The word stays, since a page that now says "level" for "heaped" has changed.
         return read.renamed(withoutBracketsToCompare(food) + ", " + word)
+    }
+
+    /// 1 tsp of "salt and paprika" for a line kept whole as "salt and 1 tsp paprika". One whose foods a comma parts was never read that way.
+    private static func withAmountAfterAnd(_ saved: Ingredient) -> Ingredient {
+        let name = saved.writtenName
+        guard saved.baseQuantity == 0, saved.unit.trimmed.isEmpty, name.contains(where: \.isNumber),
+              SeasoningLine.seasonings(in: name) == nil, SeasoningLine.foodsApart(in: name) != nil,
+              let amount = extractEmbeddedAmount(from: name, leavingLaterFoods: false) else { return saved }
+        return saved.renamed(amount.name).withAmount(parseQuantity(amount.quantityText), unit: amount.unit)
     }
 
     private static func withoutBracketsToCompare(_ name: String) -> String {
@@ -451,7 +462,8 @@ enum IngredientLineParser {
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),
     /// with the amount lifted out and the rest returned as the name. Requires a real unit token (so trailing
     /// scale artifacts like "chopped 50" or bare counts like "eggs 4 2" don't false-match).
-    private static func extractEmbeddedAmount(from line: String) -> (quantityText: String, unit: String, name: String)? {
+    /// `leavingLaterFoods`: an amount that measures a later food ("salt and 1 tsp paprika") stays in the line, which then gives none.
+    private static func extractEmbeddedAmount(from line: String, leavingLaterFoods: Bool = true) -> (quantityText: String, unit: String, name: String)? {
         guard let regex = try? NSRegularExpression(pattern: embeddedAmountPattern, options: [.caseInsensitive]),
               let amount = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) else { return nil }
         let text = AmountRange.takingLargest(measured: line, by: amount.range.location)
@@ -474,7 +486,7 @@ enum IngredientLineParser {
             .replacingOccurrences(of: alternateMeasurePattern + (foodFollows ? "" : #"(?=\s*(?:$|[,;]))"#), with: " ",
                                   options: [.regularExpression, .caseInsensitive])
         // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
-        if SeasoningLine.measuresLaterFood(in: text, after: before, before: after) {
+        if leavingLaterFoods, SeasoningLine.measuresLaterFood(in: text, after: before, before: after) {
             // "Salt, 1.3-2kg onions" lists its onions only once the range is one amount.
             return text != line && SeasoningLine.foodsApart(in: line) == nil ? ("", "", text) : nil
         }

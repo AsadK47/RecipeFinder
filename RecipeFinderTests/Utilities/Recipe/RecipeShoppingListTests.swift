@@ -3155,8 +3155,8 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
-    /// Without an amount each they may be one jar, a choice, or one food measured twice.
-    @Test("Two foods that don't each have an amount stay one line", arguments: [
+    /// Without an amount of the second's own they may be one jar, a choice, or one food measured twice.
+    @Test("Two foods stay one line when the second has no amount of its own, or may be the first", arguments: [
         "1 heaped tsp cumin and paprika", "cumin or 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
         "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
         "1 tsp cumin and 1 tsp paprika or chilli powder", "1 tbsp butter and 1 onion and 100g butter", "100g sugar and 1 tsp salt and 50g sugar",

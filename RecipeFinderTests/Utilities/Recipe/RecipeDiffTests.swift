@@ -77,9 +77,22 @@ import Foundation
         #expect(!RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient(read.name, qty: read.quantity, unit: read.unit)])).hasChanges)
     }
 
+    /// Imports once gave the amount after "and" to the food before it.
+    @Test("An amount after \"and\" that an older import gave to the line is not a change", arguments: [
+        ("salt and 1/2 tsp black pepper", 0.5, "tsp", "salt and black pepper"), ("salt & 1-2 tsp paprika", 2, "tsp", "salt & paprika"),
+        ("butter and 100g sugar", 100, "g", "butter and sugar"), ("salt and 1 tsp paprika (smoked)", 1, "tsp", "salt and paprika"),
+        ("salt and 1 tsp/5 ml paprika", 1, "tsp", "salt and /5 ml paprika"),
+    ] as [(String, Double, String, String)])
+    func anOlderReadingOfAnAmountAfterAndIsNotAChange(line: String, quantity: Double, unit: String, name: String) {
+        let read = IngredientLineParser.parse(line)
+        let stored = recipe(ingredients: [ingredient(name, qty: quantity, unit: unit)])
+        #expect(!RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient(read.name, qty: read.quantity, unit: read.unit)])).hasChanges)
+    }
+
     @Test("Another amount, food or fullness of a spoon is a change", arguments: [
         ("1 level tsp cumin", 1, "", "heaped tsp cumin"), ("1 tsp cumin", 1, "tsp", "cumin, heaped"), ("1 heaped tsp paprika", 1, "", "heaped tsp cumin"),
-        ("1 scant 3/4 cup sugar", 1, "", "scant 1/2 cup sugar"),
+        ("1 scant 3/4 cup sugar", 1, "", "scant 1/2 cup sugar"), ("salt and 2 tsp paprika", 1, "tsp", "salt and paprika"),
+        ("salt and 1 tsp paprika", 1, "tsp", "salt and cumin"),
     ] as [(String, Double, String, String)])
     func anotherHeapedSpoonIsAChange(line: String, quantity: Double, unit: String, name: String) {
         let read = IngredientLineParser.parse(line)

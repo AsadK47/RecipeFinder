@@ -279,6 +279,16 @@ struct OtherAppImportTests {
         #expect(plan.skippedDuplicates == 1)
     }
 
+    @Test("A recipe saved with the amount after \"and\" on its line is still a duplicate")
+    func dedupeIgnoresWhoseAmountFollowsAnd() {
+        let existing = RecipeModel(name: "Soup", category: "Main", difficulty: "Easy", prepTime: "", cookingTime: "", baseServings: 4,
+                                   ingredients: [Ingredient(baseQuantity: 0.5, unit: "tsp", name: "salt and black pepper")],
+                                   prePrepInstructions: [], instructions: ["Cook"], notes: "")
+        let plan = OtherAppImportPlanner.plan([sample("Soup", ["salt and 1/2 tsp black pepper"])], existing: [existing], source: "Mela")
+        #expect(plan.recipes.isEmpty)
+        #expect(plan.skippedDuplicates == 1)
+    }
+
     @Test("Embedded photos travel with their recipe")
     func photos() {
         var withPhoto = sample("Cake")
