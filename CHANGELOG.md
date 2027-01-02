@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Chicken seasoning, goat's gouda and goat horn peppers find their own aisle · 0119bf25
+- For you: "chicken seasoning" now sits with the spices, "goat's gouda" and "goat's brie" with the cheese, and "goat horn peppers" under Produce, each with its own use-by date.
+- Behind the build: two reviews caught a recipe's "500g diced chicken seasoning" getting a spice's long date before it shipped.
+
 ## 2027-01-02 · Vegetables and fruit with oil, salt or honey keep the right use-by date · aff26e6b
 - For you: "tomatoes with olive oil", "carrots with honey and olive oil" and "potatoes with salt" now sit under Produce with a use-by date in days.
 - Behind the build: two reviews caught "potatoes with duck fat" filed with the poultry before it shipped.

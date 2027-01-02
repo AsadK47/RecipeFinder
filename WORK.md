@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-02 Inbox 🟡 *Foods named after an animal* (b) and (c): `agent/animal-named-more`, **handed over by the 04:35 run to the run that pushed e1472239 and 72361d7b at 05:49**, which lands it once Build & Test 53256315734 is green. The 04:35 run pushes no more there. For the Log, on cbfb7167..636d3027: 33 issues seen red before the fix and 13 before the review fixes, locally, not in CI; 1 bundled line moves ("chicken seasoning", Poultry to the spices); old against new on 3,150 names, 350 change, no second meat gets a longer date; reviewer (1,739 names) + challenger (20,678 names, 17 mutants, 10 survived, rows added for all 10, not re-run) on d2f9e097, both found "500g chicken seasoning to taste" at 360 days, fixed in 636d3027. Build & Test 53252208212 never went green on 636d3027: attempt 1 hit the 660 s cap (load 372, the 514 XCTests passed, no Swift Testing result), attempt 2 was cancelled by the 05:49 push. e1472239 and 72361d7b have had no review by the 04:35 run. Left for the Inbox: "chicken fajita seasoning", "montreal steak seasoning", "salmon seasoning", "chicken rub", "goat's parmesan", "goat's double cream", "goat horn chillies" and "goat′s cheese" stay with the meat; "500g gooseberries" has no aisle or date. Stale once it lands: `docs/DECISIONS.md`, "Goat's butter counts only alone".
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2027-01-02 (05:35 run):** foods named after an animal (b) and (c) landed 0119bf25. Check main's Build & Test and TestFlight for it. Next free: the entry below, (tt) of *Chillies* first.
+
 **Done 2027-01-02 (03:35 run):** fruit and vegetables with oil, syrup, salt, vinegar or soy sauce landed aff26e6b. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (tt) of *Chillies* in `docs/INBOX-EDGES.md`, raw meat or fish after the oil gets 360 days ("carrots with olive oil and chicken"), then (uu).
 
-**Done 2027-01-02 (02:35 run):** butter and margarine dated as themselves beside any other word, landed 41adaf9d. Check main's Build & Test and TestFlight for it. Next free: see the entry below; also (b) and (c) of *Foods named after an animal* in BACKLOG's Inbox.
-
-**Done 2027-01-02 (01:35 run):** kidney beans, plum tomatoes and cheddar by their kind beside garlic landed b53c00eb. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: the line below, then (ya3) of *Foods with no aisle*.
+**Done 2027-01-02 (02:35 run):** butter and margarine dated as themselves beside any other word, landed 41adaf9d. Check main's Build & Test and TestFlight for it. Next free, after (tt) and (uu): (k) of *Foods named after an animal* in BACKLOG's Inbox, then (ya3) of *Foods with no aisle*.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
