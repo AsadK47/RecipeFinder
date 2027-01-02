@@ -870,7 +870,9 @@ struct CategoryClassifierSpecificityTests {
         ("oyster sauce and beef", "Meat"), ("fish sauce and prawns", "Seafood"), ("curry paste with chicken", "Poultry"), ("hoisin sauce and duck", "Poultry"),
         ("oyster sauce beef", "Meat"), ("curry paste or chicken", "Poultry"), ("noodles with soy sauce and chicken in oyster sauce", "Poultry"),
         ("rice with olive oil and chicken in black bean sauce", "Poultry"),
-        ("carrots with oyster sauce and chicken", "Poultry"),
+        ("carrots with oyster sauce and chicken", "Poultry"), ("sweet chilli sauce with chicken breasts", "Poultry"), ("sweet chilli sauce with raw king prawns", "Seafood"),
+        ("noodles with fish sauces and raw prawns", "Seafood"), ("rice with curry pastes and chicken", "Poultry"), ("fish curry paste prawns", "Seafood"),
+        ("rice with chicken curry paste thighs", "Poultry"), ("noodles in oyster sauce & king prawns", "Seafood"), ("vegetables in black bean sauce with chicken", "Poultry"),
     ] as [(String, String)])
     func meatAfterAnySauceIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -881,6 +883,8 @@ struct CategoryClassifierSpecificityTests {
         "rice with chicken tikka paste", "noodles with oyster sauce and chicken stock", "noodles with oyster sauce and oyster mushrooms",
         "noodles with fish sauce and prawn crackers", "rice with curry paste to serve with chicken", "rice with curry paste for the chicken",
         "instant noodles with oyster sauce and beef", "jar of curry paste and chicken", "curry paste for chicken",
+        "curry sauce with olive oil and beef", "beans in tomato sauce and sausages", "oyster sauce with oyster extract", "noodles with oyster sauce and chicken flavour",
+        "rice with curry paste and pork floss",
     ])
     func sauceOrFoodNamingMeatIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
