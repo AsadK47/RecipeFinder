@@ -103,8 +103,10 @@ enum RecipeShoppingList {
         let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? JarredPreserve.madeName(of: ingredient, plainName: plainName)
             ?? NoLongerDry.freshPastaName(of: ingredient, plainName: plainName) ?? plainName
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
-        let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
-        guard !name.isEmpty else { return nil }
+        let named = buyName.isEmpty ? ingredient.name.trimmed : buyName
+        guard !named.isEmpty else { return nil }
+        let name = AnimalNamedFood.meatWithSeasoning(buyName: named, written: ingredient.name, quantity: ingredient.baseQuantity,
+                                                     unitKey: canonicalUnitKey(ingredient.unit)) ?? named
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
         return Line(name: IngredientNormalizer.withoutSize(name, count: ingredient.baseQuantity), quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,

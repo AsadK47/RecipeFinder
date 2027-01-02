@@ -19,6 +19,24 @@ enum AnimalNamedFood {
         return lowercased.replacingCharacters(in: name, with: food)
     }
 
+    /// "Chicken And Seasoning" for the 500 g of "diced chicken seasoning", meat that has lost its comma; nil for any other food. The buy name
+    /// drops the amount and the cut that say so, and "Chicken Seasoning" alone is the spice. `written` is the recipe's line.
+    static func meatWithSeasoning(buyName: String, written: String, quantity: Double, unitKey: String) -> String? {
+        guard let join = buyName.range(of: meatThenSeasoning, options: [.regularExpression, .caseInsensitive]),
+              withoutAnimal(buyName) != buyName, !RecipeShoppingList.cupboardUnits.contains(unitKey) else { return nil }
+        // One may be the packet.
+        let isCounted = unitKey.isEmpty && quantity > 1
+        let isTooMuch = leastMeat[unitKey].map { quantity >= $0 } ?? false
+        // "Diced chicken seasoning": a word a seasoning hasn't.
+        let food = String(written.prefix { !",(".contains($0) }).trimmed
+        guard isCounted || isTooMuch || withoutAnimal(food) == food else { return nil }
+        return buyName.replacingCharacters(in: join, with: " And ")
+    }
+
+    private static let meatThenSeasoning = #"(?<=\b(?:beef|chicken|fish|lamb|pork|seafood|steak|turkey))[\s-]+(?=(?:seasonings?|salt)\b)"#
+    /// More than a recipe seasons with, by canonical unit.
+    private static let leastMeat: [String: Double] = ["g": 100, "kg": 0.1, "oz": 4, "lbs": 0.25]
+
     private struct Rule {
         /// One every line it matches has, asked before the pattern.
         let word: String

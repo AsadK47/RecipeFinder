@@ -203,7 +203,7 @@ import Foundation
                       ("chicken seasoning", 2, "", "Chicken And Seasoning", "Poultry"), ("diced chicken seasoning", 0, "", "Chicken And Seasoning", "Poultry"),
                       ("diced chicken seasoning", 50, "g", "Chicken And Seasoning", "Poultry"),
                       ("chicken seasoning", 2, "tsp", "Chicken Seasoning", "Dried Spices & Seasonings"), ("steak seasoning", 3, "tbsp", "Steak Seasoning", "Dried Spices & Seasonings"),
-                      ("chicken seasoning", 0, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 10, "g", "Chicken Seasoning", "Dried Spices & Seasonings"),
+                      ("chicken seasoning (optional)", 1, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 0, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 10, "g", "Chicken Seasoning", "Dried Spices & Seasonings"),
                       ("chicken seasoning", 1, "oz", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 1, "packet", "Chicken Seasoning", "Dried Spices & Seasonings"),
                       ("chicken seasoning", 0.25, "cup", "Chicken Seasoning", "Dried Spices & Seasonings"),
                       ("chicken salt", 1, "tsp", "Chicken Salt", "Dried Spices & Seasonings")] as [(String, Double, String, String, String)])
