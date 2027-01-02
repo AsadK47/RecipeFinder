@@ -911,6 +911,29 @@ struct CategoryClassifierSpecificityTests {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
     }
 
+    @Test("Raw meat or fish in a list of three foods or more sits with the meat or fish, with no oil or sauce needed", arguments: [
+        ("pasta, mustard and bacon", "Meat"), ("ketchup, onions and beef burgers", "Meat"), ("rice, prawns and peas", "Seafood"),
+        ("white wine, garlic, mussels", "Seafood"), ("rice, peas, chicken", "Poultry"), ("lentils, carrots & bacon", "Meat"), ("pasta; peas; salmon", "Seafood"),
+        ("rice, 200g prawns, 1 onion", "Seafood"), ("rice, 1 onion, diced, 500g chicken thighs", "Poultry"), ("coconut milk, rice and chicken", "Poultry"),
+        ("beer, onions and beef", "Meat"), ("pesto, pasta and salmon", "Seafood"), ("flour, eggs or chicken", "Poultry"), ("bread, lettuce and ham", "Meat"),
+        ("mustard, olive oil and chicken", "Poultry"), ("ketchup, soy sauce and beef", "Meat"), ("passata, onions, beef mince", "Meat"),
+        ("rice, peas, chicken and prawns", "Seafood"), ("rice, prawns and peas, for the curry", "Seafood"),
+    ] as [(String, String)])
+    func meatInAListOfFoodsIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Fewer than three foods, a packet, or a list with no raw meat is no meat", arguments: [
+        "rice, prawns", "rice, cooked, prawns", "pasta, bacon", "rice, peas and chicken stock", "rice, peas and oyster mushrooms", "rice, peas, vegan chicken",
+        "pasta, peas and frozen prawns", "rice, chicken flavour, peas", "bread, perfect with ham, cheese and tomato", "rice, good with peas, chicken and prawns",
+        "pot noodle, chicken, mushroom", "ramen, chicken, egg", "ravioli, beef, tomato", "pasta bake, chicken, tomato", "stock, chicken, leek",
+        "pasta sauce, tomato, beef", "pie, chicken and mushroom", "jar of pesto, basil and chicken", "instant rice, chicken, peas",
+        "rice, peas, to serve with chicken", "wine, dry, goes with fish, chicken and pork",
+    ])
+    func listOfFoodsNamingNoRawMeatIsNoMeat(name: String) {
+        #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("A sauce alone, a jar, or a food that only names the meat after its sauce, is no meat", arguments: [
         "tomato sauce and beef", "tomato sauce with beef", "noodles with fish sauce", "fish sauce and oyster sauce", "rice with shrimp paste", "rice with crab paste",
         "rice with chicken tikka paste", "noodles with oyster sauce and chicken stock", "noodles with oyster sauce and oyster mushrooms",
