@@ -722,12 +722,15 @@ struct CategoryClassifierSpecificityTests {
 
     @Test("A seasoning, cheese, butter, pepper, mushroom or berry named after an animal files with its own kind", arguments: [
         ("chicken seasoning", "Dried Spices & Seasonings"), ("1 tbsp jerk chicken seasoning", "Dried Spices & Seasonings"),
-        ("Roast Chicken Seasoning Mix", "Dried Spices & Seasonings"), ("steak seasoning", "Dried Spices & Seasonings"),
+        ("Cajun Chicken Seasoning Mix", "Dried Spices & Seasonings"), ("beef seasoning", "Dried Spices & Seasonings"), ("1½ tsp lamb seasoning", "Dried Spices & Seasonings"),
+        ("pork seasoning", "Dried Spices & Seasonings"), ("seafood seasonings", "Dried Spices & Seasonings"), ("2 sachets of turkey seasoning", "Dried Spices & Seasonings"), ("steak seasoning", "Dried Spices & Seasonings"),
         ("fish seasoning", "Dried Spices & Seasonings"), ("chicken seasoning, to taste", "Dried Spices & Seasonings"), ("chicken salt", "Dried Spices & Seasonings"),
-        ("goat's gouda", "Dairy & Eggs"), ("goat's brie, sliced", "Dairy & Eggs"), ("goat’s milk cheddar", "Dairy & Eggs"), ("goat's feta", "Dairy & Eggs"),
+        ("goat's gouda", "Dairy & Eggs"), ("goat's brie, sliced", "Dairy & Eggs"), ("goat’s milk cheddar", "Dairy & Eggs"), ("goat's milk feta cheese", "Dairy & Eggs"), ("mature goat's cheddar, grated", "Dairy & Eggs"),
+        ("goat's camembert", "Dairy & Eggs"), ("goat's halloumi", "Dairy & Eggs"), ("goat's mozzarella", "Dairy & Eggs"),
         ("goat's cream", "Dairy & Eggs"), ("250g goat's butter", "Oils & Fats"), ("goat's butter, softened", "Oils & Fats"), ("50g unsalted goat's butter, melted", "Oils & Fats"),
         ("goat´s cheese", "Dairy & Eggs"), ("goat`s cheese", "Dairy & Eggs"), ("lamb´s lettuce", "Produce"),
-        ("goat horn peppers", "Produce"), ("2 red goat horn peppers, sliced", "Produce"), ("turkey tail mushrooms", "Produce"),
+        ("goat horn peppers", "Produce"), ("2 red goat horn peppers, sliced", "Produce"), ("goat's horn peppers", "Produce"), ("turkey tail mushrooms", "Produce"),
+        ("pickled goat horn peppers", "Canned & Jarred"), ("dried goat horn peppers", "Dried Spices & Seasonings"), ("fresh goose berries", "Other"),
         ("chicken of the woods", "Produce"), ("chicken-of-the-woods mushrooms, sliced", "Produce"), ("goose berries", "Other"),
     ] as [(String, String)])
     func moreFoodNamedAfterAnAnimalIsTheFood(name: String, expected: String) {
@@ -736,6 +739,9 @@ struct CategoryClassifierSpecificityTests {
 
     @Test("Meat with a seasoning, cheese, butter, peppers, mushrooms or berries stays with the meat", arguments: [
         ("chicken, seasoning", "Poultry"), ("chicken and seasoning", "Poultry"), ("chicken thighs, chicken seasoning", "Poultry"), ("chicken thighs seasoning", "Poultry"),
+        ("500g chicken seasoning to taste", "Poultry"), ("chicken seasoning to taste", "Poultry"), ("chicken seasoning, diced", "Poultry"), ("2 steak seasoning", "Meat"),
+        ("4 large chicken seasoning", "Poultry"), ("1 kg roast chicken seasoning", "Poultry"), ("500g pork seasoning", "Meat"), ("roast beef seasoning", "Meat"),
+        ("500g fried fish seasoning", "Seafood"), ("1 organic chicken seasoning", "Poultry"), ("200g chicken salt", "Poultry"),
         ("skinless chicken seasoning", "Poultry"), ("chicken and salt", "Poultry"), ("chicken salt and pepper", "Poultry"), ("roast chicken salt", "Poultry"),
         ("steak seasoning and lamb", "Meat"), ("diced goat feta", "Meat"), ("goat feta curry", "Meat"), ("goat, feta", "Meat"), ("goat gouda", "Meat"),
         ("250g goat butter", "Meat"), ("goat's butter and lamb", "Meat"), ("goat and peppers", "Meat"), ("goat peppers", "Meat"), ("turkey tail", "Poultry"),

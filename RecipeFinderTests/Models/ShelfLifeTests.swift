@@ -1308,7 +1308,7 @@ struct ShelfLifeTests {
     @Test("A seasoning, cheese, butter, pepper, mushroom or berry named after an animal keeps as its own kind does", arguments: [
         ("chicken seasoning", "italian seasoning"), ("steak seasoning", "italian seasoning"), ("chicken salt", "salt"), ("goat's gouda", "gouda"), ("goat's brie", "brie"),
         ("goat's cream", "cream"), ("250g goat's butter", "butter"), ("goat's butter, softened", "butter"), ("goat´s cheese", "goat's cheese"),
-        ("goat horn peppers", "bullhorn peppers"), ("turkey tail mushrooms", "mushrooms"), ("chicken of the woods", "mushrooms"), ("goose berries", "gooseberries"),
+        ("goat horn peppers", "bullhorn peppers"), ("turkey tail mushrooms", "mushrooms"), ("chicken of the woods", "mushrooms"), ("dried chicken of the woods", "dried mushrooms"), ("goose berries", "gooseberries"),
     ] as [(String, String)])
     func moreFoodNamedAfterAnAnimalKeepsAsItsKindDoes(name: String, kind: String) throws {
         let days = try #require(shelfLife.days(name: kind, category: CategoryClassifier.categorize(kind)))
