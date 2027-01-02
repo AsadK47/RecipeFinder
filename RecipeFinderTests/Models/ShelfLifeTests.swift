@@ -943,6 +943,20 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == expected)
     }
 
+    @Test("Raw meat or fish after the oil on a vegetable's line keeps no longer than it does alone, wherever it's filed", arguments: [
+        ("carrots with olive oil and chicken", "chicken"), ("tomatoes with olive oil with cod", "cod"), ("garlic with olive oil and prawns", "prawns"),
+        ("romano peppers with olive oil and minced beef", "minced beef"), ("broccoli with sesame oil and beef mince", "beef mince"),
+        ("carrots, sliced, with olive oil and chicken", "chicken"), ("peppers with olive oil and chicken", "chicken"),
+    ])
+    func meatAfterTheOilKeepsNoLonger(name: String, meat: String) throws {
+        let alone = try #require(shelfLife.days(name: meat, category: CategoryClassifier.categorize(meat)))
+        #expect(alone <= 3)
+        // Put away with the oils before, or with the vegetables by the cook.
+        for category in [CategoryClassifier.categorize(name), "Produce", "Vegetables", "Oils & Fats"] {
+            #expect(try #require(shelfLife.days(name: name, category: category)) <= alone, "\(category)")
+        }
+    }
+
     @Test("A line that names no food before its oil gets the cupboard's days", arguments: ["with olive oil", "and olive oil", "+ honey", "sliced, with olive oil"])
     func oilWithNoFoodBeforeIt(name: String) {
         #expect(shelfLife.days(name: name, category: "Produce") != nil)

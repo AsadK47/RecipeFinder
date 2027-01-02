@@ -819,6 +819,31 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Produce")
     }
 
+    @Test("Raw meat or fish after the oil on a vegetable's line sits with the meat or fish", arguments: [
+        ("carrots with olive oil and chicken", "Poultry"), ("tomatoes with olive oil with cod", "Seafood"), ("carrots + olive oil + chicken", "Poultry"),
+        ("potatoes with duck fat and bacon", "Meat"), ("mushrooms with soy sauce and beef", "Meat"), ("garlic with olive oil and prawns", "Seafood"),
+        ("garlic and olive oil chicken", "Poultry"), ("carrots, sliced, with olive oil and chicken", "Poultry"), ("carrots with olive oil or chicken", "Poultry"),
+        ("asparagus spears with olive oil and salmon", "Seafood"), ("peppers with olive oil and chicken", "Poultry"), ("carrots with honey and chicken", "Poultry"),
+        ("carrots with olive oil and eel", "Seafood"), ("onions with olive oil and lamb shoulder", "Meat"),
+    ])
+    func meatAfterTheOilIsTheMeat(name: String, expected: String) throws {
+        #expect(CategoryClassifier.categorize(name) == expected)
+        // The list files it by its buy name, which drops what's after a comma.
+        guard !name.contains(",") else { return }
+        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 500, unit: "g", name: name)))
+        #expect(CategoryClassifier.categorize(item.name) == expected, "\(item.name)")
+    }
+
+    @Test("A food named after meat or fish, or what they're served with, is no meat after the oil", arguments: [
+        "carrots with olive oil and chicken stock", "carrots with olive oil and chicken seasoning", "carrots with olive oil and oyster mushrooms",
+        "tomatoes with olive oil and beef tomatoes", "tomatoes with olive oil and oyster sauce", "carrots with olive oil and vegan chicken",
+        "potatoes with duck fat", "carrots with olive oil to serve with chicken", "tomatoes with olive oil and tinned tuna",
+        "jar of artichokes with olive oil and anchovies", "tomatoes with olive oil and frozen prawns", "tomatoes with olive oil and goat's cheese",
+    ])
+    func namedAfterMeatAfterTheOilIsNoMeat(name: String) {
+        #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("Fruit and vegetables beside more food, in a jar, or naming a seasoning keep the aisle that has", arguments: [
         ("tomatoes with olive oil, with cod", "Seafood"), ("jar of artichokes with olive oil", "Oils & Fats"), ("garlic and salt", "Dried Spices & Seasonings"),
         ("dried thyme with olive oil", "Oils & Fats"), ("carrots and olive oil dressing", "Oils & Fats"), ("olive oil with lemon", "Oils & Fats"),
