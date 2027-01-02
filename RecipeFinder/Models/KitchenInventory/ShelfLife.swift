@@ -102,7 +102,8 @@ struct ShelfLife: Sendable {
         let mayBeHomemade = !preserves.isDisjoint(with: JarredPreserve.sauces) && !Self.sauceCategories.contains(category)
         if !preserves.isEmpty, !mayBeHomemade { return preserves.compactMap { bestMatch($0.shelfLifeName, category: "Sauces & Condiments") }.min() }
         // "Peppers, stuffed with beef mince" keep as long as the mince, not a joint of beef.
-        let stuffing = CategoryClassifier.freshMeatAndFishAisles.contains(category) ? CategoryClassifier.meatsStuffed(in: name.nameKey) : []
+        let mayBeStuffed = CategoryClassifier.freshMeatAndFishAisles.union(["Produce", "Vegetables"]).contains(category)
+        let stuffing = mayBeStuffed ? CategoryClassifier.meatsStuffed(in: name.nameKey) : []
         let days = ([unfrozenDays(name: name, category: category), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil]
             + stuffing.map { estimate($0.food, category: $0.aisle) }).compactMap { $0 }.min()
         // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.

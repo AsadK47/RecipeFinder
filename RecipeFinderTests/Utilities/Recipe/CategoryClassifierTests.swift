@@ -740,14 +740,15 @@ struct CategoryClassifierSpecificityTests {
     @Test("Peppers stuffed, or to be stuffed, are the vegetable, not the spice", arguments: [
         "peppers, stuffed with rice", "4 peppers (stuffed with spinach)", "peppers, halved and stuffed", "peppers, filled with couscous",
         "peppers, to be stuffed with chicken", "peppers, for stuffing", "peppers, to stuff", "peppers stuffed with rice",
+        "peppers, for the filling", "peppers, to fill",
     ])
     func peppersStuffedInTheirNoteAreProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
     }
 
     @Test("A spice beside stuffing, and dried peppers, stay with the spices", arguments: [
-        "black pepper, for the stuffing", "pepper, for stuffing", "dried peppers, for stuffing", "ground peppers, for the filling",
-        "Sichuan peppers, for the filling", "peppers",
+        "black pepper, for the stuffing", "pepper, for stuffing", "dried peppers, for stuffing", "ground peppers, for stuffing",
+        "Sichuan peppers, for stuffing", "salt and peppers, for stuffing", "jar of peppers, stuffed", "peppers, to serve with stuffed chicken", "peppers",
     ])
     func spiceForStuffingStaysASpice(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
@@ -766,6 +767,7 @@ struct CategoryClassifierSpecificityTests {
         ("ground Thai peppers and salt", "Dried Spices & Seasonings"), ("jar of piquillo peppers with olive oil", "Oils & Fats"),
         ("dried Thai peppers with olive oil and salt", "Oils & Fats"), ("black pepper and olive oil", "Dried Spices & Seasonings"),
         ("sweet peppers and olive oil dressing", "Oils & Fats"), ("sweet pepper and salt", "Dried Spices & Seasonings"),
+        ("homemade pickled peppers with olive oil, with cod", "Seafood"), ("pickled chillies with sugar", "Canned & Jarred"),
     ])
     func pepperBesideMoreKeepsThatAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

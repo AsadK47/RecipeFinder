@@ -885,6 +885,12 @@ struct ShelfLifeTests {
     ])
     func pepperWithOilKeepsItsOwnDays(name: String, expected: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == expected)
+        #expect(shelfLife.days(name: name, category: "Vegetables") == expected)
+    }
+
+    @Test("Peppers stuffed with mince keep a day wherever the cook files them", arguments: ["Meat", "Produce", "Vegetables"])
+    func stuffedPepperKeepsAsItsMinceInAnyAisle(category: String) {
+        #expect(shelfLife.days(name: "peppers, stuffed with beef mince", category: category) == 1)
     }
 
     @Test("Case, spacing and plurals don't change the answer")
