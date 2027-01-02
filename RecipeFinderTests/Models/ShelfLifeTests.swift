@@ -864,9 +864,27 @@ struct ShelfLifeTests {
     @Test("A vegetable stuffed with meat or fish, said in a note, keeps a day, as the meat does", arguments: [
         "piquillo peppers, stuffed with cod", "romano peppers, stuffed with chicken", "peppers, stuffed with chicken",
         "romano peppers, stuffed with chicken and vegetables", "mushrooms, stuffed with crab",
+        "romano peppers, pre-stuffed with chicken", "romano peppers, stuffed with beef mince", "courgettes, stuffed with pork mince and rice",
+        "chicken breast stuffed with lamb",
     ])
     func vegetableStuffedWithMeatKeepsAsTheMeat(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1)
+    }
+
+    @Test("Peppers stuffed without meat, or with syrup, oil or salt, keep the vegetable's days", arguments: [
+        "peppers, stuffed with rice", "peppers, for stuffing", "long thin peppers with treacle", "romano peppers + agave nectar",
+        "long thin peppers with golden syrup and salt", "piquillo peppers w/ honey", "romano peppers with honey and olive oil",
+        "peppers stuffed with rice", "romano peppers, sliced, drizzled with olive oil", "red peppers with golden syrup and salt",
+    ])
+    func stuffedOrFlavouredPepperKeepsForDays(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
+    }
+
+    @Test("Bell peppers and chillies with olive oil keep their own days, not the oil's", arguments: [
+        ("red peppers with olive oil", 4), ("red peppers with honey and olive oil", 4), ("chillies with olive oil", 7),
+    ])
+    func pepperWithOilKeepsItsOwnDays(name: String, expected: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == expected)
     }
 
     @Test("Case, spacing and plurals don't change the answer")

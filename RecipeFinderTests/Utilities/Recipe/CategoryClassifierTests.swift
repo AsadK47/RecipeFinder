@@ -737,6 +737,40 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Peppers stuffed, or to be stuffed, are the vegetable, not the spice", arguments: [
+        "peppers, stuffed with rice", "4 peppers (stuffed with spinach)", "peppers, halved and stuffed", "peppers, filled with couscous",
+        "peppers, to be stuffed with chicken", "peppers, for stuffing", "peppers, to stuff", "peppers stuffed with rice",
+    ])
+    func peppersStuffedInTheirNoteAreProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A spice beside stuffing, and dried peppers, stay with the spices", arguments: [
+        "black pepper, for the stuffing", "pepper, for stuffing", "dried peppers, for stuffing", "ground peppers, for the filling",
+        "Sichuan peppers, for the filling", "peppers",
+    ])
+    func spiceForStuffingStaysASpice(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    @Test("A kind of fresh pepper with syrup, oil or salt sits with the vegetables, however the line joins them", arguments: [
+        "long thin peppers with treacle", "romano peppers + agave nectar", "long thin peppers with golden syrup and salt",
+        "piquillo peppers w/ honey", "romano peppers with honey and olive oil", "padron peppers with olive oil and sea salt",
+        "padron peppers & sea salt flakes", "chillies with olive oil", "romano peppers with golden syrup, sliced", "jalapeños with treacle",
+    ])
+    func freshPepperWithCupboardFlavoursIsProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A pepper beside more food, in a jar, or dried keeps the aisle that food, jar or spice has", arguments: [
+        ("ground Thai peppers and salt", "Dried Spices & Seasonings"), ("jar of piquillo peppers with olive oil", "Oils & Fats"),
+        ("dried Thai peppers with olive oil and salt", "Oils & Fats"), ("black pepper and olive oil", "Dried Spices & Seasonings"),
+        ("sweet peppers and olive oil dressing", "Oils & Fats"), ("sweet pepper and salt", "Dried Spices & Seasonings"),
+    ])
+    func pepperBesideMoreKeepsThatAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A kind of fresh pepper with honey, syrup or sugar sits with the vegetables", arguments: [
         "long thin peppers with honey", "romano peppers with maple syrup", "padron peppers and honey", "banana peppers & honey",
         "sweet peppers - honey", "honey roasted romano peppers", "long peppers with honey", "Turkish peppers with brown sugar",
