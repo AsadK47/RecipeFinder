@@ -837,6 +837,36 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(item.name) == expected, "\(item.name)")
     }
 
+    @Test("Raw meat or fish sits with the meat or fish after the oil or soy sauce on any food, or on none", arguments: [
+        ("sweetcorn with olive oil and chicken", "Poultry"), ("mixed veg with olive oil and chicken", "Poultry"), ("olives with olive oil and chicken", "Poultry"),
+        ("salad with olive oil and salmon", "Seafood"), ("rice with olive oil and chicken", "Poultry"), ("chickpeas with olive oil and chorizo", "Meat"),
+        ("noodles with soy sauce and beef", "Meat"), ("bread with olive oil and ham", "Meat"),
+        ("olive oil and chicken", "Poultry"), ("olive oil & prawns", "Seafood"), ("soy sauce and salmon", "Seafood"), ("balsamic vinegar and lamb", "Meat"),
+    ])
+    func meatAfterTheOilOnAnyFoodIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Raw meat or fish joined to a flavour by or, on or nothing sits with the meat or fish", arguments: [
+        ("tomatoes & balsamic vinegar chicken sausages", "Poultry"), ("ginger with soy sauce on cod fillets", "Seafood"),
+        ("chilli with sea salt flakes or salmon", "Seafood"), ("carrots with duck fat or crab", "Seafood"), ("carrots with soy sauce prawns", "Seafood"),
+        ("carrots with honey or chicken", "Poultry"), ("carrots with honey roast ham", "Meat"), ("carrots with soy sauce and chicken paprika thighs", "Poultry"),
+    ])
+    func meatJoinedToAFlavourIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A jar, or a food that only names the meat after its flavour, is no meat", arguments: [
+        "tomato sauce with olive oil and beef", "pasta sauce with olive oil and beef", "olive tapenade with olive oil and anchovies",
+        "dressing with olive oil and anchovies", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "instant noodles with soy sauce and beef",
+        "carrots with soy sauce for chicken", "carrots with olive oil for the chicken", "rice with olive oil to serve with chicken",
+        "carrots with soy sauce or chicken stock", "carrots with duck fat potatoes", "olive oil and chicken stock", "olive oil and goose fat",
+        "soy sauce and oyster sauce", "olive oil and oyster mushrooms", "olive oil and vegan chicken", "jar of olives with olive oil and anchovies",
+    ])
+    func jarOrFoodNamingMeatIsNoMeat(name: String) {
+        #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("A food named after meat or fish, or what they're served with, is no meat after the oil", arguments: [
         "carrots with olive oil and chicken stock", "carrots with olive oil and chicken seasoning", "carrots with olive oil and oyster mushrooms",
         "tomatoes with olive oil and beef tomatoes", "tomatoes with olive oil and oyster sauce", "carrots with olive oil and vegan chicken",
