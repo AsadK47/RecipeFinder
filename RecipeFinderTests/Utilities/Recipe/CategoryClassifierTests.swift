@@ -710,10 +710,10 @@ struct CategoryClassifierSpecificityTests {
     @Test("A food named after an animal files with the food, not the animal's meat", arguments: [
         ("goat's cheese", "Dairy & Eggs"), ("soft goat’s cheese", "Dairy & Eggs"), ("Goat's Cheese Log", "Dairy & Eggs"),
         ("goat's cheese, crumbled", "Dairy & Eggs"), ("goat's milk cheese", "Dairy & Eggs"), ("goat milk cheese", "Dairy & Eggs"),
-        ("goats' cheese with honey", "Dairy & Eggs"), ("goat's curd", "Dairy & Eggs"), ("goat curd", "Dairy & Eggs"), ("goat's butter", "Oils & Fats"),
-        ("duck eggs", "Dairy & Eggs"), ("duck egg, beaten", "Dairy & Eggs"), ("quail's eggs", "Dairy & Eggs"), ("quails’ eggs", "Dairy & Eggs"),
+        ("150 g crumbled goats' cheese", "Dairy & Eggs"), ("goat's curd", "Dairy & Eggs"), ("goat curd", "Dairy & Eggs"), ("goat's butter", "Oils & Fats"),
+        ("duck eggs", "Dairy & Eggs"), ("duck egg, beaten", "Dairy & Eggs"), ("duck eggs - 6", "Dairy & Eggs"), ("2 duck eggs, at room temperature", "Dairy & Eggs"), ("quail's eggs", "Dairy & Eggs"), ("quails’ eggs", "Dairy & Eggs"),
         ("hard boiled quail eggs, optional", "Dairy & Eggs"), ("goose egg yolks", "Dairy & Eggs"), ("salted goat butter", "Oils & Fats"),
-        ("lamb's lettuce", "Produce"), ("Lamb’s Lettuce, washed", "Produce"), ("lambs lettuce and rocket", "Produce"), ("lamb lettuce", "Produce"),
+        ("lamb's lettuce", "Produce"), ("Lamb’s Lettuce, washed", "Produce"), ("1 bag lamb's lettuce leaves", "Produce"), ("lambs lettuce 80g", "Produce"), ("lamb lettuce", "Produce"),
         ("beef tomatoes", "Produce"), ("1 large beef tomato, sliced", "Produce"), ("crab apples", "Produce"), ("crab apple (halved)", "Produce"),
     ] as [(String, String)])
     func foodNamedAfterAnAnimalIsTheFood(name: String, expected: String) {
@@ -727,7 +727,10 @@ struct CategoryClassifierSpecificityTests {
         ("chicken egg rolls", "Poultry"), ("roast duck eggs", "Poultry"), ("scotch quail eggs", "Poultry"),
         ("lamb's liver", "Meat"), ("lamb lettuce wraps", "Meat"), ("lamb in lettuce cups", "Meat"), ("diced lamb lettuce", "Meat"), ("lamb, lettuce", "Meat"),
         ("beef tomato stew", "Meat"), ("beef tomato and onion", "Meat"), ("minced beef tomatoes", "Meat"), ("beef, tomatoes", "Meat"),
-        ("beef tomatoes, stuffed with beef mince", "Meat"), ("crab apple salad", "Seafood"), ("crab, apple", "Seafood"),
+        ("beef tomatoes, stuffed with beef mince", "Meat"), ("goat's cheese and pheasant", "Meat"), ("goat's cheese, spinach lasagna", "Meat"),
+        ("homemade goat's butter", "Meat"), ("250g goat's butter", "Meat"), ("salt beef tomatoes", "Meat"), ("beef - tomatoes", "Meat"), ("goat - butter", "Meat"),
+        ("duck - eggs", "Poultry"), ("skinless duck egg", "Poultry"), ("duck eggs, haggis", "Poultry"), ("whole chicken eggs", "Poultry"),
+        ("soft shell crab apple", "Seafood"), ("salt crab apples", "Seafood"), ("canned quail eggs", "Canned & Jarred"), ("crab apple salad", "Seafood"), ("crab, apple", "Seafood"),
     ] as [(String, String)])
     func meatBesideAFoodNamedAfterAnAnimalIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

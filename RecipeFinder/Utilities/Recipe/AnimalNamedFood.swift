@@ -1,38 +1,62 @@
 import Foundation
 
 /// A food named after an animal it isn't the meat of: "goat's cheese", "duck eggs", "lamb's lettuce", "beef tomatoes", "crab apples".
-/// Filed by the animal they'd sit with the meat and get its days. For the aisle alone: what a diet allows is `DietaryInference`'s.
+/// Filed by the animal they'd sit with the meat and get its days. For the aisle and the days alone: what a diet allows is `DietaryInference`'s.
 enum AnimalNamedFood {
-    /// `line`, lowercased, without the animal where the food only bears its name: "duck eggs, beaten" → "eggs, beaten". A dish of the
-    /// animal ("lamb lettuce wraps") keeps it, as the line must end at the food, or go on with a word that leaves it one.
+    /// "Duck eggs, beaten" → "eggs, beaten", lowercased; any other line comes back as written. Every other word must say only how much, which
+    /// size or how it's cut. The list is closed, as a word it doesn't know may be meat, a dish or a tin: "goat's cheese and pheasant",
+    /// "lamb lettuce wraps", "canned quail eggs" and "skinless duck egg", which has lost its comma, keep the animal and its few days.
     static func withoutAnimal(_ line: String) -> String {
+        let lowercased = line.lowercased()
         // Most lines name none of them: skip the regexes.
-        guard animals.contains(where: line.contains) else { return line }
-        return rules.reduce(line) { text, rule in
-            text.replacingOccurrences(of: rule.pattern, with: rule.food, options: .regularExpression)
-        }
+        guard let rule = rules.first(where: { lowercased.contains($0.animal) && lowercased.range(of: $0.pattern, options: .regularExpression) != nil }),
+              let name = lowercased.range(of: rule.pattern, options: .regularExpression) else { return line }
+        let before = IngredientWordMatcher.words(in: String(lowercased[..<name.lowerBound]))
+        let after = IngredientWordMatcher.words(in: String(lowercased[name.upperBound...]))
+        guard before.allSatisfy({ isAmount($0) || rule.kinds.contains($0) }),
+              after.allSatisfy({ isAmount($0) || rule.kinds.contains($0) || cuts.contains($0) }) else { return line }
+        let food = lowercased[name].replacingOccurrences(of: rule.pattern, with: rule.food, options: .regularExpression)
+        return lowercased.replacingCharacters(in: name, with: food)
     }
 
-    private static let animals = ["goat", "duck", "quail", "goose", "turkey", "chicken", "lamb", "beef", "crab"]
+    private struct Rule {
+        let animal: String
+        let pattern: String
+        let food: String
+        /// What may be said of it on either side.
+        let kinds: Set<String>
+    }
 
-    private static let owner = #"(?:['’]s|s['’]|s)"#
-    /// "Minced beef tomatoes" has lost its comma, and a Scotch egg is in sausage meat.
-    private static let notCooked = #"(?<!\b(?:braised|braising|cooked|corned|cubed|curried|diced|dressed|ground|lean|minced|pulled|roast|roasted|scotch|shredded|smoked|stewed|stewing)\s)\b"#
-    /// A cooked or filled dish keeps less long than its cheese.
-    private static let notADish = #"(?![^,;()]*\b(?:bake|burger|cake|croquette|curry|dip|flan|frittata|gratin|lasagne|masala|muffin|omelette|pasta|pastry|pie|pizza|quiche|ravioli|risotto|roll|salad|sandwich|sauce|souffl[eé]|soup|stew|tart|tartlet|tortellini|wrap)s?\b)"#
-    private static let ends = #"(?=\s*(?:$|[,;()]))"#
-    private static let endsOrIsCooked = #"(?=\s*(?:$|[,;()]|(?:at|beaten|boiled|separated)\b))"#
-    private static let endsOrIsBesideAnother = #"(?=\s*(?:$|[,;()]|&|(?:and|or|plus)\b))"#
+    private static let owner = #"(?:['’]s|s['’]|s)?"#
+    /// "Duck - eggs" is two foods.
+    private static let gap = #"(?:\s+|-)"#
 
-    private static let rules: [(pattern: String, food: String)] = [
+    private static let rules: [Rule] = [
         // The name the dairy's keywords know; "curd" alone has no aisle.
-        (#"\bgoat\#(owner)?[\s-]+(?:milk[\s-]+)?(?:cheeses?|curds?)\b"# + notADish, "goat cheese"),
-        // Said alone, or the fats' year would go to one the table doesn't date: "homemade goat's butter".
-        (#"^((?:un)?salted\s+)?goat\#(owner)?[\s-]+(?:milk[\s-]+)?(butter)$"#, "$1$2"),
-        (notCooked + #"(?:duck|quail|goose|turkey|chicken)\#(owner)?[\s-]+(eggs?(?:\s+(?:yolk|white)s?)?)"# + endsOrIsCooked, "$1"),
-        (notCooked + #"lamb\#(owner)[\s-]+(?:leaf\s+)?(lettuces?)"# + endsOrIsBesideAnother, "$1"),
-        (notCooked + #"lamb[\s-]+(lettuces?)"# + ends, "$1"),
-        (notCooked + #"beef[\s-]+(tomato(?:es)?)"# + ends, "$1"),
-        (notCooked + #"crab[\s-]+(apples?)"# + ends, "$1"),
+        Rule(animal: "goat", pattern: #"\bgoat"# + owner + gap + "(?:milk" + gap + #")?(?:cheeses?|curds?)\b"#, food: "goat cheese",
+             kinds: ["aged", "creamy", "crumbled", "firm", "fresh", "hard", "log", "mature", "mild", "organic", "rind", "rindless", "ripe", "round", "rounds", "sliced", "soft", "young"]),
+        // Said alone: beside any other word the table doesn't date butter, and it would get the fats' year.
+        Rule(animal: "goat", pattern: #"^((?:un)?salted\s+)?goat"# + owner + gap + "(?:milk" + gap + ")?butter$", food: "$1butter", kinds: []),
+        egg("duck"), egg("quail"), egg("goose"),
+        Rule(animal: "lamb", pattern: #"\blamb"# + owner + gap + #"(lettuces?)\b"#, food: "$1", kinds: ["baby", "fresh", "leaves", "organic"]),
+        Rule(animal: "beef", pattern: #"\bbeef"# + gap + #"(tomato(?:es)?)\b"#, food: "$1", kinds: ["fresh", "organic", "red", "ripe", "vine"]),
+        Rule(animal: "crab", pattern: #"\bcrab"# + gap + #"(apples?)\b"#, food: "$1", kinds: ["fresh", "organic", "ripe", "wild"]),
     ]
+
+    private static func egg(_ bird: String) -> Rule {
+        Rule(animal: bird, pattern: #"\b"# + bird + owner + gap + #"(eggs?(?:\s+(?:yolk|white)s?)?)\b"#, food: "$1",
+             kinds: ["boiled", "free", "fresh", "hard", "organic", "range", "soft"])
+    }
+
+    /// After the name alone: "sliced beef tomatoes" may be two foods.
+    private static let cuts: Set<String> = [
+        "at", "beaten", "boiled", "chopped", "crumbled", "crumbles", "cubed", "cut", "diced", "drained", "finely", "halved", "into", "lightly",
+        "optional", "peeled", "plus", "extra", "quartered", "removed", "rinsed", "room", "roughly", "separated", "serve", "slices", "sliced", "taste",
+        "temperature", "thickly", "thinly", "to", "trimmed", "washed", "wedges", "whisked",
+    ]
+    private static let amounts: Set<String> = [
+        "a", "bag", "bags", "box", "cup", "cups", "g", "kg", "large", "lb", "medium", "of", "oz", "pack", "packs", "small", "tbsp", "x",
+    ]
+
+    private static func isAmount(_ word: String) -> Bool { word.first?.isNumber == true || amounts.contains(word) }
 }

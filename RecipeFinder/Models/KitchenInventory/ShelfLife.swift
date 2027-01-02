@@ -74,7 +74,7 @@ struct ShelfLife: Sendable {
     /// frozen — by name or aisle (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
         cache.value(for: name.nameKey + "|" + category) { _ in
-            let food = CategoryClassifier.withoutAnimalNamingFood(CategoryClassifier.namingBeanCurdTofu(IngredientNameFormatter.withoutPercentage(name)))
+            let food = AnimalNamedFood.withoutAnimal(CategoryClassifier.namingBeanCurdTofu(IngredientNameFormatter.withoutPercentage(name)))
             let days = compute(name: food, category: category)
             guard !Self.isFrozen(name, category: category), let atMost = NoLongerDry.daysAtMost(name: name, category: category) else { return days }
             return min(atMost, days ?? atMost)

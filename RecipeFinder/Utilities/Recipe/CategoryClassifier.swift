@@ -406,7 +406,7 @@ enum CategoryClassifier {
             let written = spellingVariants.reduce(namingBeanCurdTofu(raw)) { text, pair in
                 text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
             }
-            let normalized = withoutAnimalNamingFood(written)
+            let normalized = AnimalNamedFood.withoutAnimal(written)
             let aisle = firstAisle(of: normalized)
             // "Peppers" alone are filed as the spice, and nobody stuffs one.
             if ["Produce", "Dried Spices & Seasonings"].contains(aisle), let meat = meatStuffed(in: normalized) { return meat }
@@ -414,14 +414,6 @@ enum CategoryClassifier {
             let keepsForMonths = !aislesKeptForDays.contains(aisle) && NoLongerDry.daysAtMost(name: normalized, category: aisle) == nil
             return keepsForMonths && isPickleKeptForDays(normalized) ? meatBeside(normalized) ?? "Produce" : aisle
         }
-    }
-
-    /// "Duck eggs" → "eggs", for the aisle and the days alike; any other line comes back as written. Beside meat or fish the line keeps
-    /// its animal, and so the meat's few days: "goat's cheese and lamb".
-    static func withoutAnimalNamingFood(_ line: String) -> String {
-        let lowercased = line.lowercased()
-        let food = AnimalNamedFood.withoutAnimal(lowercased)
-        return food != lowercased && meatBeside(DietaryInference.withoutAnimalsNamingProducts(food)) == nil ? food : line
     }
 
     private static func firstAisle(of normalized: String) -> String {

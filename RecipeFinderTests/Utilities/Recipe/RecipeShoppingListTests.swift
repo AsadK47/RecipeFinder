@@ -183,7 +183,7 @@ import Foundation
                       ("chopped canned tomatoes", "cup", "Canned Tomatoes"),
                       ("canned tomatoes (or 500 g fresh)", "g", "Canned Tomatoes"), ("tomatoes, canned", "g", "Canned Tomatoes"),
                       ("sweetcorn, tinned and drained", "g", "Canned Sweetcorn"), ("canned tuna", "g", "Canned Tuna"),
-                      ("canned ham", "g", "Canned Ham"), ("canned chicken", "g", "Canned Chicken"),
+                      ("canned ham", "g", "Canned Ham"), ("canned quail eggs", "", "Canned Quail Eggs"), ("quail eggs (canned)", "", "Canned Quail Eggs"), ("canned chicken", "g", "Canned Chicken"),
                       ("tomatoes, canned undrained", "g", "Canned Tomatoes"), ("pineapple (canned, rinsed)", "g", "Canned Pineapple"),
                       ("tomatoes, canned and rinsed", "g", "Canned Tomatoes"), ("canned tomatoes, or fresh", "g", "Canned Tomatoes"),
                       ("canned diced tomatoes & green chiles", "g", "Canned Tomatoes & Green Chiles"),

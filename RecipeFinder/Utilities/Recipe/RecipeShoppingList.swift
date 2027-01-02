@@ -957,8 +957,10 @@ enum SoldInTins {
 
     /// The food decides, too, not only what it's packed in: "Tuna In Olive Oil" would file with the oils.
     private static func filesInAWrongAisle(_ plain: String) -> Bool {
+        // "Quail eggs" are with the fresh eggs, where the cook finds no tin.
+        if AnimalNamedFood.withoutAnimal(plain).lowercased() != plain.lowercased() { return true }
         // Its aisle is the fresh or dry food's: "Canned Ginger" isn't with the ginger.
-        PlainFoodAisle.aisle(of: IngredientWordMatcher.words(in: plain)) != nil || [plain, CategoryClassifier.foodInTin(plain.lowercased())].contains { wrongAisles.contains(CategoryClassifier.categorize($0)) }
+        return PlainFoodAisle.aisle(of: IngredientWordMatcher.words(in: plain)) != nil || [plain, CategoryClassifier.foodInTin(plain.lowercased())].contains { wrongAisles.contains(CategoryClassifier.categorize($0)) }
     }
 
     /// Whether the food's name in `line`, or the note after it, says `buyName` is in a tin. In "beef mince and canned
