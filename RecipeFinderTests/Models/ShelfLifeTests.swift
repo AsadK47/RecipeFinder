@@ -967,7 +967,7 @@ struct ShelfLifeTests {
 
     @Test("A jar, and oil with a food only named after meat, keep their months beside the oil", arguments: [
         "tomato sauce with olive oil and beef", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "olive oil and goose fat",
-        "carrots with soy sauce for chicken",
+        "gravy with olive oil and beef", "olive oil and bacon bits", "soy sauce and chicken noodles",
     ])
     func jarWithMeatAfterTheOilKeepsForMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
