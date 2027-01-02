@@ -44,6 +44,14 @@ struct PerformanceBudgetTests {
         #expect(elapsed < .milliseconds(300))
     }
 
+    /// Looking for the flavour at the start of a part asks its aisle again for each length: 200 words took 26 seconds.
+    @Test("CategoryClassifier.categorize stays within budget for a 200-word line with a flavour")
+    func longFlavouredLineBudget() {
+        let line = "carrots with " + Array(repeating: "lovely", count: 200).joined(separator: " ") + " chicken and honey"
+        let elapsed = ContinuousClock().measure { _ = CategoryClassifier.categorize(line) }
+        #expect(elapsed < .seconds(10))
+    }
+
     /// A long paste with no section headers checks every line for a label; a large pattern compiled for each one
     /// takes milliseconds a line.
     @Test("TextRecipeParser.parse stays within budget for a 1,000-line paste")

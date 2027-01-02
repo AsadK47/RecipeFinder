@@ -842,6 +842,10 @@ struct CategoryClassifierSpecificityTests {
         ("salad with olive oil and salmon", "Seafood"), ("rice with olive oil and chicken", "Poultry"), ("chickpeas with olive oil and chorizo", "Meat"),
         ("noodles with soy sauce and beef", "Meat"), ("bread with olive oil and ham", "Meat"),
         ("olive oil and chicken", "Poultry"), ("olive oil & prawns", "Seafood"), ("soy sauce and salmon", "Seafood"), ("balsamic vinegar and lamb", "Meat"),
+        ("olive oil with prawns", "Seafood"), ("soy sauce with salmon", "Seafood"), ("olive oil chicken", "Poultry"),
+        ("sea salt or salmon", "Seafood"), ("sweetcorn, drained, with olive oil and chicken", "Poultry"), ("mushroom mix with olive oil and prawns", "Seafood"),
+        ("salad mix with olive oil and chicken", "Poultry"), ("with soy sauce and chicken", "Poultry"), ("noodles with soy sauce and beef mince 5% fat", "Meat"),
+        ("broccoli with soy sauce and beef noodles", "Meat"), ("carrots with olive oil and chicken on noodles", "Poultry"),
     ])
     func meatAfterTheOilOnAnyFoodIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -850,7 +854,9 @@ struct CategoryClassifierSpecificityTests {
     @Test("Raw meat or fish joined to a flavour by or, on or nothing sits with the meat or fish", arguments: [
         ("tomatoes & balsamic vinegar chicken sausages", "Poultry"), ("ginger with soy sauce on cod fillets", "Seafood"),
         ("chilli with sea salt flakes or salmon", "Seafood"), ("carrots with duck fat or crab", "Seafood"), ("carrots with soy sauce prawns", "Seafood"),
-        ("carrots with honey or chicken", "Poultry"), ("carrots with honey roast ham", "Meat"), ("carrots with soy sauce and chicken paprika thighs", "Poultry"),
+        ("carrots with honey or chicken", "Poultry"), ("carrots with honey roast ham", "Meat"),
+        ("carrots with honey or soy sauce chicken", "Poultry"), ("carrots with soy sauce and chicken paprika thighs", "Poultry"),
+        ("chicken paprika thighs", "Poultry"), ("chicken pepper thighs", "Poultry"), ("beef chilli mince", "Meat"),
     ])
     func meatJoinedToAFlavourIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -859,9 +865,11 @@ struct CategoryClassifierSpecificityTests {
     @Test("A jar, or a food that only names the meat after its flavour, is no meat", arguments: [
         "tomato sauce with olive oil and beef", "pasta sauce with olive oil and beef", "olive tapenade with olive oil and anchovies",
         "dressing with olive oil and anchovies", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "instant noodles with soy sauce and beef",
-        "carrots with soy sauce for chicken", "carrots with olive oil for the chicken", "rice with olive oil to serve with chicken",
+        "salsa with olive oil and beef", "vinaigrette with olive oil and anchovies", "pretzels with sea salt flakes and bacon",
+        "crisps with sea salt flakes and bacon", "bean dip with olive oil and beef", "marinade with soy sauce and beef", "gravy granules with olive oil and beef", "soy sauce and beef jerky",
+        "olive oil and pork scratchings", "carrots with soy sauce for chicken", "carrots with olive oil for the chicken", "rice with olive oil to serve with chicken",
         "carrots with soy sauce or chicken stock", "carrots with duck fat potatoes", "olive oil and chicken stock", "olive oil and goose fat",
-        "soy sauce and oyster sauce", "olive oil and oyster mushrooms", "olive oil and vegan chicken", "olive oil and lamb's lettuce", "soy sauce and chicken noodles", "jar of olives with olive oil and anchovies",
+        "soy sauce and oyster sauce", "olive oil and oyster mushrooms", "olive oil and vegan chicken", "olive oil on chicken", "olive oil and tofu steaks", "olive oil to fry chicken", "vegetable oil for chicken", "jar of olives with olive oil and anchovies",
     ])
     func jarOrFoodNamingMeatIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
