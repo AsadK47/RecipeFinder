@@ -919,7 +919,9 @@ struct CategoryClassifierSpecificityTests {
         ("mustard, olive oil and chicken", "Poultry"), ("ketchup, soy sauce and beef", "Meat"), ("passata, onions, beef mince", "Meat"),
         ("rice, peas, chicken and prawns", "Seafood"), ("rice, prawns and peas, for the curry", "Seafood"),
         ("ground beef, or pork/chicken", "Meat"), ("rice, noodles, chicken", "Poultry"), ("pasta, tomatoes, beef", "Meat"), ("garlic, 500ml stock, bacon", "Meat"),
-        ("stock, onions, chicken", "Poultry"),
+        ("stock, onions, chicken", "Poultry"), ("noodles, onions, stock, prawns", "Seafood"), ("rice, stock, chicken, peas", "Poultry"),
+        ("olive oil, garlic, 500ml stock, chicken", "Poultry"), ("pizza, garlic, olive oil, chicken", "Poultry"), ("ramen, soy sauce, prawns", "Seafood"),
+        ("olive oil, garlic, poultry, such as chicken", "Poultry"),
     ] as [(String, String)])
     func meatInAListOfFoodsIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -928,7 +930,8 @@ struct CategoryClassifierSpecificityTests {
     @Test("Fewer than three foods, a packet, or a list with no raw meat is no meat", arguments: [
         "rice, prawns", "rice, cooked, prawns", "pasta, bacon", "rice, peas and chicken stock", "rice, peas and oyster mushrooms", "rice, peas, vegan chicken",
         "pasta, peas and frozen prawns", "rice, chicken flavour, peas", "bread, perfect with ham, cheese and tomato", "rice, good with peas, chicken and prawns",
-        "pot noodle, chicken, mushroom", "ramen, chicken, egg", "ravioli, beef, tomato", "pasta bake, chicken, tomato", "stock, chicken, leek",
+        "pot noodle, chicken, mushroom", "ramen, chicken, egg", "ravioli, beef, tomato", "pasta bake, chicken, tomato", "pie, peas, ham", "lasagna, beef, tomato",
+        "rice, peas, chicken soup", "rice, peas, beef gravy",
         "pasta sauce, tomato, beef", "pie, chicken and mushroom", "jar of pesto, basil and chicken", "instant rice, chicken, peas",
         "garlic, 1 onion, beans, kidney, 400g", "2 cloves garlic, 1 onion, cheese, goat's, 100g", "garlic, 1 onion, 200g mushrooms, such as oyster",
         "garlic, 500ml stock, chicken or vegetable, 500ml", "rice, 1 stock cube, chicken, 10g", "garlic, 1 onion, 200g ravioli, beef",
