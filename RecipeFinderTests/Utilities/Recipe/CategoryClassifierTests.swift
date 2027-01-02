@@ -861,7 +861,7 @@ struct CategoryClassifierSpecificityTests {
         "dressing with olive oil and anchovies", "crackers with olive oil and prawns", "chilli oil with crispy prawns", "instant noodles with soy sauce and beef",
         "carrots with soy sauce for chicken", "carrots with olive oil for the chicken", "rice with olive oil to serve with chicken",
         "carrots with soy sauce or chicken stock", "carrots with duck fat potatoes", "olive oil and chicken stock", "olive oil and goose fat",
-        "soy sauce and oyster sauce", "olive oil and oyster mushrooms", "olive oil and vegan chicken", "jar of olives with olive oil and anchovies",
+        "soy sauce and oyster sauce", "olive oil and oyster mushrooms", "olive oil and vegan chicken", "olive oil and lamb's lettuce", "soy sauce and chicken noodles", "jar of olives with olive oil and anchovies",
     ])
     func jarOrFoodNamingMeatIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))

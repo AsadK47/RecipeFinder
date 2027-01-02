@@ -105,7 +105,7 @@ struct ShelfLife: Sendable {
         let mayBeStuffed = CategoryClassifier.freshMeatAndFishAisles.union(["Produce", "Vegetables"]).contains(category)
         let stuffing = mayBeStuffed ? CategoryClassifier.meatsStuffed(in: name.nameKey) : []
         // Nor does "carrots with olive oil and chicken" keep a year where it was put away with the oils. A tin does.
-        let beside = category == "Canned & Jarred" ? [] : CategoryClassifier.meatsWithFlavouredProduce(in: CategoryClassifier.foldingSpellings(name.nameKey))
+        let beside = category == "Canned & Jarred" ? [] : CategoryClassifier.meatsBesideFlavour(in: CategoryClassifier.foldingSpellings(name.nameKey))
         let days = ([unfrozenDays(name: name, category: category), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil]
             + (stuffing + beside).map { estimate($0.food, category: $0.aisle) }).compactMap { $0 }.min()
         // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.
