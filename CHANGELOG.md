@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · "Salt and 1 tsp paprika" puts both on your list · 5b0bc495
+- For you: recipe lines such as "salt and 1 tsp paprika" or "olive oil and 50g butter" now list each food by itself, with the amount on the right one, and "2 tbsp juice of 2 lemons" beside another food lists both lemons.
+- Behind the build: two reviews caught "butter and 2 tbsp juice of 2 lemons" listing one lemon before it shipped.
+
 ## 2027-01-02 · Chicken, meat or fish in a list gets its own use-by date · 346d18aa
 - For you: "olive oil, garlic and prawns" and "rice, olive oil and chicken" now sit with the fish or chicken and get its one-day use-by date, and "chicken, garlic, olive oil" gets a day too.
 - Behind the build: two reviews caught "olive oil, mixed veg and chicken" still getting a year before it shipped.

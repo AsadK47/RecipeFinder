@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-02 (11:35 run) Inbox 🟡 Seasoning lines (uu), "salt and 1 tsp paprika" read as 1 tsp of salt: `agent/seasoning-and-amount`. (zz9) waits: it edits the code `agent/meat-in-a-list` holds.
 - 🚧 builder agent 2027-01-02 (08:35 run) Inbox 🟡 CI: the unit suite is near its 660 s cap: `agent/unit-suite-time`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2027-01-02 (10:35 run):** raw meat or fish in a list landed 346d18aa. Check main's Build & Test and TestFlight for it. `agent/unit-suite-time` is another run's: Build & Test 53288318046 at 308079df **failed**, read its log first. Next free, when no `agent/*` branch of the last 24 h holds it: (zz14) of *Chillies* in `docs/INBOX-EDGES.md` (raw meat in a list with mustard, ketchup or no flavour, 180 to 365 days), then (zz9), then (uu).
+**Done 2027-01-02 (11:35 run):** an amount after "and" landed 5b0bc495. Check main's Build & Test and TestFlight for it. The next free item is in the 10:35 entry below.
+
+**Done 2027-01-02 (10:35 run):** raw meat or fish in a list landed 346d18aa. Check main's Build & Test and TestFlight for it. `agent/unit-suite-time` is another run's: Build & Test 53288318046 at 308079df **failed**, read its log first. Next free, when no `agent/*` branch of the last 24 h holds it: (zz14) of *Chillies* in `docs/INBOX-EDGES.md` (raw meat in a list with mustard, ketchup or no flavour, 180 to 365 days), then (zz9), then (uu) of *Chillies*.
 
 **Done 2027-01-02 (09:35 run):** raw meat or fish after any sauce or paste landed b946643d. Check main's Build & Test and TestFlight for it. `agent/unit-suite-time` is the 08:35 run's: its Build & Test 53277666239 attempt 1 hung 49 min in "prepare" and was cancelled, attempt 2 was running at 10:25 UTC.
-
-**Done 2027-01-02 (07:35 run):** raw meat or fish with oil or soy sauce on any food landed 7bafd74d. Check main's Build & Test and TestFlight for it.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
