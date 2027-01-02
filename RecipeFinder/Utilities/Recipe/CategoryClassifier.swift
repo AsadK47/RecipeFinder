@@ -1041,22 +1041,29 @@ enum CategoryClassifier {
         let parts = DietaryInference.withoutAnimalsNamingProducts(withoutNotes(line)).split { ",;()".contains($0) }
             .map { IngredientWordMatcher.words(in: withSignsAsAnd(String($0))) }
         // "Carrots, sliced, with olive oil and chicken" goes on after its commas; "garlic, 1 onion, chicken" is a list.
-        let joined = parts.dropFirst().filter { !$0.allSatisfy(isHowItsPrepared) }.prefix { $0.first.map(flavourJoins.contains) == true }
+        let joined = parts.dropFirst().filter { !$0.allSatisfy { $0 == "and" || isHowItsPrepared($0) } }.prefix { $0.first.map(flavourJoins.contains) == true }
         let words = (parts.prefix(1) + joined).flatMap(\.self)
         guard let join = words.firstIndex(where: flavourJoins.contains),
               !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }) else { return [] }
-        let beside = words[join...].prefix { !["serve", "to"].contains($0) }.split(whereSeparator: flavourJoins.contains)
-        let foods = beside.filter { !isCupboardFlavour(Array($0)) }.compactMap(foodWithAisle).map { food, aisle in
-            // "Olive oil chicken" and "olive oil or chicken" are filed by their two-word oil.
-            (food: food, aisle: aisle == "Oils & Fats" ? matchNamedLast(in: IngredientWordMatcher.words(in: food))?.category ?? aisle : aisle, isFlavoured: aisle == "Oils & Fats")
-        }
-        let meats = foods.filter { freshMeatAndFishAisles.contains($0.aisle) }
-        guard !meats.isEmpty, meats.contains(where: \.isFlavoured) || beside.contains(where: { isCupboardFlavour(Array($0)) }) else { return [] }
+        // "Ready to cook prawns" and "olive oil to taste and chicken" go on after their "to".
+        let served = words.indices.first { $0 > join && (words[$0] == "serve" || words[$0] == "to" && ["go", "serve"].contains(words.dropFirst($0 + 1).first)) }
+        let beside = words[join..<(served ?? words.endIndex)].split(whereSeparator: flavourJoins.contains)
+        // "Olive oil cod fillets" and "olive oil or cod fillets" name both.
+        let afterOil = beside.compactMap { part in part.lastIndex(of: "oil").map { part[($0 + 1)...].drop { $0 == "or" } } }
+        guard !afterOil.isEmpty || beside.contains(where: { isCupboardFlavour(Array($0)) }) else { return [] }
+        let meats = (beside.filter { !$0.contains("oil") && !isCupboardFlavour(Array($0)) } + afterOil)
+            .filter { $0.last.map(madeFromMeat.contains) == false }.compactMap(foodWithAisle)
+            .filter { freshMeatAndFishAisles.contains($0.aisle) }
+        guard !meats.isEmpty else { return [] }
         // "Peppers" alone are filed as the spice, and nobody buys that with chicken.
         let produce = Array(words[..<join].reversed().drop(while: isHowItsPrepared).reversed())
-        guard let last = produce.last, last == "peppers" || categorize(produce.joined(separator: " ")) == "Produce" else { return [] }
-        return meats.map { ($0.food, $0.aisle) }
+        guard let last = produce.last, last == "peppers"
+            || ["Herbs & Fresh Spices", "Produce"].contains(categorize(produce.joined(separator: " "))) else { return [] }
+        return meats
     }
+
+    /// What ends the name of a food that keeps, though a meat or fish begins it: "goose fat", "chicken rub", "prawn crackers".
+    private static let madeFromMeat: Set<String> = ["crackers", "crisps", "dripping", "fat", "granules", "jam", "rub", "spice"]
 
     /// The meat and fish a vegetable is stuffed with, each with its aisle: the "beef mince" of "romano peppers, stuffed with beef mince and rice".
     static func meatsStuffed(in line: String) -> [(food: String, aisle: String)] {
