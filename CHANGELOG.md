@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2027-01-02 · Vegetables and fruit with oil, salt or honey keep the right use-by date · aff26e6b
+- For you: "tomatoes with olive oil", "carrots with honey and olive oil" and "potatoes with salt" now sit under Produce with a use-by date in days.
+- Behind the build: two reviews caught "potatoes with duck fat" filed with the poultry before it shipped.
+
 ## 2027-01-02 · Butter keeps its own use-by date however you write it · 41adaf9d
 - For you: "250g butter", "soft unsalted butter" and "cold butter" now get butter's month at home, and "soft margarine" gets margarine's six months.
 - Behind the build: two reviews caught "butter, clarified" and "butter spray" losing their long dates before it shipped.

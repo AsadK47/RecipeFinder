@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2027-01-02 Inbox 🟡 *Chillies* (rr), vegetables with honey or olive oil: `agent/vegetables-with-oil`.
 - 🚧 builder agent 2027-01-02 Inbox 🟡 *Foods named after an animal* (b) and (c): `agent/animal-named-more`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2027-01-02 (03:35 run):** fruit and vegetables with oil, syrup, salt, vinegar or soy sauce landed aff26e6b. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (tt) of *Chillies* in `docs/INBOX-EDGES.md`, raw meat or fish after the oil gets 360 days ("carrots with olive oil and chicken"), then (uu).
+
 **Done 2027-01-02 (02:35 run):** butter and margarine dated as themselves beside any other word, landed 41adaf9d. Check main's Build & Test and TestFlight for it. Next free: see the entry below; also (b) and (c) of *Foods named after an animal* in BACKLOG's Inbox.
 
 **Done 2027-01-02 (01:35 run):** kidney beans, plum tomatoes and cheddar by their kind beside garlic landed b53c00eb. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: the line below, then (ya3) of *Foods with no aisle*.
-
-**Done 2027-01-02 (00:35 run):** peppers stuffed, or with syrup, oil or salt, landed 0d65d8d3. Check main's Build & Test and TestFlight for it. Next free, when no `agent/*` branch of the last 24 h holds it: (ll) to (rr) of *Chillies* in `docs/INBOX-EDGES.md` (dates that are too long; (rr) is the widest).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
