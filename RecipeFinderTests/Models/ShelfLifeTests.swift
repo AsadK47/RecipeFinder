@@ -957,6 +957,11 @@ struct ShelfLifeTests {
         }
     }
 
+    @Test("A tin of a vegetable with oil and meat keeps the tins' months")
+    func tinWithMeatAfterTheOilKeepsForMonths() {
+        #expect(shelfLife.days(name: "carrots with olive oil and chicken, tinned", category: "Canned & Jarred") == 360)
+    }
+
     @Test("A line that names no food before its oil gets the cupboard's days", arguments: ["with olive oil", "and olive oil", "+ honey", "sliced, with olive oil"])
     func oilWithNoFoodBeforeIt(name: String) {
         #expect(shelfLife.days(name: name, category: "Produce") != nil)

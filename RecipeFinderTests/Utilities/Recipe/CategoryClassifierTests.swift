@@ -825,6 +825,9 @@ struct CategoryClassifierSpecificityTests {
         ("garlic and olive oil chicken", "Poultry"), ("carrots, sliced, with olive oil and chicken", "Poultry"), ("carrots with olive oil or chicken", "Poultry"),
         ("asparagus spears with olive oil and salmon", "Seafood"), ("peppers with olive oil and chicken", "Poultry"), ("carrots with honey and chicken", "Poultry"),
         ("carrots with olive oil and eel", "Seafood"), ("onions with olive oil and lamb shoulder", "Meat"),
+        ("carrots with olive oil or cod fillets", "Seafood"), ("garlic & olive oil cod fillets", "Seafood"), ("carrots with olive oil to taste and chicken", "Poultry"),
+        ("carrots with olive oil and ready to cook prawns", "Seafood"), ("carrots, peeled and sliced, with olive oil and chicken", "Poultry"),
+        ("ginger with soy sauce and salmon", "Seafood"), ("basil with olive oil and chicken", "Poultry"),
     ])
     func meatAfterTheOilIsTheMeat(name: String, expected: String) throws {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -839,6 +842,8 @@ struct CategoryClassifierSpecificityTests {
         "tomatoes with olive oil and beef tomatoes", "tomatoes with olive oil and oyster sauce", "carrots with olive oil and vegan chicken",
         "potatoes with duck fat", "carrots with olive oil to serve with chicken", "tomatoes with olive oil and tinned tuna",
         "jar of artichokes with olive oil and anchovies", "tomatoes with olive oil and frozen prawns", "tomatoes with olive oil and goat's cheese",
+        "potatoes with olive oil and goose fat", "potatoes with olive oil and beef dripping", "carrots with olive oil and chicken rub",
+        "carrots with olive oil and beef gravy granules", "potatoes with olive oil and bacon jam", "broccoli with sesame oil and prawn crackers",
     ])
     func namedAfterMeatAfterTheOilIsNoMeat(name: String) {
         #expect(!["Meat", "Poultry", "Seafood"].contains(CategoryClassifier.categorize(name)))
