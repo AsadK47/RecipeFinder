@@ -720,6 +720,31 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A seasoning, cheese, butter, pepper, mushroom or berry named after an animal files with its own kind", arguments: [
+        ("chicken seasoning", "Dried Spices & Seasonings"), ("1 tbsp jerk chicken seasoning", "Dried Spices & Seasonings"),
+        ("Roast Chicken Seasoning Mix", "Dried Spices & Seasonings"), ("steak seasoning", "Dried Spices & Seasonings"),
+        ("fish seasoning", "Dried Spices & Seasonings"), ("chicken seasoning, to taste", "Dried Spices & Seasonings"), ("chicken salt", "Dried Spices & Seasonings"),
+        ("goat's gouda", "Dairy & Eggs"), ("goat's brie, sliced", "Dairy & Eggs"), ("goat’s milk cheddar", "Dairy & Eggs"), ("goat's feta", "Dairy & Eggs"),
+        ("goat's cream", "Dairy & Eggs"), ("250g goat's butter", "Oils & Fats"), ("goat's butter, softened", "Oils & Fats"), ("50g unsalted goat's butter, melted", "Oils & Fats"),
+        ("goat´s cheese", "Dairy & Eggs"), ("goat`s cheese", "Dairy & Eggs"), ("lamb´s lettuce", "Produce"),
+        ("goat horn peppers", "Produce"), ("2 red goat horn peppers, sliced", "Produce"), ("turkey tail mushrooms", "Produce"),
+        ("chicken of the woods", "Produce"), ("chicken-of-the-woods mushrooms, sliced", "Produce"), ("goose berries", "Other"),
+    ] as [(String, String)])
+    func moreFoodNamedAfterAnAnimalIsTheFood(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Meat with a seasoning, cheese, butter, peppers, mushrooms or berries stays with the meat", arguments: [
+        ("chicken, seasoning", "Poultry"), ("chicken and seasoning", "Poultry"), ("chicken thighs, chicken seasoning", "Poultry"), ("chicken thighs seasoning", "Poultry"),
+        ("skinless chicken seasoning", "Poultry"), ("chicken and salt", "Poultry"), ("chicken salt and pepper", "Poultry"), ("roast chicken salt", "Poultry"),
+        ("steak seasoning and lamb", "Meat"), ("diced goat feta", "Meat"), ("goat feta curry", "Meat"), ("goat, feta", "Meat"), ("goat gouda", "Meat"),
+        ("250g goat butter", "Meat"), ("goat's butter and lamb", "Meat"), ("goat and peppers", "Meat"), ("goat peppers", "Meat"), ("turkey tail", "Poultry"),
+        ("turkey tails and mushrooms", "Poultry"), ("turkey mushrooms", "Poultry"), ("goose, berries", "Poultry"), ("goose and berries", "Poultry"), ("chicken eggs", "Poultry"),
+    ] as [(String, String)])
+    func meatBesideMoreFoodNamedAfterAnAnimalIsTheMeat(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("The animal's meat, a dish of it, and meat beside a food named after an animal stay with the meat", arguments: [
         ("goat", "Meat"), ("goat's meat", "Meat"), ("goat, yoghurt-marinated", "Meat"), ("goat curry with goat's cheese", "Meat"),
         ("goat butter masala", "Meat"), ("goat's cheese and lamb", "Meat"), ("goat's cheese with bacon", "Meat"), ("goat's cheese and chicken", "Poultry"),
@@ -728,7 +753,7 @@ struct CategoryClassifierSpecificityTests {
         ("lamb's liver", "Meat"), ("lamb lettuce wraps", "Meat"), ("lamb in lettuce cups", "Meat"), ("diced lamb lettuce", "Meat"), ("lamb, lettuce", "Meat"),
         ("beef tomato stew", "Meat"), ("beef tomato and onion", "Meat"), ("minced beef tomatoes", "Meat"), ("beef, tomatoes", "Meat"),
         ("beef tomatoes, stuffed with beef mince", "Meat"), ("goat's cheese and pheasant", "Meat"), ("goat's cheese, spinach lasagna", "Meat"),
-        ("homemade goat's butter", "Meat"), ("250g goat's butter", "Meat"), ("salt beef tomatoes", "Meat"), ("beef - tomatoes", "Meat"), ("goat - butter", "Meat"),
+        ("homemade goat's butter", "Meat"), ("salt beef tomatoes", "Meat"), ("beef - tomatoes", "Meat"), ("goat - butter", "Meat"),
         ("duck - eggs", "Poultry"), ("skinless duck egg", "Poultry"), ("duck eggs, haggis", "Poultry"), ("whole chicken eggs", "Poultry"),
         ("soft shell crab apple", "Seafood"), ("salt crab apples", "Seafood"), ("canned quail eggs", "Canned & Jarred"), ("goat's cheese 200gprosciutto", "Meat"),
         ("crab apples 2prawns", "Seafood"), ("goat curd, hard", "Meat"), ("crab apple salad", "Seafood"), ("crab, apple", "Seafood"),

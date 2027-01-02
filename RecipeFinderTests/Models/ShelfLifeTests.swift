@@ -1305,6 +1305,16 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
     }
 
+    @Test("A seasoning, cheese, butter, pepper, mushroom or berry named after an animal keeps as its own kind does", arguments: [
+        ("chicken seasoning", "italian seasoning"), ("steak seasoning", "italian seasoning"), ("chicken salt", "salt"), ("goat's gouda", "gouda"), ("goat's brie", "brie"),
+        ("goat's cream", "cream"), ("250g goat's butter", "butter"), ("goat's butter, softened", "butter"), ("goat´s cheese", "goat's cheese"),
+        ("goat horn peppers", "bullhorn peppers"), ("turkey tail mushrooms", "mushrooms"), ("chicken of the woods", "mushrooms"), ("goose berries", "gooseberries"),
+    ] as [(String, String)])
+    func moreFoodNamedAfterAnAnimalKeepsAsItsKindDoes(name: String, kind: String) throws {
+        let days = try #require(shelfLife.days(name: kind, category: CategoryClassifier.categorize(kind)))
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
     @Test("Food beside yogurt or milk, and food named after them, files and keeps as before", arguments: [
         ("strawberries and yogurt", "Produce", 3), ("strawberry & yogurt", "Produce", 3), ("strawberries and vanilla yogurt", "Produce", 3),
         ("cucumber and mint yogurt", "Herbs & Fresh Spices", 3), ("strawberries in yogurt", "Produce", 3), ("strawberry - yogurt", "Produce", 3),
