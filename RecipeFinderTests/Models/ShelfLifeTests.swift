@@ -73,6 +73,29 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: category) == days, "\(name)")
     }
 
+    @Test("Butter and margarine keep their own days, whatever is said beside them, not the fats' year", arguments: [
+        ("Butter", 30), ("250g butter", 30), ("2 x 250g Butter", 30), ("Soft Unsalted Butter", 30), ("Cold Butter", 30), ("Butter, melted", 30),
+        ("Butter for greasing", 30), ("Kerrygold Butter", 30), ("Plant-Based Butter", 30), ("Unsalted Butter Or Ghee", 30), ("Olive oil and butter", 30),
+        ("Cashews, butter", 30), ("Clarified butter and cold butter", 30), ("Butter or margarine", 30),
+        ("Margarine", 180), ("250g margarine", 180), ("Soft margarine", 180),
+    ] as [(String, Int)])
+    func butterKeepsItsOwnDays(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: "Oils & Fats") == days)
+    }
+
+    @Test("A fat that only shares butter's name keeps for months", arguments: [
+        ("Clarified butter", 365), ("Clarified unsalted butter", 365), ("Ghee", 365), ("Cocoa butter", 360), ("Nut butter", 360), ("Sunflower seed butter", 360),
+        ("Powdered butter", 360), ("Butter powder", 360), ("Butter flavour cooking spray", 360), ("Butter-flavoured oil", 360), ("Butter extract", 360),
+    ] as [(String, Int)])
+    func butterByNameAloneKeepsForMonths(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: "Oils & Fats") == days)
+    }
+
+    @Test("Frozen butter gets no date")
+    func frozenButterGetsNoDate() {
+        #expect(shelfLife.days(name: "250g butter, frozen", category: "Oils & Fats") == nil)
+    }
+
     @Test("No bundled entry has a zero-day figure")
     func noZeroDays() {
         #expect(shelfLife.days(name: "Radishes", category: "Vegetables") == 10)
