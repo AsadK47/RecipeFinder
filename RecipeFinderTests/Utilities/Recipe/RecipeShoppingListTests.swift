@@ -195,6 +195,24 @@ import Foundation
         #expect(CategoryClassifier.categorize(item.name, unit: item.unit) == "Canned & Jarred")
     }
 
+    /// The buy name drops the amount and the cut, which say that the meat lost its comma: 500 g is no seasoning.
+    @Test(arguments: [("diced chicken seasoning", 500, "g", "Chicken And Seasoning", "Poultry"), ("chicken seasoning", 500, "g", "Chicken And Seasoning", "Poultry"),
+                      ("chicken seasoning, to taste", 500, "g", "Chicken And Seasoning", "Poultry"), ("diced chicken salt", 500, "g", "Chicken And Salt", "Poultry"),
+                      ("skinless fish seasoning", 500, "g", "Fish And Seasoning", "Seafood"), ("steak seasoning", 1, "kg", "Steak And Seasoning", "Meat"),
+                      ("beef seasoning", 1, "lb", "Beef And Seasoning", "Meat"), ("pork seasoning", 8, "oz", "Pork And Seasoning", "Meat"),
+                      ("chicken seasoning", 2, "", "Chicken And Seasoning", "Poultry"), ("diced chicken seasoning", 0, "", "Chicken And Seasoning", "Poultry"),
+                      ("diced chicken seasoning", 50, "g", "Chicken And Seasoning", "Poultry"),
+                      ("chicken seasoning", 2, "tsp", "Chicken Seasoning", "Dried Spices & Seasonings"), ("steak seasoning", 3, "tbsp", "Steak Seasoning", "Dried Spices & Seasonings"),
+                      ("chicken seasoning", 0, "", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 10, "g", "Chicken Seasoning", "Dried Spices & Seasonings"),
+                      ("chicken seasoning", 1, "oz", "Chicken Seasoning", "Dried Spices & Seasonings"), ("chicken seasoning", 1, "packet", "Chicken Seasoning", "Dried Spices & Seasonings"),
+                      ("chicken seasoning", 0.25, "cup", "Chicken Seasoning", "Dried Spices & Seasonings"),
+                      ("chicken salt", 1, "tsp", "Chicken Salt", "Dried Spices & Seasonings")] as [(String, Double, String, String, String)])
+    func meatThatLostItsCommaBeforeSeasoningIsListedAsMeat(written: String, quantity: Double, unit: String, listed: String, aisle: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: quantity, unit: unit)))
+        #expect(item.name == listed)
+        #expect(CategoryClassifier.categorize(item.name, unit: item.unit) == aisle)
+    }
+
     /// What the food is packed in, or how it's cut, is no reason to list it as fresh, or with the oils and the drinks.
     @Test(arguments: [("canned tuna in olive oil", "Canned Tuna In Olive Oil"), ("canned pineapple in juice", "Canned Pineapple In Juice"),
                       ("canned whole tomatoes in juice", "Canned Whole Tomatoes In Juice"),

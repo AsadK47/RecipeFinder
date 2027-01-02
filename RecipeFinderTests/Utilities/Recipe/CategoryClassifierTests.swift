@@ -732,6 +732,9 @@ struct CategoryClassifierSpecificityTests {
         ("goat horn peppers", "Produce"), ("2 red goat horn peppers, sliced", "Produce"), ("goat's horn peppers", "Produce"), ("turkey tail mushrooms", "Produce"),
         ("pickled goat horn peppers", "Canned & Jarred"), ("dried goat horn peppers", "Dried Spices & Seasonings"), ("fresh goose berries", "Other"),
         ("chicken of the woods", "Produce"), ("chicken-of-the-woods mushrooms, sliced", "Produce"), ("goose berries", "Other"),
+        ("1 pack of chicken seasoning", "Dried Spices & Seasonings"), ("1 teaspoon chicken seasoning", "Dried Spices & Seasonings"), ("bbq chicken seasoning", "Dried Spices & Seasonings"),
+        ("chicken seasoning powder", "Dried Spices & Seasonings"), ("goat milk cheddar", "Dairy & Eggs"), ("smoked goat's gouda", "Dairy & Eggs"), ("organic goat's butter", "Oils & Fats"),
+        ("organic turkey tail mushrooms", "Produce"), ("sweet goat horn peppers", "Produce"), ("red goose berries", "Other"), ("goose berry", "Other"),
     ] as [(String, String)])
     func moreFoodNamedAfterAnAnimalIsTheFood(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -746,6 +749,7 @@ struct CategoryClassifierSpecificityTests {
         ("steak seasoning and lamb", "Meat"), ("diced goat feta", "Meat"), ("goat feta curry", "Meat"), ("goat, feta", "Meat"), ("goat gouda", "Meat"),
         ("250g goat butter", "Meat"), ("goat's butter and lamb", "Meat"), ("goat and peppers", "Meat"), ("goat peppers", "Meat"), ("turkey tail", "Poultry"),
         ("turkey tails and mushrooms", "Poultry"), ("turkey mushrooms", "Poultry"), ("goose, berries", "Poultry"), ("goose and berries", "Poultry"), ("chicken eggs", "Poultry"),
+        ("diced goats feta", "Meat"), ("chicken salt to taste", "Poultry"), ("diced goat's cheese", "Meat"),
     ] as [(String, String)])
     func meatBesideMoreFoodNamedAfterAnAnimalIsTheMeat(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
