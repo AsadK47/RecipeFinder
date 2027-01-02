@@ -1035,7 +1035,7 @@ enum CategoryClassifier {
         return ["Seafood", "Poultry", "Meat"].first(where: aisles.contains)
     }
 
-    /// The meat and fish beside oil, honey, salt or soy sauce, and any food before them, each with its aisle: the "chicken" of "carrots with olive
+    /// The meat and fish beside oil, honey, salt or a sauce, and any food before them, each with its aisle: the "chicken" of "carrots with olive
     /// oil and chicken" and "olive oil and chicken". Empty for a jar, and for what it's served with: "carrots with olive oil to serve with chicken".
     static func meatsBesideFlavour(in line: String) -> [(food: String, aisle: String)] {
         let parts = DietaryInference.withoutAnimalsNamingProducts(withoutNotes(line)).split { ",;()".contains($0) }
@@ -1055,7 +1055,7 @@ enum CategoryClassifier {
         let served = words.indices.first { $0 > join && (words[$0] == "serve" || words[$0] == "to" && ["go", "serve"].contains(words.dropFirst($0 + 1).first)) }
         let beside = words[join..<(served ?? words.endIndex)].split(whereSeparator: flavourJoins.contains)
         let afterFlavours = beside.map(foodAfterFlavour)
-        guard afterFlavours.contains(where: { $0 != nil }) || isCupboardFlavour(Array(words[..<join])) else { return [] }
+        guard afterFlavours.contains(where: { $0 != nil }) || isFlavourOfMeat(words[..<join]) else { return [] }
         let meats = zip(beside, afterFlavours).compactMap { rawMeat($1 ?? $0) }
         guard !meats.isEmpty, !isSoldWithItsFlavour(Array(words[..<join]), joinedBy: words[join]) else { return [] }
         return meats
@@ -1075,16 +1075,26 @@ enum CategoryClassifier {
     private static func foodAfterFlavour(_ part: ArraySlice<String>) -> ArraySlice<String>? {
         let oil = part.lastIndex(of: "oil").map { $0 + 1 }
         // No flavour's name is longer, and each length asks its aisle: a pasted page would take seconds.
-        guard let end = oil ?? part.indices.prefix(6).map({ $0 + 1 }).last(where: { isCupboardFlavour(Array(part[..<$0])) }) else { return nil }
-        // "Chicken paprika thighs" begins with its meat, where "duck fat" is no duck.
-        if oil == nil, end < part.endIndex, madeFromMeat.isDisjoint(with: part[..<end]),
-           part[..<end].compactMap(aisleOfMeat).contains(where: freshMeatAndFishAisles.contains) { return part }
+        guard let end = oil ?? part.indices.prefix(6).map({ $0 + 1 }).last(where: { isFlavourOfMeat(part[..<$0]) }) else { return nil }
+        // "Chicken paprika thighs" begins with its meat, where "duck fat" is no duck and "fish sauce" no fish.
+        let flavour = part[..<end], named = saucesByName.contains(flavour.last ?? "") ? flavour.dropLast(2) : flavour
+        if oil == nil, end < part.endIndex, madeFromMeat.isDisjoint(with: flavour),
+           named.compactMap(aisleOfMeat).contains(where: freshMeatAndFishAisles.contains) { return part }
         let food = part[end...].drop { ["on", "or"].contains($0) }
         // "Soy sauce for chicken" says what it goes on.
         return food.first == "for" ? [] : food
     }
 
-    /// Whether the food before the join is bought ready with its oil or soy sauce, and any meat in it: a jar of "tomato sauce with olive oil and beef".
+    /// `isCupboardFlavour`, and any sauce or paste: the "fish sauce" of "noodles with fish sauce and prawns". Not the food in one: "chicken in oyster sauce".
+    private static func isFlavourOfMeat(_ words: ArraySlice<String>) -> Bool {
+        isCupboardFlavour(Array(words)) || words.count > 1 && saucesByName.contains(words.last ?? "") && !words.contains("in")
+    }
+
+    private static let saucesByName: Set<String> = ["paste", "sauce"]
+    /// What comes before "sauce" in a jar that may have its meat in it: "tomato sauce and beef".
+    private static let saucesSoldWithMeat: Set<String> = ["bolognese", "curry", "pasta", "pizza", "tomato"]
+
+    /// Whether the food before the join is bought ready with its oil or sauce, and any meat in it: a jar of "tomato sauce with olive oil and beef".
     private static func isSoldWithItsFlavour(_ named: [String], joinedBy join: String) -> Bool {
         let food = Array(named.reversed().drop(while: isHowItsPrepared).reversed())
         guard let last = food.last.map(EnglishPlural.singular) else { return false }
@@ -1094,7 +1104,10 @@ enum CategoryClassifier {
         // A "mushroom mix" is vegetables.
         if ["Herbs & Fresh Spices", "Produce"].contains(aisle) { return false }
         // "Soy sauce with salmon" are two foods, "chilli oil with crispy prawns" one.
-        if ["Canned & Jarred", "Oils & Fats", "Sauces & Condiments"].contains(aisle) { return !isCupboardFlavour(food) || food.contains("chili") && ["w", "with"].contains(join) }
+        if ["Canned & Jarred", "Oils & Fats", "Sauces & Condiments"].contains(aisle) {
+            return !isFlavourOfMeat(food[...]) || food.last == "sauce" && food.dropLast().last.map(saucesSoldWithMeat.contains) == true
+                || food.contains("chili") && ["w", "with"].contains(join)
+        }
         return soldReady.contains(last) || food.contains("instant")
     }
 
